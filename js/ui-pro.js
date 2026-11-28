@@ -85,7 +85,7 @@ UIP.KG=[['Movement',[['W A S D','Walk'],['Shift','Sprint'],['Space','Jump / brak
  ['Driving',[['W / S','Gas and brake'],['A / D','Steer'],['Space','Handbrake'],['E','Exit vehicle'],['R','Refuel']]]];
 UIP.controls=function(){const G=UIP.KG;
  $('ctlBody').innerHTML=G.map(([t,r])=>'<h3>'+t+'</h3>'+r.map(([k,d])=>'<div class="ck"><span>'+d+'</span><kbd>'+k+'</kbd></div>').join('')).join('')};
-UIP.credits=function(){$('credBody').innerHTML='<p><b>OUTLAW CITY</b><br>An open-world sandbox RPG</p><p class="sm" style="max-width:none">Design &amp; direction: Abdullah<br>Built with Claude<br>Everything you see is drawn in code. No external assets.</p>'};
+UIP.credits=function(){$('credBody').innerHTML='<p><b>OUTLAW CITY</b><br>An open-world sandbox RPG</p><p class="sm" style="max-width:none">Design &amp; direction: MillcroftGamer (GitHub)<br>Built with Claude<br>Everything you see is drawn in code. No external assets.</p>'};
 /* ---- HUD tick ---- */
 UIP.tick=function(){try{const w=$('stw');w.classList.toggle('full',PD.st>=PD.smax-1&&!Pl.exh);
  const h=PD.heat>0;$('wnt').style.display=h?'block':'none';if(h)$('wnt').textContent='★'.repeat(Math.ceil(PD.heat));
