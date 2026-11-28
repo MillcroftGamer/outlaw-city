@@ -110,3 +110,4 @@ kbd{border:1px solid #888;padding:0 4px;color:#f4b942;margin:0 4px}
 #qtrk{display:none;pointer-events:none;background:var(--panel,#000b);border:1px solid var(--line,#4a566b);border-left:3px solid #f4b942;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.4;color:var(--txt,#fff);max-width:300px}
 #qtrk .qh{font-size:9px;letter-spacing:1px;color:#f4b942;font-weight:700}#qtrk b{display:block;font-size:13px}#qtrk i{color:#9fb0c8;font-style:normal}#qtrk .qd{display:block;font-size:10px;color:#9fb0c8}
 #qtrk{position:absolute;left:10px;top:222px;background:#000b;border:2px solid #f4b942;border-radius:0}
+.bver{font-size:16px;color:#aab6cc;text-align:center;margin:0 0 6px;letter-spacing:2px}
