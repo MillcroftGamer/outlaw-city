@@ -8,11 +8,12 @@ ITEMS.crest_letter={n:'Crest Letter',i:'✉️',c:'#e6dcc0',type:'misc',max:1,d:
 const plx=()=>Pl.in?Pl.ox:Pl.x,ply=()=>Pl.in?Pl.oy:Pl.y;
 const bdoor=b=>[(b.x+b.dc)*TS+8,(b.y+b.h)*TS+8];
 const Story={S:null,tmp:{},acc:0,
- reset(){this.S={on:0,cur:0,step:0,pend:0,done:[],m:{},f:{},npc:{},pos:{},act1:0};this.tmp={}},
+ reset(){this.S={on:0,cur:0,step:0,pend:0,done:[],m:{},f:{},npc:{},pos:{},act1:0,act2:0,begun:null};this.tmp={}},
  begin(){this.reset();this.S.on=1;this.start(0)},
- cur(){return this.S&&this.S.on?this.A1[this.S.cur]:null},
+ cur(){return this.S&&this.S.on?this.ML[this.S.cur]:null},
  stp(){const m=this.cur();return m?m.steps[this.S.step]:null},
- total(){return this.A1.length},
+ total(){return this.ML.length},
+ actOf(m){return m.act||Math.ceil(m.id/13)},
  /* ---- helpers ---- */
  bld(i){return World.blds[i]},
  nearest(pred){let best=null,bd=1e9;const px=plx(),py=ply();for(const b of World.blds){if(b.ab||b.leg||b.dc==null||!pred(b))continue;const[x,y]=bdoor(b),q=Math.hypot(x-px,y-py);if(q<bd){bd=q;best=b}}return best},
@@ -30,7 +31,7 @@ const Story={S:null,tmp:{},acc:0,
  release(key){const d=this.npcOf(key);if(d){d.fixed=0;d.qmark=0;d.em=null}},
  spot(r0,r1){const n=this.seedN(),cx=plx(),cy=ply();for(let k=0;k<80;k++){const a=hash(k,3,n)*6.283,r=r0+hash(k,5,n)*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,tx=x/TS|0,ty=y/TS|0;if(tx<2||ty<2||tx>=W-2||ty>=H-2)continue;try{if(NPC.ps(tx,ty)===1){const t=World.tiles[ty*W+tx];if(t===T.WALK||t===T.DIRT||t===T.CONC||t===T.GRASS)return{x:tx*TS+8,y:ty*TS+8}}}catch(e){}}return{x:cx+90,y:cy}},
  /* ---- flow ---- */
- start(i){const S=this.S;S.cur=i;S.step=0;S.m={};S.pend=0;const m=this.A1[i];if(!m)return;try{m.start&&m.start(S.m)}catch(e){console.warn('mission start',e)}
+ start(i){const S=this.S;S.cur=i;S.step=0;S.m={};S.pend=0;S.begun=i;const m=this.ML[i];if(!m)return;try{m.start&&m.start(S.m)}catch(e){console.warn('mission start',e)}
   toast('NEW MISSION: '+m.n);const st=m.steps[0];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
  adv(){const S=this.S,m=this.cur();S.step++;if(S.step>=m.steps.length){this.finish(m);return}const st=m.steps[S.step];if(st.on)try{st.on(S.m)}catch(e){console.warn(e)}toast('OBJECTIVE: '+this.txt(st));this.hud(true)},
  txt(st){return typeof st.t==='function'?st.t(this.S.m):st.t},
@@ -38,11 +39,14 @@ const Story={S:null,tmp:{},acc:0,
   if(r.$){Eco.q(r.$,'Mission: '+m.n);t.push('$'+r.$)}if(r.rep){PD.rep=Math.min(100,PD.rep+r.rep);t.push('+'+r.rep+' reputation')}
   for(const[id,n]of(r.items||[])){if(this.give(id,n))t.push(ITEMS[id].n+(n>1?' ×'+n:''))}
   try{m.fin&&m.fin(S.m)}catch(e){}
-  S.cur++;S.step=0;S.m={};const last=S.cur>=this.A1.length;if(last){S.act1=1;S.pend=0}else S.pend=1;
+  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;if(m.id===26)S.act2=1;S.pend=last?0:1;
+  const act=m.id===13?'\n\n★ ACT 1 COMPLETE: "Nobody" ★\nYou are no longer a nobody. Act 2, "Making Rent", starts next.':m.id===26?'\n\n★ ACT 2 COMPLETE: "Making Rent" ★\nYou hold the first clue to where Vane hid the Ledger. Act 3 is coming soon.':'';
   this.hud(true);
-  panel('MISSION COMPLETE: '+m.n,m.end+(t.length?'\n\nReward: '+t.join(', '):'')+(last?'\n\n★ ACT 1 COMPLETE: "Nobody" ★\nYou are no longer a nobody. Act 2 is coming soon.':''))},
+  panel('MISSION COMPLETE: '+m.n,m.end+(t.length?'\n\nReward: '+t.join(', '):'')+act)},
+ back(i){const S=this.S,m=this.cur();if(!m)return;S.step=i;const st=m.steps[i];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
  update(dt){const S=this.S;if(!S||!S.on)return;this.acc+=dt;if(this.acc<.25)return;const d=this.acc;this.acc=0;
   if(S.pend){this.start(S.cur);return}
+  if(S.begun==null&&S.cur>=13&&this.ML[S.cur]&&S.step===0){this.start(S.cur);return}
   const m=this.cur();if(!m){this.hud();return}
   S.m.t=(S.m.t||0)+d;if(Pl.veh)S.m.drv=(S.m.drv||0)+d;
   this.keep();const st=m.steps[S.step];let guard=0;
@@ -53,13 +57,14 @@ const Story={S:null,tmp:{},acc:0,
  /* ---- HUD tracker ---- */
  hud(force){let h='';const S=this.S,m=this.cur();
   if(S&&S.on&&m){const st=this.stp();let pg='';try{pg=st&&st.pg?st.pg(S.m):''}catch(e){}let ds='';const tg=this.targets()[0];if(tg){const q=Math.hypot(tg[0]-plx(),tg[1]-ply())/TS|0;ds='<span class="qd">'+q+' tiles away</span>'}
-   h='<div class="qh">STORY · ACT 1 · '+(S.cur+1)+'/'+this.A1.length+'</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds}
+   h='<div class="qh">STORY · ACT '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds}
   if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none'}}catch(e){}}},
- html(){const S=this.S;if(!S||!S.on)return'';const m=this.cur(),st=this.stp(),n=this.A1.length;let h='<h3>Story: The Ledger</h3>';
-  h+='<div class="cg"><div class="card mc"><b>Act 1: Nobody</b><div class="bar"><i style="width:'+(S.done.length/n*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+S.done.length+' / '+n+'</b></div></div>';
+ html(){const S=this.S;if(!S||!S.on)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
+  const AN=['Nobody','Making Rent'];for(let a=1;a<=2;a++){const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;if(a>1&&!S.act1&&!dn)continue;
+   h+='<div class="card mc"><b>Act '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
   if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div></div>'}
-  else if(S.act1)h+='<div class="card mc"><b>Act 1 complete</b><span class="sm" style="text-align:left;max-width:none">Act 2 is coming soon.</span></div>';
-  h+='</div>';if(S.done.length)h+='<div>'+S.done.map(id=>{const x=this.A1.find(q=>q.id===id);return'<span class="pill">✔ '+esc(x?x.n:id)+'</span>'}).join('')+'</div>';return h},
+  else if(S.act2)h+='<div class="card mc"><b>Act 2 complete</b><span class="sm" style="text-align:left;max-width:none">Act 3 is coming soon.</span></div>';
+  h+='</div>';if(S.done.length)h+='<div>'+S.done.map(id=>{const x=this.ML.find(q=>q.id===id);return'<span class="pill">✔ '+esc(x?x.n:id)+'</span>'}).join('')+'</div>';return h},
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();this.hud(true)}},
  /* ---- dialogue hooks ---- */
  talk(d){const S=this.S;if(!S||!S.on||!d.story)return null;const m=this.cur(),b=['Leave',()=>null];
@@ -97,7 +102,7 @@ const Story={S:null,tmp:{},acc:0,
 /* the strongbox in the storeroom (mission 9) */
 IO.qbox=(g,o,t)=>{BX(g,o,'#4c4c58','#2a2a32');Q(g,'#d4af37',o.x+o.w/2-3,o.y+3,6,3);if(!Story.S||!Story.S.m||!Story.S.m.box)Q(g,'rgba(255,220,120,'+(.25+.2*Math.sin(t*4))+')',o.x-1,o.y-1,o.w+2,o.h+2)};
 IA.qbox=o=>(Story.S&&Story.S.on&&Story.S.m&&!Story.S.m.box)?{n:'Strongbox',a:[E_('Force it open',()=>Story.openBox())]}:null;
-Story.openBox=function(){const M=this.S.m;if(M.box)return;M.box=1;this.give('crest_letter');toast('You find a sealed letter inside.')};
+Story.openBox=function(){const M=this.S.m;if(M.box)return;M.box=1;this.give(M.bitem||'crest_letter');toast(M.bmsg||'You find a sealed letter inside.')};
 {const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S;if(S&&S.on&&S.m&&S.m.bi!=null&&World.blds[S.m.bi]===b&&!S.m.box&&!this.o.some(o=>o.k==='qbox')){const f=this.free(16,12);if(f){const o={k:'qbox',x:f[0],y:f[1],w:16,h:12,s:0};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:16,h:12,o})}}}catch(e){}return r}}
 
 /* ===================== ACT 1: NOBODY ===================== */
@@ -172,5 +177,6 @@ Story.A1=[
    ok:M=>{const f=Fac.F&&Fac.F[Story.S.f.first];if(!f||!f.hq)return true;if(Pl.in===f.hq)return true;const[x,y]=bdoor(f.hq);return Math.hypot(x-plx(),y-ply())<40}}],
  fin(M){try{const id=Story.S.f.first;if(id&&Fac.F[id])Fac.add(id,6,'Mission: Fork in the Road',true)}catch(e){}},
  reward:{$:150,rep:2},end:'They were waiting for you. The war for the Ledger has begun, and you are in it.'}];
+Story.ML=Story.A1;
 /* run the missions while the game is being played */
 {const ou=Legal.update;Legal.update=function(dt){try{Story.update(dt)}catch(e){console.warn('story',e)}return ou.apply(this,arguments)}}
