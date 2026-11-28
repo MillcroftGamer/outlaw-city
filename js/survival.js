@@ -225,7 +225,7 @@ Object.assign(Surv,{
   el('h3',null,'🍖 Survival');
   row('❤ Health',this.bar(PD.hp/PD.max*100,'hsl('+PD.hp*1.2+',70%,45%)',Math.ceil(PD.hp)+' / '+PD.max));
   row('🍖 Hunger',this.bar(PD.hun,'#d08a40',this.stat('hun',PD.hun)));row('💧 Thirst',this.bar(PD.thi,'#4cc9e8',this.stat('thi',PD.thi)));
-  row('😴 Energy',this.bar(PD.en,'#e8d84a',this.stat('en',PD.en)));row('⚡ Stamina',this.bar(PD.st/PD.smax*100,'#3aa0e8',Math.round(PD.st)+' / '+PD.smax));
+  row('😴 Energy',this.bar(PD.en,'#9b6bff',this.stat('en',PD.en)));row('⚡ Stamina',this.bar(PD.st/PD.smax*100,'#3aa0e8',Math.round(PD.st)+' / '+PD.smax));
   const fx=[];if(PD.hun<25)fx.push('Hungry: stamina drains faster and recovers slower');if(PD.hun<10)fx.push('Starving: you move slower');if(PD.thi<25)fx.push('Thirsty: stamina drains faster and recovers slower');if(PD.thi<10)fx.push('Dehydrated: you move slower');
   if(PD.en<30)fx.push('Tired: stamina recovers slower');if(PD.en<12)fx.push('Exhausted: you move slower and tire quickly');if(PD.hun<=0||PD.thi<=0)fx.push('Your health is draining (it will not kill you from hunger alone)');
   el('p','sm',fx.length?'<b>Effects:</b> '+fx.join(' · '):'<b>Effects:</b> none. You are doing fine.');
