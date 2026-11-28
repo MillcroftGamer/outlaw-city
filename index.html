@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Outlaw City</title>
+<link rel="stylesheet" href="css/style.css" id="cssModern" media="not all"><link rel="stylesheet" href="css/classic.css" id="cssClassic"></head><body>
+<canvas id="c"></canvas>
+<div id="hud">
+<div id="topL"><div id="locc"><div id="loc"></div><div id="clk"></div></div><div id="trk"><div id="qtrk"></div><div id="job"></div><div id="fmt"></div><div id="simhud"></div></div><div id="fps"></div></div>
+<div id="topR"><canvas id="mm" width="160" height="160"></canvas><div id="chips"><div id="mny"></div><div id="wnt"></div></div><div id="tip" class="kb"></div></div>
+<div id="vitals"><div id="hpw"><div id="hpb"></div><div id="hpt"></div></div><div id="stw"><div id="stb"></div><div id="stt"></div></div><div id="sv"><div id="svh" class="svb"><span>🍖</span><div class="svf" id="svhf"></div><b id="svhn"></b></div><div id="svt" class="svb"><span>💧</span><div class="svf" id="svtf"></div><b id="svtn"></b></div><div id="sve" class="svb"><span>⚡</span><div class="svf" id="svef"></div><b id="sven"></b></div></div><div id="stlw"><div id="stl"></div><div id="stlb"></div></div></div>
+<div id="bot"><div id="pr"></div><div id="wk"><div id="wkb"></div><div id="wkt"></div></div><div id="hn"></div><div id="wpn"></div><div id="hb"></div></div>
+<div id="mg"><div id="mgt"></div><div id="mgbar"><div id="mgz"></div><div id="mgp"></div></div><div class="sm">Press E in the green zone</div></div>
+<div id="vig"></div></div>
+<div id="notes"></div><div id="msg"></div>
+<div class="scr on" id="menu"><div id="mbg"><i class="sky"></i><i class="sk l1"></i><i class="sk l2"></i><i class="sk l3"></i><i class="rd"></i><i class="car c1"></i><i class="car c2"></i></div><div class="mwrap"><div class="logo"><span>OUTLAW</span> CITY</div><div class="mbtns"><button id="bCont" class="pri">⏵ Load Game</button><div id="contInfo" class="ver"></div><button id="bPlay" class="pri">▶ New Game</button><button id="bSet">⚙ Settings</button><button id="bCtl">🎮 Controls</button><button id="bCred">★ Credits</button><div class="srow"><button id="bImp" class="bsm">⬆ Import save</button><button id="bExp" class="bsm">⬇ Export save</button></div><p class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account? Press Export save here, then Import save there.</p></div><p class="ver">Beta</p></div><div id="mkeys" class="kb"></div></div>
+<div class="scr" id="load"><div class="spin"></div><h2>Generating world…</h2><p class="sm">Roads, buildings, people and weather are being built.</p></div>
+<div class="scr" id="settings"><div class="panel wide"><h2>Settings</h2><div class="tabs" id="setTabs"></div><div id="setBody"></div><div class="foot"><button id="bBack" class="pri">← Back</button></div></div>
+</div>
+<div class="scr" id="ctl"><div class="panel wide"><h2>Controls</h2><div id="ctlBody"></div><div class="foot"><button id="bCtlC" class="pri">← Back</button></div></div></div>
+<div class="scr" id="cred"><div class="panel"><h2>Credits</h2><div id="credBody"></div><div class="foot"><button id="bCredC" class="pri">← Back</button></div></div></div>
+<div class="scr" id="pause"><div class="panel narrow"><h2>Paused</h2><div class="pmenu" id="pmenu"></div><p class="sm" id="seedT"></p></div><div style="display:none"><button id="bRes"></button><button id="bSet2"></button><button id="bQuit"></button></div></div>
+<div class="scr" id="inv"><div class="panel xwide"><div class="phead"><h2>Inventory</h2><p class="sm" id="icap"></p></div><div class="invwrap"><div id="eqp"></div><div class="invmid"><div id="ifl"></div><div class="grid" id="grid"></div></div><div class="invdet"><div id="idet"></div><div id="iact"></div></div></div><div class="foot"><button id="bInvC">Close (I)</button></div></div></div>
+<div class="scr" id="dlg"><div id="dbox"><div id="dhead"><div id="dpor"></div><div id="dnm"></div></div><div id="dtx"></div><div id="dch"></div></div></div>
+<div class="scr" id="fac"><div class="panel xwide"><h2>Factions &amp; Reputation</h2><div id="fact" class="tabs"></div><div id="facb"></div><div class="foot"><button id="bFacC">Close (G)</button></div></div></div>
+<div class="scr" id="stat"><div class="panel xwide"><h2>Character</h2><div id="sbody"></div><div class="foot"><button id="bStatC">Close (C)</button></div></div></div>
+<div class="scr" id="shop"><div class="panel wide"><div class="phead"><h2 id="shopT">Shop</h2><p class="sm" id="shopM"></p></div><div id="shopl"></div><div class="foot"><button id="bShopC">Leave (Esc)</button></div></div></div>
+<div class="scr" id="eco"><div class="panel xwide"><h2>Jobs &amp; Economy</h2><div id="ecot" class="tabs"></div><div id="ecob"></div><div class="foot"><button id="bEcoC">Close (Esc)</button></div></div></div>
+<div class="scr" id="mis"><div class="panel xwide"><h2>Missions</h2><div id="misb"></div><div class="foot"><button id="bMisC">Close</button></div></div></div>
+<div class="scr" id="bigmap"><div class="panel xwide mapp"><div class="phead"><h2>Map</h2><div class="mtools"><button class="bsm" id="mZin">＋</button><button class="bsm" id="mZout">－</button><button class="bsm" id="mReset">⌖ Me</button></div></div><div class="mapwrap"><canvas id="bm" width="640" height="640"></canvas><div id="mleg"></div></div><p class="sm">Drag to pan · scroll or ＋/－ to zoom · click a legend entry to show or hide it</p><div class="foot"><button id="bMapC">Close (M)</button></div></div></div>
+<div class="scr" id="confirm"><div class="panel narrow"><h2 id="cfT">Are you sure?</h2><p class="sm" id="cfM"></p><div class="pmenu"><button id="cfY" class="pri">Yes</button><button id="cfN">No</button></div></div></div>
+<script src="js/config.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/world.js"></script>
+<script src="js/player.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/lighting.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/interaction-and-shops.js"></script>
+<script src="js/interior-objects.js"></script>
+<script src="js/interiors.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/events.js"></script>
+<script src="js/exploration.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/business.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/jobs-tasks-a.js"></script>
+<script src="js/jobs-tasks-b.js"></script>
+<script src="js/jobs-tasks-c.js"></script>
+<script src="js/eco-ui.js"></script>
+<script src="js/jobs-world.js"></script>
+<script src="js/vehicle-sprites.js"></script>
+<script src="js/vehicle-own.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/vehicle-hud.js"></script>
+<script src="js/vehicle-missions.js"></script>
+<script src="js/housing.js"></script>
+<script src="js/factions.js"></script>
+<script src="js/factions-missions.js"></script>
+<script src="js/factions-ui.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/stealth.js"></script>
+<script src="js/jail.js"></script>
+<script src="js/court.js"></script>
+<script src="js/prison.js"></script>
+<script src="js/survival.js"></script>
+<script src="js/world-sim.js"></script>
+<script src="js/stealth-missions.js"></script>
+<script src="js/guns.js"></script>
+<script src="js/raid.js"></script>
+<script src="js/story.js"></script>
+<script src="js/docks.js"></script>
+<script src="js/save.js"></script>
+<script src="js/ui-pro.js"></script>
+<script src="js/main.js"></script>
+</body></html>
