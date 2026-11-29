@@ -148,7 +148,3 @@ Story.bestStock=function(){let best=0;for(const b of Biz.owned()){if(!b.stk||!b.
 Story.stockNeed=function(){let m=5;for(const b of Biz.owned())if(b.stk&&b.tg)m=Math.min(m,Object.keys(b.stk).filter(id=>b.tg[id]>0).length);return Math.max(1,m)};
 Story.bestRev=function(){let best=0;for(const b of Biz.owned())best=Math.max(best,b.dr|0,b.lastRev|0);return best};
 Story.ML=Story.A1.concat(Story.A2);
-/* settings > Story > Mission select: jump to any mission (earlier ones count as done, later ones as not done) */
-Story.jump=function(i){const m=this.ML[i];if(!m)return;if(!this.S||!this.S.on){this.reset();this.S.on=1}const S=this.S;
- S.done=this.ML.slice(0,i).map(q=>q.id);S.act1=i>=13?1:0;S.act2=i>=26?1:0;S.pend=0;this.killTail();
- if(i>=13&&!S.f.first)S.f.first='none';this.start(i);this.hud(true)};
