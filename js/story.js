@@ -59,7 +59,7 @@ const Story={S:null,tmp:{},acc:0,
   if(S&&S.on&&m){const st=this.stp();let pg='';try{pg=st&&st.pg?st.pg(S.m):''}catch(e){}let ds='';const tg=this.targets()[0];if(tg){const q=Math.hypot(tg[0]-plx(),tg[1]-ply())/TS|0;ds='<span class="qd">'+q+' tiles away</span>'}
    h='<div class="qh">STORY · ACT '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds}
   if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none'}}catch(e){}}},
- html(){const S=this.S;if(!S||!S.on)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
+ html(){const S=this.S;if(!S||!S.on||!this.ML.length)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
   const AN=['Nobody','Making Rent'],ca=m?this.actOf(m):(S.act2?2:1);for(let a=1;a<=2;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
    h+='<div class="card mc"><b>Act '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
   if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div></div>'}
@@ -116,67 +116,8 @@ Story.offers=function(){const L=this.facList(),T={velvet:'A handwritten invitati
  if(!L.length){this.S.f.first='none';return}
  panel('Three Offers','Word has spread that you are carrying Vane\'s crest. Three notes arrive at once.\n\n'+L.map(id=>'• '+(T[id]||(Fac.F[id].d.n+': a note slipped under your door.'))).join('\n\n')+'\n\nWho do you meet first?',L.map(id=>[Fac.F[id].d.n,()=>{this.S.f.first=id;return null}]))};
 const _np=()=>{const p=Story.S.pos.nell;return p?[[p.x,p.y,'Nell']]:[]},_dp=()=>{const p=Story.S.pos.drifter;return p?[[p.x,p.y,'Wounded stranger']]:[]};
-Story.A1=[
-{id:1,n:'Off the Bus',d:'You arrive in Outlaw City with $30 and a bat. Get something to eat first.',
- steps:[{t:'Buy something to eat from a grocery or restaurant',tgt:()=>Story.tgtOf(Story.nearest(b=>b.biz==='grocery'||b.biz==='restaurant'),'Food'),ok:M=>!!M.ate}],
- ev(t,d,M){if(t==='buy'&&ITEMS[d.id]&&ITEMS[d.id].type==='food')M.ate=1},
- reward:{$:25},end:'A full stomach. The city feels a little less hostile. Now you need money.'},
-{id:2,n:'First Pay',d:'Nobody gives money away here. Get a job and finish a full shift.',
- steps:[{t:'Get a job (ask a shop or business about work, or use a job board)',ok:M=>!!(Jobs.shift||Jobs.main||Jobs.side)},
-  {t:'Finish a shift: complete at least three tasks, then end it',ok:M=>!!M.shift}],
- ev(t,d,M){if(t==='shift')M.shift=1},
- reward:{$:40,rep:1},end:'Your first honest pay in Outlaw City. It is not much, but it is yours.'},
-{id:3,n:'A Roof Tonight',d:'You cannot keep going without sleep. Find somewhere to rest.',
- steps:[{t:'Sleep for the night: a bed in a home or clinic, or a tent (4h rest)',ok:M=>!!M.slept}],
- ev(t,d,M){if(t==='sleep')M.slept=1},
- reward:{$:20},end:'You wake up stiff but alive. Somewhere out there, a man is bleeding in an alley.'},
-{id:4,n:"The Stranger's Note",d:'A wounded stranger is calling for help in an alley nearby.',
- start(M){const p=Story.spot(260,520);Story.S.pos.drifter=p;Story.pickNpc('drifter',p.x,p.y,'Hale')},
- steps:[{t:'Find the wounded stranger (look for the ❗)',tgt:_dp,ok:M=>{const p=Story.S.pos.drifter;return !!p&&Math.hypot(p.x-plx(),p.y-ply())<90}},
-  {t:'Talk to him (press E)',tgt:_dp,ok:M=>!!M.talked}],
- reward:{rep:2},end:'He gave you a torn page and a ring, and a name: Cornelius Vane. Someone wanted him dead for it.'},
-{id:5,n:'Ask Around',d:'Find out who Vane was. Ask people in different parts of the city.',
- steps:[{t:'Ask five different people about Vane, in at least three districts (talk, then "Ask about Vane")',pg:M=>{const v=Object.values(M.ppl||{});return v.length+'/5 people, '+new Set(v).size+'/3 districts'},ok:M=>{const v=Object.values(M.ppl||{});return v.length>=5&&new Set(v).size>=3}}],
- reward:{$:50},end:'Everyone knows the name. Nobody wants to say it twice. One thing is clear: the ring is the key.'},
-{id:6,n:'Pawn It',d:'Find out what the crest ring is really worth. A shopkeeper might know.',
- steps:[{t:'Show the crest ring to a shopkeeper (talk to one inside a shop)',tgt:()=>Story.tgtOf(Story.nearest(b=>b.biz&&b.biz!=='dealer'&&b.biz!=='bank'&&b.kp),'Shop'),ok:M=>!!M.shown}],
- reward:{$:30},end:'Vane\'s people marked three buildings with that crest. Now you know what to look for.'},
-{id:7,n:'Cheap Wheels',d:'The crest buildings are spread across the city. You need a vehicle.',
- steps:[{t:'Get wheels: buy a vehicle at a dealership, or drive any car for 20 seconds',tgt:()=>Story.tgtOf(Story.nearest(b=>b.biz==='dealer'),'Dealership'),pg:M=>Math.min(20,M.drv|0)+'/20 s',ok:M=>!!(PD.cars&&PD.cars.length>0)||(M.drv||0)>=20}],
- reward:{$:50},end:'Four wheels make the trail a lot shorter.'},
-{id:8,n:'The Crest Trail',d:'Three buildings were marked with Vane\'s crest. Find them.',
- start(M){M.crest=Story.crestPick(M);M.found={};Story.tmp.crest=M.crest.slice()},
- steps:[{t:'Find the three crest buildings (stand near each door)',pg:M=>Object.keys(M.found||{}).length+'/'+Math.min(3,(M.crest||[]).length),
-  tgt:()=>{const M=Story.S.m,a=[];(M.crest||[]).forEach(i=>{if(!(M.found||{})[i]){const b=World.blds[i];if(b){const[x,y]=bdoor(b);a.push([x,y,'Crest building'])}}});return a},
-  ok:M=>{const px=plx(),py=ply();for(const i of(M.crest||[])){if(M.found[i])continue;const b=World.blds[i];if(!b)continue;const[x,y]=bdoor(b);if(Math.hypot(x-px,y-py)<52){M.found[i]=1;toast('Crest found: '+bName(b))}}return Object.keys(M.found).length>=Math.min(3,(M.crest||[]).length)}}],
- reward:{$:80,items:[['crowbar',1]]},end:'Three crests, three dead ends, and one clear message: someone hid something behind a locked door. A crowbar was left for you.'},
-{id:9,n:'Locked Door',d:'One crest building has a locked storeroom. Get in, take what is inside, and leave unseen.',
- start(M){M.crest=Story.tmp.crest||[];const b=Story.vaultPick(M);if(b){b.lock=1;M.bi=World.blds.indexOf(b)}},
- steps:[{t:'Break into the locked storeroom (crowbar or key)',tgt:()=>Story.tgtOf(Story.bld(Story.S.m.bi),'Storeroom'),ok:M=>M.bi!=null?Pl.in===World.blds[M.bi]:true},
-  {t:'Force open the strongbox inside (press E)',ok:M=>!!M.box||M.bi==null},
-  {t:'Get out without being caught',ok:M=>{if(PD.heat>0)M.seen=1;return !Pl.in}}],
- fin(M){if(!M.seen){Eco.q(40,'Mission bonus: unseen');toast('Bonus $40 for staying unseen')}},
- reward:{$:100},end:'A sealed letter with the crest on it. Whoever Vane was, he was careful. And somebody is already looking for you.'},
-{id:10,n:'First Heat',d:'A neighbour spotted you leaving the storeroom. The police are looking for you.',
- start(M){PD.heat=Math.max(PD.heat,2);NPC.lastCrime=NPC.clock;try{NPC.report(plx(),ply())}catch(e){}PD.heat=Math.max(PD.heat,2)},
- steps:[{t:'Lose the police: hide until your wanted level drops, or pay the fine if they catch you',ok:M=>(M.t||0)>4&&PD.heat<=0}],
- reward:{$:40,rep:1},end:'You walk away with a clean record, this time. The letter says: keep your money safe.'},
-{id:11,n:'Mind Your Money',d:'Vane\'s people only deal with those who have standing. Prove you can hold on to money.',
- steps:[{t:'Save $500 in a bank account (deposit at a bank or ATM)',tgt:()=>Story.tgtOf(Story.nearest(b=>b.biz==='bank'),'Bank'),pg:M=>'$'+(PD.bank|0)+' / $500',ok:M=>PD.bank>=500}],
- reward:{$:100},end:'A healthy balance opens doors. The next lead is at the docks: someone who knew the drifter.'},
-{id:12,n:"The Stranger's Friend",d:'Hale had family at the docks. Help her, and she will tell you what she knows.',
- start(M){const dk=Docks.list.length?Docks.near(plx(),ply()):null;let p;if(dk&&dk.tb&&dk.tb.x!=null)p={x:dk.tb.x+24,y:dk.tb.y};else{p=Story.spot(220,460);M.fb=1}Story.S.pos.nell=p;Story.pickNpc('nell',p.x,p.y,'Nell Brennan')},
- steps:[{t:()=>Story.S.m.fb?'Find Nell (look for the ❗)':'Find Nell at the fishing docks (look for the ❗)',tgt:_np,ok:M=>!!M.met},
-  {t:()=>Story.S.m.fb?'Bring Nell three food items':'Catch three fish at the end of the pier and bring them to Nell',pg:M=>Math.min(3,Story.fishCount())+'/3',tgt:_np,ok:M=>Story.fishCount()>=3},
-  {t:'Give Nell the fish (talk to her)',tgt:_np,ok:M=>!!M.paid}],
- fin(M){Story.release('nell')},
- reward:{$:120,rep:3},end:'Nell gave you Hale\'s last secret. You have two pieces now, and a lot of people want the third.'},
-{id:13,n:'Fork in the Road',d:'Three factions have noticed you. Choose who to meet first.',
- steps:[{t:'Read the three offers and choose who to meet first',on:M=>{Story.offers()},ok:M=>{const S=Story.S;if(S.f.first)return true;if((M.t||0)>6){M.t=0;Story.offers()}return false}},
-  {t:()=>{const f=Fac.F&&Fac.F[Story.S.f.first];return f?'Go to the '+f.d.n+' headquarters':'Walk away'},tgt:()=>{const f=Fac.F&&Fac.F[Story.S.f.first];return f&&f.hq?Story.tgtOf(f.hq,f.d.n+' HQ'):[]},
-   ok:M=>{const f=Fac.F&&Fac.F[Story.S.f.first];if(!f||!f.hq)return true;if(Pl.in===f.hq)return true;const[x,y]=bdoor(f.hq);return Math.hypot(x-plx(),y-ply())<40}}],
- fin(M){try{const id=Story.S.f.first;if(id&&Fac.F[id])Fac.add(id,6,'Mission: Fork in the Road',true)}catch(e){}},
- reward:{$:150,rep:2},end:'They were waiting for you. The war for the Ledger has begun, and you are in it.'}];
+/* The Act 1 mission list was removed on request. Restore it from git history (commit 5a9fd7c) if needed. */
+Story.A1=[];
 Story.ML=Story.A1;
 /* run the missions while the game is being played */
 {const ou=Legal.update;Legal.update=function(dt){try{Story.update(dt)}catch(e){console.warn('story',e)}return ou.apply(this,arguments)}}

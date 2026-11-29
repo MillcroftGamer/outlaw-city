@@ -127,7 +127,7 @@ drawStat=function(){_drawStat();try{const old=$('sbody').innerHTML,card=(t,h)=>'
  $('sbody').innerHTML='<div class="cg">'+c+'</div>'}catch(e){}};
 /* ---- missions screen (faction jobs: the only missions in the game) ---- */
 UIP.missions=function(){const B=$('misb');let h='';
- try{const S=Fac.S,act=S.act||[],so=!!(typeof Story!=='undefined'&&Story.S&&Story.S.on);
+ try{const S=Fac.S,act=S.act||[],so=!!(typeof Story!=='undefined'&&Story.S&&Story.S.on&&Story.ML&&Story.ML.length);
   if(!so||act.length)h+='<h3>'+(so?'Faction jobs: ':'')+'Active ('+act.length+' / 3)</h3>';
   if(!act.length&&!so)h+='<p class="sm" style="text-align:left">No active jobs. Talk to a faction member or visit a faction HQ to take one.</p>';
   h+='<div class="cg" id="misA">'+act.map((m,i)=>{const L=m.legs||[],p=L.length?Math.min(100,m.i/L.length*100):0;return'<div class="card mc"><b>'+FH.sym(m.f)+' '+esc(m.def.t)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.def.d||'')+'</span><div class="row"><span>Objective</span><b>'+esc((L[m.i]&&L[m.i].l)||'—')+'</b></div><div class="bar"><i style="width:'+p+'%;background:#f4b942"></i></div><div class="row"><span>Step '+Math.min(m.i+1,L.length)+' of '+L.length+'</span><b>Reward $'+FM.rwd(m.def)+'</b></div><div><button class="bsm" data-ab="'+i+'">Abandon</button></div></div>'}).join('')+'</div>';
