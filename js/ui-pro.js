@@ -127,14 +127,14 @@ drawStat=function(){_drawStat();try{const old=$('sbody').innerHTML,card=(t,h)=>'
  $('sbody').innerHTML='<div class="cg">'+c+'</div>'}catch(e){}};
 /* ---- missions screen (faction jobs: the only missions in the game) ---- */
 UIP.missions=function(){const B=$('misb');let h='';
- try{const S=Fac.S,act=S.act||[];
-  h+='<h3>Active ('+act.length+' / 3)</h3>';
-  if(!act.length)h+='<p class="sm" style="text-align:left">No active jobs. Talk to a faction member or visit a faction HQ to take one.</p>';
+ try{const S=Fac.S,act=S.act||[],so=!!(typeof Story!=='undefined'&&Story.S&&Story.S.on);
+  if(!so||act.length)h+='<h3>'+(so?'Faction jobs: ':'')+'Active ('+act.length+' / 3)</h3>';
+  if(!act.length&&!so)h+='<p class="sm" style="text-align:left">No active jobs. Talk to a faction member or visit a faction HQ to take one.</p>';
   h+='<div class="cg" id="misA">'+act.map((m,i)=>{const L=m.legs||[],p=L.length?Math.min(100,m.i/L.length*100):0;return'<div class="card mc"><b>'+FH.sym(m.f)+' '+esc(m.def.t)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.def.d||'')+'</span><div class="row"><span>Objective</span><b>'+esc((L[m.i]&&L[m.i].l)||'—')+'</b></div><div class="bar"><i style="width:'+p+'%;background:#f4b942"></i></div><div class="row"><span>Step '+Math.min(m.i+1,L.length)+' of '+L.length+'</span><b>Reward $'+FM.rwd(m.def)+'</b></div><div><button class="bsm" data-ab="'+i+'">Abandon</button></div></div>'}).join('')+'</div>';
   const av=[];for(const f of FD)for(const d of FM.avail(f.id))if(!av.includes(d))av.push(d);
-  h+='<h3>Available ('+av.length+')</h3>'+(av.length?'<div class="cg">'+av.map(d=>'<div class="card mc av"><b>'+FH.sym(d.f)+' '+esc(d.t)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(d.d||'')+'</span><div class="row"><span>Reward</span><b>$'+FM.rwd(d)+' · +'+d.rep+' standing</b></div></div>').join('')+'</div><p class="sm" style="text-align:left">Accept jobs by talking to the faction.</p>':'<p class="sm" style="text-align:left">Nothing on offer right now. Build standing with a faction to unlock more.</p>');
+  if(!so)h+='<h3>Available ('+av.length+')</h3>'+(av.length?'<div class="cg">'+av.map(d=>'<div class="card mc av"><b>'+FH.sym(d.f)+' '+esc(d.t)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(d.d||'')+'</span><div class="row"><span>Reward</span><b>$'+FM.rwd(d)+' · +'+d.rep+' standing</b></div></div>').join('')+'</div><p class="sm" style="text-align:left">Accept jobs by talking to the faction.</p>':'<p class="sm" style="text-align:left">Nothing on offer right now. Build standing with a faction to unlock more.</p>');
   const dn=Object.entries(S.done||{}).filter(([k,v])=>v>0);
-  h+='<h3>Completed ('+dn.reduce((a,[k,v])=>a+v,0)+')</h3>'+(dn.length?'<div>'+dn.map(([k,v])=>{const d=FM.defs[k];return'<span class="pill">✔ '+esc(d?d.t:k)+' ×'+v+'</span>'}).join('')+'</div>':'<p class="sm" style="text-align:left">None completed yet.</p>');
+  if(!so)h+='<h3>Completed ('+dn.reduce((a,[k,v])=>a+v,0)+')</h3>'+(dn.length?'<div>'+dn.map(([k,v])=>{const d=FM.defs[k];return'<span class="pill">✔ '+esc(d?d.t:k)+' ×'+v+'</span>'}).join('')+'</div>':'<p class="sm" style="text-align:left">None completed yet.</p>');
   }catch(e){h='<p class="sm">Missions are unavailable.</p>'}try{h=Story.html()+h}catch(e){}
  B.innerHTML=h;try{B.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const m=Fac.S.act[+b.dataset.ab];if(m)UIP.confirm('Abandon "'+m.def.t+'"?','This will cost you standing with the faction.',()=>{FM.abandon(m);UIP.missions()},'Abandon')})}catch(e){}};
 /* ---- big map: zoom, pan, markers, legend ---- */

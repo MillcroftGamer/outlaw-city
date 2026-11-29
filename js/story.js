@@ -60,11 +60,11 @@ const Story={S:null,tmp:{},acc:0,
    h='<div class="qh">STORY · ACT '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds}
   if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none'}}catch(e){}}},
  html(){const S=this.S;if(!S||!S.on)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
-  const AN=['Nobody','Making Rent'];for(let a=1;a<=2;a++){const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;if(a>1&&!S.act1&&!dn)continue;
+  const AN=['Nobody','Making Rent'],ca=m?this.actOf(m):(S.act2?2:1);for(let a=1;a<=2;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
    h+='<div class="card mc"><b>Act '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
   if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div></div>'}
   else if(S.act2)h+='<div class="card mc"><b>Act 2 complete</b><span class="sm" style="text-align:left;max-width:none">Act 3 is coming soon.</span></div>';
-  h+='</div>';if(S.done.length)h+='<div>'+S.done.map(id=>{const x=this.ML.find(q=>q.id===id);return'<span class="pill">✔ '+esc(x?x.n:id)+'</span>'}).join('')+'</div>';return h},
+  h+='</div>';const dl=S.done.filter(id=>{const x=this.ML.find(q=>q.id===id);return x&&this.actOf(x)===ca});if(dl.length)h+='<div>'+dl.map(id=>{const x=this.ML.find(q=>q.id===id);return'<span class="pill">✔ '+esc(x?x.n:id)+'</span>'}).join('')+'</div>';return h},
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();this.hud(true)}},
  /* ---- dialogue hooks ---- */
  talk(d){const S=this.S;if(!S||!S.on||!d.story)return null;const m=this.cur(),b=['Leave',()=>null];
