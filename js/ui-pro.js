@@ -46,8 +46,8 @@ UIP.pause=function(){const m=$('pmenu');m.innerHTML='';
  $('seedT').innerHTML='World seed: '+World.seed+'<br><span class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account? Press Export save here, then Import save there.</span>'};
 /* ---- settings (every control here is wired to a real effect) ---- */
 UIP.tab='Display';
-UIP.settings=function(){const T=['Display','Audio','Gameplay','World'],tb=$('setTabs');tb.innerHTML='';
- for(const t of T){const b=document.createElement('button');b.textContent=t;if(t===this.tab)b.className='pri';b.onclick=()=>{this.tab=t;this.settings()};tb.appendChild(b)}
+UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],tb=$('setTabs');tb.innerHTML='';
+ for(const t of T){const b=document.createElement('button');b.textContent=t;if(t===this.tab)b.className='pri';b.onclick=()=>{this.tab=t;this.storyPick=0;this.settings()};tb.appendChild(b)}
  const B=$('setBody');B.innerHTML='';
  const row=(l,h,c)=>{const r=document.createElement('div');r.className='srow';const s=document.createElement('span');s.innerHTML=esc(l)+(h?'<small>'+esc(h)+'</small>':'');r.appendChild(s);const w=document.createElement('div');w.style.cssText='display:flex;align-items:center;gap:8px';[].concat(c).forEach(x=>w.appendChild(x));r.appendChild(w);B.appendChild(r)};
  const rng=(k,min,max,st,fmt,after)=>{const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=st;i.value=Cfg[k];const v=document.createElement('b');v.textContent=fmt(Cfg[k]);i.oninput=()=>{Cfg[k]=+i.value;v.textContent=fmt(Cfg[k]);saveCfg();UIP.apply();after&&after()};return[i,v]};
@@ -71,8 +71,21 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World'],tb=$('set
   const p=document.createElement('p');p.className='sm';p.textContent='There is no music in the game yet, so there is no music slider.';B.appendChild(p)}
  else if(this.tab==='Gameplay'){
   row('Driving controls','Arcade: W/S go forward and back. Classic: W gas, S brake and reverse.',sel([['arcade','Arcade'],['classic','Classic']],()=>Cfg.drv==='classic'?'classic':'arcade',v=>Cfg.drv=v));
+  row('Always show waypoints','Arrows to your home, workplace and parked cars',chk(()=>Cfg.wpAlways!==false,v=>Cfg.wpAlways=v));
   row('Pedestrian density','How busy the streets are',rng('npc',0,1,.05,v=>Math.round(v*100)+'%'));
   const sd=document.createElement('input');sd.type='text';sd.placeholder='random';sd.value=Cfg.seed||'';sd.oninput=()=>{Cfg.seed=sd.value;saveCfg()};row('World seed','Used when you start a New Game',sd)}
+ else if(this.tab==='Story'){
+  const live=from!=='menu'&&World.tiles&&typeof Story!=='undefined'&&Story.ML&&Story.ML.length;
+  const note=(h)=>{const p=document.createElement('p');p.className='sm';p.style.maxWidth='none';p.innerHTML=h;B.appendChild(p)};
+  note('⚠ <b>It is recommended to play the story in order.</b> The missions build on each other, and the rewards, items and set-up from earlier missions make later ones work properly.');
+  if(!live)note('Start or load a game, then open Settings from the pause menu to use mission select.');
+  else if(!this.storyPick){const b=document.createElement('button');b.className='bsm';b.textContent='Mission select…';
+   b.onclick=()=>UIP.confirm('Skip around the story?','It is recommended to play the story in order. Jumping to another mission skips the rewards, items and set-up of the missions before it, so some missions may not work as intended. Missions before the one you pick are marked done, and missions after it are marked not done. Progress in your current mission is lost. Your money, items and job are kept.',()=>{UIP.storyPick=1;UIP.settings()},'I understand, continue');
+   row('Mission select','Jump to any mission (not recommended)',b)}
+  else{const S=Story.S,cur=S&&S.on?S.cur:-1;
+   const h=document.createElement('h3');h.textContent='Chapter 1: A Fresh Start';h.style.margin='8px 0 2px';B.appendChild(h);
+   Story.ML.forEach((m,i)=>{const b=document.createElement('button');b.className='bsm'+(i===cur?' pri':'');b.style.cssText='width:min(420px,100%);text-align:left';const dn=S&&S.on&&S.done.includes(m.id);
+    b.textContent=(dn?'✔ ':i===cur?'★ ':'')+m.id+'. '+m.n;b.onclick=()=>{Story.jump(i);UIP.storyPick=0;show('play')};B.appendChild(b)})}}
  else{
   row('Weather','Overrides the automatic weather',sel([['auto','Automatic'],['clear','Clear'],['cloudy','Cloudy'],['rain','Rain'],['fog','Fog'],['storm','Storm']],()=>Env.wx,v=>{Env.wx=v}));
   row('Automatic time','Let the day pass on its own',chk(()=>Env.auto,v=>{Env.auto=v;this.settings()}));
@@ -136,7 +149,7 @@ UIP.missions=function(){const B=$('misb');let h='';
   const dn=Object.entries(S.done||{}).filter(([k,v])=>v>0);
   if(!so)h+='<h3>Completed ('+dn.reduce((a,[k,v])=>a+v,0)+')</h3>'+(dn.length?'<div>'+dn.map(([k,v])=>{const d=FM.defs[k];return'<span class="pill">✔ '+esc(d?d.t:k)+' ×'+v+'</span>'}).join('')+'</div>':'<p class="sm" style="text-align:left">None completed yet.</p>');
   }catch(e){h='<p class="sm">Missions are unavailable.</p>'}try{h=Story.html()+h}catch(e){}
- B.innerHTML=h;try{B.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const m=Fac.S.act[+b.dataset.ab];if(m)UIP.confirm('Abandon "'+m.def.t+'"?','This will cost you standing with the faction.',()=>{FM.abandon(m);UIP.missions()},'Abandon')})}catch(e){}};
+ B.innerHTML=h;try{B.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>Story.review(+b.dataset.rv))}catch(e){}try{B.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const m=Fac.S.act[+b.dataset.ab];if(m)UIP.confirm('Abandon "'+m.def.t+'"?','This will cost you standing with the faction.',()=>{FM.abandon(m);UIP.missions()},'Abandon')})}catch(e){}};
 /* ---- big map: zoom, pan, markers, legend ---- */
 UIP.M={z:1,cx:W/2,cy:H/2,hid:{},st:[],hv:null,drag:null};
 UIP.LEG=[['you','You','#ff4040'],['shop','Shops','#f4b942'],['police','Police','#4a7cff'],['medical','Hospitals & clinics','#ff6aa0'],['bank','Banks','#5fd18a'],['job','Job targets','#4cc9e8'],['event','Events','#ffd23f'],['faction','Faction HQs','#c27bff'],['dock','Fishing docks','#3aa0e8'],['home','Your home','#ffffff'],['veh','Your vehicles','#ff9a40']];

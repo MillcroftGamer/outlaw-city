@@ -2,9 +2,6 @@
 /* ===== STORY MISSIONS: "The Ledger". Act 1 (missions 1-13) lives here. =====
    One engine: each mission is a list of steps; every step has an objective text, an optional map/world marker, and a
    completion check that is polled a few times a second, so missions cannot get stuck on a missed event. */
-ITEMS.vane_page={n:'Torn Page',i:'📄',c:'#d9c9a0',type:'misc',max:1,d:'A torn page marked with a gold crest and the name Vane.'};
-ITEMS.crest_ring={n:'Crest Ring',i:'💍',c:'#d4af37',type:'misc',max:1,d:'A heavy gold ring stamped with a crest.'};
-ITEMS.crest_letter={n:'Crest Letter',i:'✉️',c:'#e6dcc0',type:'misc',max:1,d:'A sealed letter taken from a strongbox.'};
 const plx=()=>Pl.in?Pl.ox:Pl.x,ply=()=>Pl.in?Pl.oy:Pl.y;
 const bdoor=b=>[(b.x+b.dc)*TS+8,(b.y+b.h)*TS+8];
 const Story={S:null,tmp:{},acc:0,
@@ -27,20 +24,21 @@ const Story={S:null,tmp:{},acc:0,
  npcOf(key){const i=this.S.npc[key];return i==null?null:NPC.all[i]},
  keep(){for(const k in this.S.npc){const d=NPC.all[this.S.npc[k]],p=this.S.pos[k];if(!d||!p)continue;d.story=k;d.fixed=1;
    if(!d.on&&Math.hypot(p.x-plx(),p.y-ply())<460&&!Pl.in)NPC.on(d,p.x,p.y);
-   if(d.on&&(d.mode==='norm'||d.mode==='talk')&&Math.hypot(d.x-p.x,d.y-p.y)>40&&d.mode==='norm'){d.x=p.x;d.y=p.y}}},
+   if(d.on&&(d.mode==='norm'||d.mode==='inv')&&Math.hypot(d.x-p.x,d.y-p.y)>40){d.x=p.x;d.y=p.y;d.mode='norm';d.goal=null;d.path=null}}},
  release(key){const d=this.npcOf(key);if(d){d.fixed=0;d.qmark=0;d.em=null}},
  spot(r0,r1){const n=this.seedN(),cx=plx(),cy=ply();for(let k=0;k<80;k++){const a=hash(k,3,n)*6.283,r=r0+hash(k,5,n)*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,tx=x/TS|0,ty=y/TS|0;if(tx<2||ty<2||tx>=W-2||ty>=H-2)continue;try{if(NPC.ps(tx,ty)===1){const t=World.tiles[ty*W+tx];if(t===T.WALK||t===T.DIRT||t===T.CONC||t===T.GRASS)return{x:tx*TS+8,y:ty*TS+8}}}catch(e){}}return{x:cx+90,y:cy}},
  /* ---- flow ---- */
  start(i){const S=this.S;S.cur=i;S.step=0;S.m={};S.pend=0;S.begun=i;const m=this.ML[i];if(!m)return;try{m.start&&m.start(S.m)}catch(e){console.warn('mission start',e)}
   toast('NEW MISSION: '+m.n);const st=m.steps[0];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
  adv(){const S=this.S,m=this.cur();S.step++;if(S.step>=m.steps.length){this.finish(m);return}const st=m.steps[S.step];if(st.on)try{st.on(S.m)}catch(e){console.warn(e)}toast('OBJECTIVE: '+this.txt(st));this.hud(true)},
+ how(st){const h=st&&st.h;return typeof h==='function'?h(this.S.m):(h||'')},
  txt(st){return typeof st.t==='function'?st.t(this.S.m):st.t},
  finish(m){const S=this.S,r=m.reward||{},t=[];S.done.push(m.id);
   if(r.$){Eco.q(r.$,'Mission: '+m.n);t.push('$'+r.$)}if(r.rep){PD.rep=Math.min(100,PD.rep+r.rep);t.push('+'+r.rep+' reputation')}
   for(const[id,n]of(r.items||[])){if(this.give(id,n))t.push(ITEMS[id].n+(n>1?' ×'+n:''))}
   try{m.fin&&m.fin(S.m)}catch(e){}
-  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;if(m.id===26)S.act2=1;S.pend=last?0:1;
-  const act=m.id===13?'\n\n★ ACT 1 COMPLETE: "Nobody" ★\nYou are no longer a nobody. Act 2, "Making Rent", starts next.':m.id===26?'\n\n★ ACT 2 COMPLETE: "Making Rent" ★\nYou hold the first clue to where Vane hid the Ledger. Act 3 is coming soon.':'';
+  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;S.pend=last?0:1;
+  const act=m.id===13?'\n\n★ CHAPTER 1 COMPLETE: "A Fresh Start" ★\nChapter 2 is coming soon.':'';
   this.hud(true);
   panel('MISSION COMPLETE: '+m.n,m.end+(t.length?'\n\nReward: '+t.join(', '):'')+act)},
  back(i){const S=this.S,m=this.cur();if(!m)return;S.step=i;const st=m.steps[i];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
@@ -57,42 +55,31 @@ const Story={S:null,tmp:{},acc:0,
  /* ---- HUD tracker ---- */
  hud(force){let h='';const S=this.S,m=this.cur();
   if(S&&S.on&&m){const st=this.stp();let pg='';try{pg=st&&st.pg?st.pg(S.m):''}catch(e){}let ds='';const tg=this.targets()[0];if(tg){const q=Math.hypot(tg[0]-plx(),tg[1]-ply())/TS|0;ds='<span class="qd">'+q+' tiles away</span>'}
-   h='<div class="qh">STORY · ACT '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds}
-  if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none'}}catch(e){}}},
+   h='<div class="qh">STORY · CHAPTER '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds+(this.how(st)?'<details class="qhow"'+(this.openHow?' open':'')+'><summary>How to finish this</summary><div>'+esc(this.how(st))+'</div></details>':'')}
+  if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none';const dd=e.querySelector('details.qhow');if(dd)dd.ontoggle=()=>{Story.openHow=dd.open}}}catch(e){}}},
  html(){const S=this.S;if(!S||!S.on||!this.ML.length)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
-  const AN=['Nobody','Making Rent'],ca=m?this.actOf(m):(S.act2?2:1);for(let a=1;a<=2;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
-   h+='<div class="card mc"><b>Act '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
-  if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div></div>'}
-  else if(S.act2)h+='<div class="card mc"><b>Act 2 complete</b><span class="sm" style="text-align:left;max-width:none">Act 3 is coming soon.</span></div>';
-  h+='</div>';const dl=S.done.filter(id=>{const x=this.ML.find(q=>q.id===id);return x&&this.actOf(x)===ca});if(dl.length)h+='<div>'+dl.map(id=>{const x=this.ML.find(q=>q.id===id);return'<span class="pill">✔ '+esc(x?x.n:id)+'</span>'}).join('')+'</div>';return h},
+  const AN=['A Fresh Start'],ca=m?this.actOf(m):1;for(let a=1;a<=1;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
+   h+='<div class="card mc"><b>Chapter '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
+  if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div>'+(this.how(st)?'<span class="sm" style="text-align:left;max-width:none"><b>How to finish:</b> '+esc(this.how(st))+'</span>':'')+'</div>'}
+  else if(S.act1)h+='<div class="card mc"><b>Chapter 1 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 2 is coming soon.</span></div>';
+  h+='</div>';const dl=S.done.filter(id=>{const x=this.ML.find(q=>q.id===id);return x&&this.actOf(x)===ca});if(dl.length)h+='<div>'+dl.map(id=>{const x=this.ML.find(q=>q.id===id);return'<button class="pill" data-rv="'+id+'" style="cursor:pointer;background:none;color:inherit">✔ '+esc(x?x.n:id)+'</button>'}).join('')+'</div><p class="sm" style="text-align:left">Click a finished mission to review it.</p>';return h},
+ /* settings > Story > Mission select (testing aid): earlier missions count as done, this one and later ones as not done */
+ jump(i){const m=this.ML[i];if(!m)return;if(!this.S||!this.S.on){this.reset();this.S.on=1}const S=this.S,keep=['maya','gus','rosa','dev','theo'];
+  for(const k of Object.keys(S.npc))if(!keep.includes(k))this.drop(k);else this.mk(k,0);
+  S.done=this.ML.slice(0,i).map(q=>q.id);S.act1=0;S.pend=0;this.start(i);this.hud(true)},
+ review(id){const m=this.ML.find(q=>q.id===id);if(m)panel('Chapter '+this.actOf(m)+' · '+m.id+'. '+m.n,m.d+'\n\n'+m.end)},
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();this.hud(true)}},
- /* ---- dialogue hooks ---- */
- talk(d){const S=this.S;if(!S||!S.on||!d.story)return null;const m=this.cur(),b=['Leave',()=>null];
-  if(d.story==='drifter'){if(m&&m.id===4&&!S.m.talked)return N('(He is slumped against the wall, breathing hard. His coat is torn and his hands are shaking.)\n"You... you are new here. I can tell. Listen close."',
-    ['Lean in',()=>N('"Cornelius Vane hid something in this city. A book. A Ledger of every debt and secret. They killed my friends for it, and now they are coming for me."\n\nHe presses a torn page and a heavy ring into your hand.\n"Find the people who knew his name. Do not trust anyone with a crest on their door."',
-      ['Take the page and the ring',()=>{this.give('vane_page');this.give('crest_ring');S.m.talked=1;return N('He closes his eyes, then staggers to his feet. "Go. Please." He limps off into the crowd.',['...',()=>{this.release('drifter');return null}])}])],['Walk away',()=>null]);
-    return N('(He waves you away weakly.) "Go on. Nothing more to tell you."',b)}
-  if(d.story==='nell'){const M=S.m,ok=['OK',()=>null];
-   if(!(m&&m.id===12))return N('"The pier is quiet today. Come back if you need anything."',b);
-   if(!M.met){const intro=()=>{const t1='"He ran pages for Vane. Three drops across the city. Somebody sold his route to the factions and they came for him."\nShe wipes her hands. "I will tell you where the pages went. But I need something first. Fish. Three of them. The market stall owes me and I am out of stock. You fish, do you?"';
-     return N(t1,['I can try',()=>{M.met=1;let rod=PD.inv.some(s=>s&&s.id==='rod');if(!rod)rod=this.give('rod');return N(rod?'"Take my old rod. Use the fishing spots at the end of the pier (press E). Bring me three fish."':'"Bring me three fish."',ok)}],['Not now',()=>null])};
-    return N('A woman mending a net looks up at you. Her eyes go straight to the crest ring... then away.\n"You knew Hale? The man in the alley? I am Nell. He was my brother-in-law."',['Tell her what happened',intro],b)}
-   if(!M.paid){const have=this.fishCount();if(have<3)return N('"Three fish, remember. You have '+have+' so far. The fishing spots are at the end of the pier."',b);
-    return N('"Three fish! Look at them. You have done better than the market."',['Hand over three fish',()=>{this.takeFish(3);M.paid=1;return N('Nell nods slowly.\n"Hale\'s last drop was a hidden strongbox in a locked storeroom, and the letter inside leads to people with real power. There will be those who want you dead for holding it. Choose your friends carefully."',ok)}])}
-   return N('"Go on. We will talk again soon."',b)}
-  return null},
- fishCount(){if(this.S.m.fb)return PD.inv.reduce((a,s)=>a+(s&&ITEMS[s.id]&&ITEMS[s.id].type==='food'?s.n:0),0);return Docks.bucket().length},
- takeFish(n){if(this.S.m.fb){let k=n;for(let i=0;i<PD.inv.length&&k>0;i++){const s=PD.inv[i];if(s&&ITEMS[s.id].type==='food'){const t=Math.min(k,s.n);s.n-=t;k-=t;if(s.n<=0)PD.inv[i]=null}}invChanged()}else Docks.bucket().splice(0,n)},
- ask(d,n){const S=this.S;if(!S||!S.on||d.story)return;const m=this.cur();if(!m)return;const at=n.c.length-1;
-  if(m.id===5&&S.step===0){const M=S.m;M.ppl=M.ppl||{};const L=['"Vane? Cornelius Vane? He used to run this whole city. Nobody says his name now."','"Keep your voice down. Some people do not like that name. Try asking at the shops. Shopkeepers hear everything."','"I heard he left a book behind. Everyone has been hunting for it ever since."','"Vane? Before my time. My grandfather talked about him like he was a ghost."','"I would not ask about him if I were you. The wrong people are listening."','"There was a courier named Hale who worked for him. Last I heard, he was running scared."'];
-   const was=M.ppl[d.id]!=null;n.c.splice(at,0,[was?'Ask about Vane (already asked)':'Ask about Vane',()=>{const again=M.ppl[d.id]!=null;if(!again)M.ppl[d.id]=d.site;const k=Object.keys(M.ppl).length;return N(again?'"I already told you what I know."':L[d.id%L.length]+(k>=5?'\n\n(You have heard enough names. Time to find out what that ring is worth.)':''),['Back',()=>topNode(d)])}])}
-  if(m.id===6&&S.step===0&&d.type==='shop'&&hasItem('crest_ring')){n.c.splice(at,0,['Show the crest ring',()=>N('The shopkeeper turns the ring over under the lamp. Their face changes.\n"Where did you get this? That is Vane\'s crest. This ring is worth far more than I can pay, and holding it is dangerous."',
-     ['Sell it for $150',()=>{this.take('crest_ring');Eco.q(150,'Sale: Crest Ring');S.m.shown=1;S.f.ringSold=1;return N('"Smart. Keep it away from me." They lower their voice.\n"Vane\'s people marked three buildings across this city with that crest, above the doors. Look for them."',['OK',()=>null])}],
-     ['Keep it',()=>{S.m.shown=1;return N('"Then guard it with your life." They lower their voice.\n"Vane\'s people marked three buildings across this city with that crest, above the doors. Look for them."',['OK',()=>null])}])])}}};
+ /* ---- dialogue hooks: chapter files register handlers in Story.T (by NPC key) and Story.AK (extra questions) ---- */
+ talk(d){const S=this.S;if(!S||!S.on||!d.story)return null;const h=this.T[d.story];return h?h.call(this,d,this.cur(),S.m,S):null},
+ ask(d,n){const S=this.S;if(!S||!S.on||d.story)return;const m=this.cur();if(!m)return;const at=n.c.length-1;for(const h of this.AK)try{h.call(this,d,n,at,m,S.m,S)}catch(e){console.warn(e)}},
+ T:{},AK:[],
+ /* a temporary story NPC goes back to being an ordinary townsperson */
+ drop(key){this.release(key);if(this.S){delete this.S.npc[key];delete this.S.pos[key]}},
+ mk(key,on){const d=this.npcOf(key);if(d){d.qmark=on?1:0;if(!on)d.em=null}}};
 /* wrap dialogue so story people and story questions appear */
 {const ot=topNode;topNode=function(d){let q=null;try{q=Story.talk(d)}catch(e){console.warn(e)}if(q)return q;const n=ot(d);try{Story.ask(d,n)}catch(e){console.warn(e)}return n}}
 /* story NPCs hold still, with a ❗ while they are needed */
-{const oa=NPC.ai;NPC.ai=function(d,dt,lite){if(d.fixed){d.vx=d.vy=0;if(d.qmark&&d.mode==='norm'){d.em='❗';d.emt=2}return}return oa.apply(this,arguments)}}
+{const oa=NPC.ai;NPC.ai=function(d,dt,lite){if(d.fixed){d.vx=d.vy=0;if(d.mode==='inv'){d.mode='norm';d.goal=null;d.path=null}if(d.qmark&&d.mode==='norm'){d.em='❗';d.emt=2}return}return oa.apply(this,arguments)}}
 /* mission markers use the existing job-target arrows, minimap dots and big-map pins */
 {const ot=Jobs.targets;Jobs.targets=function(){const a=ot.call(this);try{for(const t of Story.targets())a.push(t)}catch(e){}return a}}
 /* events the missions listen for */
@@ -106,18 +93,7 @@ Story.openBox=function(){const M=this.S.m;if(M.box)return;M.box=1;this.give(M.bi
 {const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S;if(S&&S.on&&S.m&&S.m.bi!=null&&World.blds[S.m.bi]===b&&!S.m.box&&!this.o.some(o=>o.k==='qbox')){const f=this.free(16,12);if(f){const o={k:'qbox',x:f[0],y:f[1],w:16,h:12,s:0};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:16,h:12,o})}}}catch(e){}return r}}
 
 /* ===================== ACT 1: NOBODY ===================== */
-Story.crestPick=function(M){const n=this.seedN(),px=plx(),py=ply(),kinds=['Warehouse','Factory','Church','Office','Barn'],c=[];
- for(const b of World.blds){if(b.ab||b.leg||b.dc==null||b.biz||b.hq||b.own||!kinds.includes(b.n))continue;const[x,y]=bdoor(b);c.push({b,q:Math.hypot(x-px,y-py)/TS+hash(b.x,b.y,n)*25})}
- c.sort((a,b)=>a.q-b.q);const out=[],sites=new Set();for(const o of c){if(out.length>=3)break;if(sites.has(o.b.site))continue;sites.add(o.b.site);out.push(World.blds.indexOf(o.b))}
- for(const o of c){if(out.length>=3)break;const i=World.blds.indexOf(o.b);if(!out.includes(i))out.push(i)}return out};
-Story.vaultPick=function(M){const px=plx(),py=ply();let best=null,bd=1e9;for(const b of World.blds){if(b.ab||b.leg||b.dc==null||b.biz||b.hq||b.own||!['Warehouse','Factory','Barn','Office'].includes(b.n))continue;const i=World.blds.indexOf(b);if((M.crest||[]).includes(i))continue;const[x,y]=bdoor(b),q=Math.hypot(x-px,y-py);if(q<bd&&q>200){bd=q;best=b}}return best};
-Story.facList=function(){const pref=['velvet','ironclad','halcyon'],ok=id=>Fac.F&&Fac.F[id]&&Fac.F[id].hq,L=pref.filter(ok);for(const id of Object.keys(Fac.F||{})){if(L.length>=3)break;if(!L.includes(id)&&ok(id))L.push(id)}return L};
-Story.offers=function(){const L=this.facList(),T={velvet:'A handwritten invitation to dinner. "We hear you carry something interesting. Come and eat with us." (Velvet Syndicate)',ironclad:'A crisp business card. "We keep people safe. We also keep records." (Ironclad Security)',halcyon:'A signed contract with a bonus. "A person with your talents should be on our payroll." (Halcyon Trading Co.)'};
- if(!L.length){this.S.f.first='none';return}
- panel('Three Offers','Word has spread that you are carrying Vane\'s crest. Three notes arrive at once.\n\n'+L.map(id=>'• '+(T[id]||(Fac.F[id].d.n+': a note slipped under your door.'))).join('\n\n')+'\n\nWho do you meet first?',L.map(id=>[Fac.F[id].d.n,()=>{this.S.f.first=id;return null}]))};
-const _np=()=>{const p=Story.S.pos.nell;return p?[[p.x,p.y,'Nell']]:[]},_dp=()=>{const p=Story.S.pos.drifter;return p?[[p.x,p.y,'Wounded stranger']]:[]};
-/* The Act 1 mission list was removed on request. Restore it from git history (commit 5a9fd7c) if needed. */
-Story.A1=[];
+Story.A1=[]; /* chapter 1 lives in js/story-ch1.js */
 Story.ML=Story.A1;
 /* run the missions while the game is being played */
 {const ou=Legal.update;Legal.update=function(dt){try{Story.update(dt)}catch(e){console.warn('story',e)}return ou.apply(this,arguments)}}

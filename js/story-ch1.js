@@ -1,0 +1,196 @@
+'use strict';
+/* ===== STORY CHAPTER 1: "A FRESH START" (missions 1-13). Uses the engine in story.js (steps polled ~4x/s, markers, tracker, saves). ===== */
+ITEMS.maya_parcel={n:"Maya's Parcel",i:'📦',c:'#c9a46a',type:'misc',max:1,d:'A small wrapped parcel Maya asked you to deliver to her friend Theo.'};
+
+/* ---------- helpers ---------- */
+Story.homeB=function(){const h=typeof Housing!=='undefined'&&Housing.S&&Housing.S.home;return h&&!h.cut?h.b:null};
+Story.atDoor=function(b,r){if(!b)return false;if(Pl.in===b)return true;const[x,y]=bdoor(b);return Math.hypot(x-plx(),y-ply())<(r||40)};
+Story.funds=()=>PD.money+PD.bank;
+Story.has=function(k){return !!this.npcOf(k)};
+Story.near=function(k,r){const p=this.S.pos[k];return !!p&&Math.hypot(p.x-plx(),p.y-ply())<(r||90)};
+Story.pos2=function(key,label){return()=>{const p=Story.S.pos[key];return p&&Story.has(key)?[[p.x,p.y,label]]:[]}};
+Story.spotNear=function(x,y,j){let skip=j|0;for(let r=18;r<=90;r+=12)for(let k=0;k<8;k++){const a=k*.785+r*.1,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r,tx=px/TS|0,ty=py/TS|0;if(tx<2||ty<2||tx>=W-2||ty>=H-2)continue;try{if(NPC.ps(tx,ty)===1){const t=World.tiles[ty*W+tx];if(t===T.WALK||t===T.DIRT||t===T.CONC||t===T.GRASS){if(skip-->0)continue;return{x:tx*TS+8,y:ty*TS+8}}}}catch(e){}}return{x:x+(j|0)*14,y:y}};
+/* put a named story NPC at a building door (or at a fallback point). Reuses the person if they already exist. */
+Story.npcAt=function(key,name,b,fb,j){let p;if(b){const[x,y]=bdoor(b);p=this.spotNear(x,y+4,j)}else p=fb||this.spot(260,520);
+ if(this.S.npc[key]!=null){this.S.pos[key]=p;return this.npcOf(key)}this.S.pos[key]=p;return this.pickNpc(key,p.x,p.y,name)};
+/* bring a recurring character to where the next mission needs them (never pops in front of the player) */
+Story.placeNear=function(key,name,r0,r1){const d=this.npcOf(key);if(d&&d.on&&Math.hypot(d.x-plx(),d.y-ply())<340){this.S.pos[key]={x:d.x,y:d.y};return d}
+ const p=this.spot(r0||360,r1||560);return this.npcAt(key,name,null,p)};
+/* n buildings 20-70 tiles away, spread out */
+Story.destPick=function(n,avoid){const px=plx(),py=ply(),sd=this.seedN(),c=[];
+ for(const b of World.blds){if(b.ab||b.leg||b.dc==null||b.hq||b.fac)continue;const[x,y]=bdoor(b),d=Math.hypot(x-px,y-py)/TS;if(d<20||d>70)continue;c.push({b,x,y,q:hash(b.x,b.y,sd)})}
+ c.sort((a,b)=>a.q-b.q);const out=[];for(const o of c){if(out.length>=n)break;if(avoid&&avoid.includes(World.blds.indexOf(o.b)))continue;if(out.every(q=>Math.hypot(q.x-o.x,q.y-o.y)>15*TS))out.push(o)}
+ for(const o of c){if(out.length>=n)break;if(!out.includes(o))out.push(o)}return out.map(o=>World.blds.indexOf(o.b))};
+/* nearest building matching pred that is not in the used list */
+Story.pickB=function(pred,used){const px=plx(),py=ply();let best=null,bd=1e9;for(const b of World.blds){if(b.ab||b.leg||b.dc==null||used.includes(b)||!pred(b))continue;const[x,y]=bdoor(b),q=Math.hypot(x-px,y-py);if(q<bd){bd=q;best=b}}return best};
+Story.foodCount=()=>PD.inv.reduce((a,s)=>a+(s&&ITEMS[s.id]&&ITEMS[s.id].type==='food'?s.n:0),0);
+Story.takeFood=function(n){let k=n;for(let i=0;i<PD.inv.length&&k>0;i++){const s=PD.inv[i];if(s&&ITEMS[s.id]&&ITEMS[s.id].type==='food'){const t=Math.min(k,s.n);s.n-=t;k-=t;if(s.n<=0)PD.inv[i]=null}}invChanged()};
+Story.cheapLease=function(){let q=1e9;for(const b of World.blds){if(!b.list||b.ab)continue;const r=Housing.rent(b);if(r<q)q=r}return q<1e9?q*2:0};
+/* all the markers for a list of building indexes that are not yet visited */
+Story.pts=function(arr,vis,label){const a=[];(arr||[]).forEach(i=>{if(!(vis||{})[i]){const b=World.blds[i];if(b){const[x,y]=bdoor(b);a.push([x,y,label||bName(b)])}}});return a};
+Story.visit=function(arr,vis,r,msg){const px=plx(),py=ply();for(const i of(arr||[])){if(vis[i])continue;const b=World.blds[i];if(!b)continue;const[x,y]=bdoor(b);if(Math.hypot(x-px,y-py)<(r||52)||Pl.in===b){vis[i]=1;if(msg)toast(msg)}}return(arr||[]).every(i=>vis[i]||!World.blds[i])};
+
+/* ---------- the secret meeting prop inside the warehouse (mission 13) ---------- */
+IO.qmeet=(g,o,t)=>{BX(g,o,'#3b302a','#1d1612');Q(g,'rgba(255,200,90,'+(.45+.3*Math.sin(t*3))+')',o.x+2,o.y+o.h-3,o.w-4,2);Q(g,'#caa45a',o.x+o.w/2-1,o.y+4,2,2)};
+IA.qmeet=o=>(Story.S&&Story.S.on&&Story.S.m&&Story.S.m.bi!=null&&!Story.S.m.heard)?{n:'Back office door',a:[E_('Listen in',()=>Story.listen())]}:null;
+{const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S;if(S&&S.on&&S.m&&S.m.bi!=null&&S.m.kind==='meet'&&World.blds[S.m.bi]===b&&!S.m.heard&&!this.o.some(o=>o.k==='qmeet')){const f=this.free(22,14);if(f){const o={k:'qmeet',x:f[0],y:f[1],w:22,h:14,s:0};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:22,h:14,o})}}}catch(e){}return r}}
+Story.listen=function(){const M=this.S.m,ok=(l,n)=>[l,()=>n];
+ const f=N('A third voice, older and calm: "By spring there will be no independent shops left in this district. Then the street belongs to us, and the landlords will sell on our terms."\n\n(Someone slides a thick folder across the table. You catch the first page: a list of shop names. Rosa\'s Corner is on it.)',['Keep listening',()=>N('"And the girl who runs packages? The one asking questions?"\n"Handled."\n"Not yet. Find her before she talks to anyone else."\n\nYour stomach drops. They mean Maya.',['...',()=>{M.heard=1;return N('A chair scrapes. Footsteps head for the door.\n\n"Did you hear something?"\n\nGet out. Now.',['Slip away',()=>null])}])]);
+ panel('The Back Office','(Behind the thin door, voices. Low and calm. You press close.)\n\n"The Alvarez corner shop signs on Friday. That makes eleven."\n"Eleven out of forty-one. The owners think they are selling to a friendly investor. They have no idea who is behind it."',[['Keep listening',()=>N('"The Ashfall boys and the Velvet people are fighting over the corners we have not cleared yet. Let them. Every fight closes another shop."\n"Convenient."\n"It is not luck. It is planning."',['Lean closer',()=>f])]])};
+
+/* ---------- people: dialogue by NPC key ---------- */
+const ok0=['OK',()=>null],lv=['Leave',()=>null];
+const wd=(s,...c)=>N(s,...c);
+Story.T.maya=function(d,m,M,S){const id=m?m.id:0;
+ if(id===6){if(!M.met)return wd('A young woman in a courier jacket looks you up and down and grins.\n"You have the look. Fresh off the bus, a bit lost, trying not to show it. I am Maya. I run packages all over this district, so I know everybody."',
+   ['I just moved here',()=>wd('"Thought so. Listen, the city eats people who do not know it. Let me show you the three places that matter: the bank, a fuel stop and somewhere to eat. Stay close, I will point them out."',['Lead the way',()=>{M.met=1;S.f.maya=1;Story.mk('maya',0);return null}])],['Not now',()=>null]);
+  if(!M.tdone)return wd('"Go on, the marked spots. I will meet you after."',lv);
+  if(!M.done)return wd('"See? Not so scary. You know what, you are all right. Come find me whenever you need a friend in this city."',['Thanks, Maya',()=>{M.done=1;return null}]);return wd('"Take care."',lv)}
+ if(id===7){if(!M.got)return wd('"Perfect timing. A friend of mine, Theo, is waiting on this parcel and I cannot leave my route. Can you take it to him? He is marked on your map. Do not drop it, do not open it, and do not be late."',
+   ['I will take it',()=>{if(!Story.give('maya_parcel'))return wd('"Your pockets are full. Make room first."',lv);M.got=1;Story.mk('maya',0);return wd('"You are a star. He will pay you for the trouble."',ok0)}],['Not right now',()=>null]);
+  return wd('"Theo is waiting. The marked spot on your map."',lv)}
+ if(id===11){if(!M.here)return wd('"You came! Grab a drink and go talk to people. Lena, Mr. Okoye and Priya are all here. They have been through a lot this year."',lv);
+  if(!['lena','okoye','priya'].every(k=>!Story.has(k)||(M.g||{})[k]))return wd('"Talk to the others first. Then come back to me."',lv);if(M.mdone===2)return wd('"Thank you for coming."',lv);
+  return wd('"So? What did you hear?" She listens as you tell her. Her smile fades.\n"Shops closing, rents jumping, new buyers nobody has met. That is not an accident. Thank you for coming."',['Go on...',()=>{M.mdone=2;return null}])}
+ if(id===12){if(!M.rep&&Object.keys(M.ppl||{}).length>=3)return wd('"You asked around? Tell me everything."',['Share the clues',()=>wd('You tell her about the buyers nobody knows, the offers that expire in 48 hours, and the shops with matching paperwork.\nMaya goes quiet.\n"There is a pattern. I knew it. I just needed someone else to see it too."',['...',()=>{M.rep=1;Story.mk('maya',0);return null}])]);
+  return wd('"Ask around the shops. Owners know the most. Ask them about the closures. Come back when you have three answers."',lv)}
+ if(id===13){if(!M.lead)return wd('"There is a warehouse on the edge of the district. Every shop that closed had paperwork from a company with a mailbox there. Nobody goes in, but trucks come at night. Marked on your map. Be careful. Look, do not touch. And do not get caught."',['I will check it out',()=>{M.lead=1;Story.mk('maya',0);return null}],['Let me think',()=>null]);
+  return wd('"Be careful. Please."',lv)}
+ if(!S.f.maya)return wd('"Hey! Have we met?"',lv);
+ if(S.act1)return wd('"The warehouse... I keep thinking about what we heard. We are going to need help. Keep your head down."',lv);
+ return wd(['"Hey, you. How is the city treating you?"','"Keep at it. You are doing better than most newcomers."','"Come find me if you need anything. I am always on my route."'][(S.done.length)%3],lv)};
+Story.T.gus=function(d,m,M,S){const id=m?m.id:0;
+ if(id===3){if(!(M.g&&M.g.gus))return wd('An older man with a thermos sits on a crate outside the building. He nods slowly.\n"New face. I am Gus. I have looked after this block thirty years. Rent is due on time and the stairs are not to be left dirty. Anything else, ask."',
+   ['Any advice?',()=>wd('"Do not borrow from anyone you cannot look in the eye. Work honest. And keep your bills paid, always. The block is changing. New people, new rules."',['Thanks, Gus',()=>{M.g=M.g||{};M.g.gus=1;Story.mk('gus',0);return null}])],['Just saying hello',()=>{M.g=M.g||{};M.g.gus=1;Story.mk('gus',0);return null}]);
+  return wd('"Go and meet the others. Rosa has the corner shop, and Dev is somewhere around."',lv)}
+ if(id===8){if(M.paid)return wd('"Good. That is how you stay out of trouble."',lv);
+  return wd('"There you are. The building account is overdue by $'+M.bill+', utilities and a late charge. I put the notice on your door. I can give you a few days, but not weeks."',
+   Story.funds()>=M.bill?['Pay $'+M.bill+' now',()=>{if(!Housing.pay(M.bill,'Overdue building bill'))return wd('"You are short. Come back when you have it."',lv);M.paid=1;Story.mk('gus',0);return wd('"Receipt. Keep it somewhere safe. And do not let it get this far again."',ok0)}]:['I am a bit short right now',()=>wd('"Then work. Earn it. Come back when you have $'+M.bill+'."',ok0)],lv)}
+ return wd(['"Mind the stairs."','"The block is changing, mark my words."','"Keep your bills paid and you will be fine."'][(S.done.length)%3],lv)};
+Story.T.rosa=function(d,m,M,S){const id=m?m.id:0;
+ if(id===3){if(!(M.g&&M.g.rosa))return wd('A woman in an apron sweeps the step of a small shop. "Rosa Alvarez. Rosa\'s Corner. You are the new one? Good. Come in some time, the coffee is cheap and the gossip is free."',
+   ['What is the neighbourhood like?',()=>wd('"Friendly. Used to be, anyway. Lately there are strangers in good suits making offers to shop owners. Offers too good to be true. I told them no. I will keep telling them no."',['Good luck, Rosa',()=>{M.g=M.g||{};M.g.rosa=1;Story.mk('rosa',0);return null}])],['Nice to meet you',()=>{M.g=M.g||{};M.g.rosa=1;Story.mk('rosa',0);return null}]);
+  return wd('"Go on, meet the others."',lv)}
+ if(id===9){if(!M.asked)return wd('"Oh! Perfect timing. My supplier did not show and I have a lunch rush. Could you bring me three food items from the grocery? Whatever they have. I will pay you more than you spend."',
+   ['I will get them',()=>{M.asked=1;return wd('"Bless you. Come straight back."',ok0)}],['Sorry, busy',()=>null]);
+  if(!M.paid){const n=Story.foodCount();if(n<3)return wd('"Three food items, remember. You have '+n+'. The grocery sells them."',lv);
+   return wd('"Is that three? You are a lifesaver."',['Hand them over',()=>{Story.takeFood(3);M.paid=1;S.f.rosa=1;Story.mk('rosa',0);return wd('Rosa tucks the food away and presses a few bills into your hand.\n"I owe you. Honestly. If anything ever happens around here, tell me first."',ok0)}],lv)}
+  return wd('"Thank you again."',lv)}
+ if(id===12&&!S.f.rosaSaid){return wd('Rosa wipes the counter without looking up.\n"The strangers in suits came back. They offered double. Double! For a shop that earns this little. I said no again. They said, \\"We will check again on Friday.\\" It did not sound friendly."',['That is worrying',()=>{S.f.rosaSaid=1;return null}])}
+ if(S.f.rosa)return wd('"Hello, friend. The coffee is on the house."',lv);
+ return wd('"Come in some time. The coffee is cheap."',lv)};
+Story.T.dev=function(d,m,M,S){const id=m?m.id:0;
+ if(id===3){if(!(M.g&&M.g.dev))return wd('A lanky kid in a hoodie lounges against the wall. "Dev. I know everybody who matters. You need work, you ask. Money, you ask. Trouble..." He grins. "...you do not ask me."',
+   ['Know anyone called Maya?',()=>wd('"Maya the courier? Everyone knows Maya. She is on her route most days. You will bump into her. She likes people who actually work for a living."',['Good to know',()=>{M.g=M.g||{};M.g.dev=1;Story.mk('dev',0);return null}])],['Cool. See you around',()=>{M.g=M.g||{};M.g.dev=1;Story.mk('dev',0);return null}]);
+  return wd('"Done with the intros? Rosa and Gus are around too."',lv)}
+ return wd('"Yo. Nothing to report. Quiet day."',lv)};
+Story.T.theo=function(d,m,M,S){const id=m?m.id:0;
+ if(id===7){if(!M.got)return wd('"Is Maya sending something? I am waiting for a parcel."',lv);if(M.dlv)return wd('"Thanks again."',lv);
+  return wd('A man in a work apron looks up from a workbench of tools.\n"You are Maya\'s runner? Is that the parcel?"',['Hand over the parcel',()=>{Story.take('maya_parcel');M.dlv=1;S.f.theo=1;return wd('Theo unwraps a corner and nods.\n"It is all here. Maya never lets me down. Tell her I owe her one. And here, for the trouble."',ok0)}],lv)}
+ return wd('"Good to see you. Maya says nice things about you."',lv)};
+const guest=(key,lines)=>function(d,m,M,S){const id=m?m.id:0;
+ if(id===11){M.g=M.g||{};if(!M.g[key]){return wd(lines[0],['Tell me more',()=>wd(lines[1],['That is awful',()=>{M.g[key]=1;Story.mk(key,0);return null}])],lv)}return wd('"Enjoy the evening."',lv)}
+ return wd('"Good to see you again."',lv)};
+Story.T.lena=guest('lena',['A woman in a flour-dusted apron balances two glasses. "Lena. I run the bakery two streets down. Maya says you are new. You picked a strange time to arrive."','"Two bakeries on this street closed this year. Not for lack of customers. Someone bought the buildings underneath them and doubled the rent. Mine is next."']);
+Story.T.okoye=guest('okoye',['An older man in a pressed waistcoat inclines his head. "Okoye, tailor. Forty years on this street. I never thought I would be telling a young person to leave the city."','"They send letters now. Polite ones. A \\"fair offer\\" for the shop, valid for 48 hours. When I did not answer, my supplier suddenly stopped delivering. A coincidence, they said."']);
+Story.T.priya=guest('priya',['A woman in scrubs sips tea quietly. "Priya. I am a nurse at the clinic. I see this district in the worst moments. And lately, in more of them."','"Shop owners come in with stress, sleepless, afraid. Three of them in the last month said the same thing: a man in a grey coat called them at night. Never gave a name."']);
+const riv=(f)=>function(d,m,M,S){const id=m?m.id:0;if(id===10&&!M.out)return wd('The man eyes you coldly.\n"What are you looking at? Keep walking if you know what is good for you."',['Back off slowly',()=>null]);return wd('"We are done here. Move along."',lv)};
+Story.T.rk1=riv();Story.T.rk2=riv();Story.T.rv1=riv();Story.T.rv2=riv();
+
+/* ---------- "Ask about the closures" on ordinary townspeople (mission 12) ---------- */
+Story.AK.push(function(d,n,at,m,M,S){if(m.id!==12||S.step!==0||d.type==='police')return;M.ppl=M.ppl||{};
+ const L=['"The shops? Everyone has noticed. Three closed on this street alone since spring."','"Offers come in from a company nobody has met. If you say no, strange things start to happen: deliveries lost, inspectors, rent letters."','"The owner of the print shop sold last week. Said it was the best offer of his life. He would not look me in the eye."','"I heard they all deal with the same lawyer. And the same mailbox address, out by the old warehouse."','"Shop owners do not just close. Somebody is squeezing them. I would not say that too loudly."','"Every closed shop had a visitor in a grey coat the week before. Ask Maya, she has been counting."'];
+ const was=M.ppl[d.id]!=null,shop=d.type==='shop';
+ n.c.splice(at,0,[was?'Ask about the closing shops (already asked)':(shop?'Ask about the closing shops':'Ask about the closing shops'),()=>{const again=M.ppl[d.id]!=null;if(!again)M.ppl[d.id]=shop?2:1;const k=Object.keys(M.ppl).length;return N(again?'"I already told you what I know."':L[d.id%L.length]+(k>=3?'\n\n(That is three people. Maya will want to hear this.)':''),['Back',()=>topNode(d)])}])});
+
+/* ===================== CHAPTER 1 MISSIONS ===================== */
+const fadeIn=(t,x)=>setTimeout(()=>{if(state==='play'||state==='dlg')x()},t);
+Story.A1=[
+{id:1,n:'Welcome to Outlaw City',d:'You step off the bus with a bag, almost no money and no plan. Get your bearings.',
+ start(M){const u=[],a=Story.pickB(b=>b.biz==='grocery'||b.biz==='restaurant',u);if(a)u.push(a);const h=Story.pickB(b=>b.list,u);if(h)u.push(h);const c=Story.pickB(b=>b.biz==='bank'||b.biz==='petrol'||b.biz==='clothing'||b.biz==='hardware'||b.biz==='repair',u);if(c)u.push(c);M.lm=u.map(b=>World.blds.indexOf(b));M.vis={};
+  fadeIn(700,()=>panel('OUTLAW CITY','The bus doors hiss open and the noise hits you: horns, shouting, music from a dozen windows.\n\nYou have a bag, a bat for the rough nights, and $30 in your pocket. No job. No friends. No reputation.\n\nNobody here knows your name yet.',[['Step off the bus',()=>N('Walk around. Press W A S D to move and hold Shift to run. Press E to interact with doors and people.\n\nYour first job is simple: learn the neighbourhood. Look for the markers on your screen edge and your map.',['Let me look around',()=>null])]]))},
+ steps:[{t:'Explore the neighbourhood: visit the three marked places',h:'Move with W A S D (hold Shift to run). Walk to each of the 3 yellow markers until you are close to it. The arrows at the screen edge and the dots on the minimap point to them. Press M for the big map',pg:M=>Object.keys(M.vis||{}).length+'/'+(M.lm||[]).length,tgt:()=>Story.pts(Story.S.m.lm,Story.S.m.vis),ok:M=>Story.visit(M.lm,M.vis,52,'Landmark found')}],
+ reward:{$:25},end:'A grocery for food, a place to live, and somewhere to bank. The city feels a bit less scary on foot. Next you need a roof.'},
+{id:2,n:'Finding a Place',d:'You cannot sleep on the street. Find a place to rent, and see what living in this city costs. Press J any time to see job options.',
+ start(M){const c=Story.cheapLease(),need=c+60;if(c&&Story.funds()<need){const gap=need-Story.funds();Eco.q(gap,'A wire from your family');M.gift=gap;fadeIn(600,()=>panel('A Wire Arrives','Your phone buzzes: a transfer from your family back home.\n\n"Get yourself a proper place. Pay us back when you can." +$'+gap+'.',[['Thank you',()=>N('Tip: press J any time to open the Jobs & Economy screen and see the job options, your rent and your bills.',['Got it',()=>null])]]))}},
+ steps:[{t:'Find a home to rent (press J any time to see job options)',h:'Walk to the marked building and stand next to it. Press R (the key for "Rent / buy / my home"; E would just walk you inside). In the menu click Rent, then click Sign the lease. Move-in costs two payments: a deposit (refunded when you move out properly) plus the first month\'s rent. After that, rent is due every 30 days',pg:M=>{const c=Story.cheapLease();return c?'move-in cost from about $'+c+' (deposit + first month)':''},tgt:()=>Story.tgtOf(Story.pickB(b=>b.list&&!b.ab,[]),'House for rent'),ok:M=>!!Story.homeB()},
+  {t:'Press J to see available jobs, your rent and your bills',h:'Press J on your keyboard to open the Jobs & Economy screen. Under Available jobs you can see every job, its pay and its working hours. To actually get a job: stand at a workplace (a shop, office, factory...) and press R, click Ask about jobs, then Apply. Or press E at a job board 📋 and pick an ad. The same J screen also shows your rent and bills. Press Esc to close it',ok:M=>!!M.econ||!!(Jobs.main||Jobs.side)}],
+ reward:{$:30},end:'Keys in your pocket. Rent comes out of your bank, then cash, every 30 days, plus utilities. Miss it and you are out. Next you need an income: press J any time to see the job options.'},
+{id:3,n:'First Impressions',d:'Meet the people who live around you. Neighbours are the best source of news in any city.',
+ start(M){M.g={};const h=Story.homeB(),hb=h||Story.pickB(b=>b.list,[]);Story.npcAt('gus','Gus',hb);const sh=Story.pickB(b=>b.biz==='grocery'||b.biz==='restaurant',[hb]);Story.npcAt('rosa','Rosa',sh,Story.spot(200,420));Story.npcAt('dev','Dev',null,Story.spot(260,460));Story.mk('gus',1);Story.mk('rosa',1);Story.mk('dev',1)},
+ steps:[{t:'Meet your neighbours: Gus, Rosa and Dev',h:'Walk up to Gus, Rosa and Dev one at a time (each has a ❗ above them and a marker). Stand close and press E to talk. Click the reply buttons in the dialogue box until the conversation ends',pg:M=>Object.keys(M.g||{}).length+'/3',tgt:()=>{const M=Story.S.m,a=[];for(const[k,l]of[['gus','Gus'],['rosa','Rosa'],['dev','Dev']])if(!(M.g||{})[k]&&Story.has(k))a.push(...Story.pos2(k,l)());return a},ok:M=>['gus','rosa','dev'].every(k=>!Story.has(k)||(M.g||{})[k])}],
+ fin(M){['gus','rosa','dev'].forEach(k=>Story.mk(k,0))},
+ reward:{$:20,rep:1},end:'Gus watches the block, Rosa feeds it and Dev knows everyone. A street starts to feel like a place. They mentioned a courier named Maya.'},
+{id:4,n:'Looking for Work',d:'Rent will not pay itself. Visit businesses and find an entry-level job.',
+ start(M){M.vis={};M.tg=[];const used=[];for(let k=0;k<3;k++){const b=Story.pickB(x=>x.jobs&&x.jobs.length&&!x.lock&&!x.hq,used);if(b){used.push(b);M.tg.push(World.blds.indexOf(b))}}},
+ steps:[{t:'Visit three different workplaces',h:'Walk to the door of each marked workplace (shops, offices, factories, warehouses, petrol stations) and stand next to it. You do not have to go in: many are only open at certain hours, and if the door says closed or locked, just standing at it counts. Go inside (E at the door) if it is open',pg:M=>Object.keys(M.vis||{}).length+'/3',tgt:()=>Story.pts(Story.S.m.tg,Story.S.m.vis),
+   ok:M=>{const b=Pl.in;if(b&&b.jobs&&b.jobs.length&&!b.hq){const i=World.blds.indexOf(b);if(i>=0&&!M.vis[i]){M.vis[i]=1;toast('Workplace visited ('+Object.keys(M.vis).length+'/3)')}}Story.visit(M.tg,M.vis,60,'Workplace checked');return Object.keys(M.vis).length>=Math.min(3,Math.max(1,(M.tg||[]).length))}},
+  {t:'Get an entry-level job',h:'Stand at a workplace door and press R (Inspect). In the menu click Ask about jobs, then click Apply. Or find a job board 📋 and press E on it to read the ads and pick one. Press J any time to see which jobs exist. An easy job (like shop assistant, cleaner or warehouse) is fine',ok:M=>!!(Jobs.main||Jobs.side||Jobs.shift)}],
+ reward:{$:20},end:'You have a job. Work earns an hourly wage plus pay per task, and the wage rises as you gain experience. Time to clock in.'},
+{id:5,n:'First Day',d:'Show up and do the work. Your first real paycheque starts here.',
+ steps:[{t:'Work a shift',h:'Press J, find your job under Current jobs and click Start shift. It only works during the job\'s working hours (shown in the J screen); outside them the game tells you, so wait until the clock reaches them. Then follow the task markers and press E at each task. After at least 3 tasks, press J and click End shift',ok:M=>!!M.shift}],
+ ev(t,d,M){if(t==='shift')M.shift=1},
+ reward:{$:60},end:'Tired feet and a few bills in your pocket. Notice how your cash changed. Press J any time to see your income, rent and spending.'},
+{id:6,n:'A New Friend',d:'A courier named Maya has noticed you. She says she can show you around.',
+ start(M){Story.placeNear('maya','Maya',320,520);Story.mk('maya',1);const u=[],t=[Story.pickB(b=>b.biz==='bank',u)];u.push(...t.filter(Boolean));const f=Story.pickB(b=>b.biz==='petrol',u);if(f)u.push(f);const e=Story.pickB(b=>b.biz==='restaurant'||b.biz==='grocery',u);if(e)u.push(e);M.tour=u.map(b=>World.blds.indexOf(b));M.tv={}},
+ steps:[{t:'Meet Maya, the courier who is waving at you',h:'Walk up to Maya (the ❗ marker), press E to talk, then click "I just moved here" and then "Lead the way"',tgt:Story.pos2('maya','Maya'),ok:M=>!!M.met||!Story.has('maya')},
+  {t:'Take Maya\'s tour',h:'Walk or drive to each of the 3 marked places until you are close (a bank, a fuel stop, somewhere to eat). Follow the arrows at the screen edge',pg:M=>Object.keys(M.tv||{}).length+'/'+(M.tour||[]).length,tgt:()=>Story.pts(Story.S.m.tour,Story.S.m.tv),ok:M=>{const r=Story.visit(M.tour,M.tv,52,'Maya: "This one matters."');if(r)M.tdone=1;return r}},
+  {t:'Find Maya again and say thanks',h:'Go back to Maya (marker on your map), press E and click "Thanks, Maya"',tgt:Story.pos2('maya','Maya'),on:M=>Story.mk('maya',1),ok:M=>!!M.done||!Story.has('maya')}],
+ fin(M){Story.mk('maya',0);Story.S.f.maya=1},
+ reward:{$:20,rep:1},end:'Maya knows every shortcut, every shopkeeper and every rumour. You have your first friend in Outlaw City.'},
+{id:7,n:'The Delivery',d:'Maya needs a favour: take a parcel across the district to her friend Theo.',
+ start(M){Story.placeNear('maya','Maya',320,520);Story.mk('maya',1);const i=Story.destPick(1)[0];M.bi=i;Story.npcAt('theo','Theo',i!=null?World.blds[i]:null,Story.spot(420,640))},
+ steps:[{t:'Take the parcel from Maya',h:'Stand next to Maya and press E, then click "I will take it". The parcel appears in your inventory (press I to look)',tgt:Story.pos2('maya','Maya'),ok:M=>!!M.got||!Story.has('maya')},
+  {t:'Deliver the parcel to Theo',h:'Carry the parcel to Theo. Follow the arrow at the screen edge or the pin on the map (press M); walk, or drive if you have a car. Stand next to him, press E and click "Hand over the parcel"',tgt:Story.pos2('theo','Theo'),on:M=>{Story.mk('theo',1)},ok:M=>!!M.dlv||!Story.has('theo')}],
+ fin(M){Story.mk('theo',0);while(Story.take('maya_parcel')){}},
+ reward:{$:80},end:'Delivered, undamaged and on time. Theo pays well, and Maya hears about it before you are even back.'},
+{id:8,n:'Unpaid Bills',d:'A notice on your door: your building account is overdue. Earn some extra money and settle it.',
+ start(M){const h=Story.homeB();M.bill=Math.max(90,h?Math.round(Housing.util(h)*2+40):90);M.f0=Story.funds();Story.npcAt('gus','Gus',h||Story.pickB(b=>b.list,[]));
+  fadeIn(500,()=>panel('Overdue Notice','A yellow notice is taped to your door.\n\n"Building account overdue: $'+M.bill+' (utilities and late charge). Please settle with the caretaker."\n\nMoney is tight. Earn some extra: shifts, deliveries, fishing, odd jobs. Then pay Gus.',[['I will sort it',()=>null]]))},
+ steps:[{t:'Earn $150 more',h:'Earn $150 more than you have now. Easiest: press J and click Start shift on your job again, or take another job. Fishing at the docks and selling items also work. Your cash is shown at the bottom left',pg:M=>'+$'+Math.max(0,Story.funds()-M.f0)+' / $150',ok:M=>Story.funds()>=M.f0+150,on:M=>{}},
+  {t:'Pay the overdue bill to Gus',h:M=>'Go to Gus (the ❗ marker), press E and click "Pay $'+M.bill+' now". Cash and bank money both count',tgt:Story.pos2('gus','Gus'),on:M=>Story.mk('gus',1),pg:M=>'$'+M.bill,ok:M=>!!M.paid||!Story.has('gus')}],
+ fin(M){Story.mk('gus',0)},
+ reward:{$:60,rep:1},end:'Paid in full, with a little left. Rent, utilities, food: money flows out as fast as it flows in. Plan ahead, and always keep a cushion.'},
+{id:9,n:'A Small Favour',d:'Rosa is short-staffed and short of stock. Help her keep the shop running.',
+ start(M){const sh=Story.pickB(b=>b.biz==='grocery'||b.biz==='restaurant',[]);Story.npcAt('rosa','Rosa',sh,Story.spot(200,420));Story.mk('rosa',1)},
+ steps:[{t:'Talk to Rosa at her corner shop',h:'Go to Rosa (the ❗ marker), press E and click "I will get them"',tgt:Story.pos2('rosa','Rosa'),ok:M=>!!M.asked||!Story.has('rosa')},
+  {t:'Bring Rosa three food items',h:'Go into a grocery or restaurant (press E at its door), press E on the shopkeeper, click Browse the shop and buy 3 food items. Keep them in your inventory (press I to check)',pg:M=>Math.min(3,Story.foodCount())+'/3',tgt:()=>Story.tgtOf(Story.pickB(b=>b.biz==='grocery',[]),'Grocery (buy food here)'),ok:M=>Story.foodCount()>=3||!Story.has('rosa')},
+  {t:'Hand the food to Rosa',h:'Go back to Rosa, press E and click "Hand them over"',tgt:Story.pos2('rosa','Rosa'),on:M=>Story.mk('rosa',1),ok:M=>!!M.paid||!Story.has('rosa')}],
+ fin(M){Story.mk('rosa',0)},
+ reward:{$:70,rep:1},end:'Rosa hugs you and presses a free coffee into your hand. In this neighbourhood, a favour is worth more than cash.'},
+{id:10,n:'Street Trouble',d:'Raised voices on a street corner. Two groups of hard-looking men are about to get into it.',
+ start(M){const p=Story.spot(300,520);M.cx=p.x;M.cy=p.y;const R=[['rk1','Kings member',-14,-6],['rk2','Kings member',-14,8],['rv1','Velvet member',14,-6],['rv2','Velvet member',14,8]];for(const[k,n,dx,dy]of R){Story.S.pos[k]={x:p.x+dx,y:p.y+dy};Story.pickNpc(k,p.x+dx,p.y+dy,n)}M.w=0},
+ steps:[{t:'Head toward the shouting',h:'Follow the marker to the street corner until you can see the four men shouting. Stay out of arm\'s reach',tgt:()=>[[Story.S.m.cx,Story.S.m.cy,'Commotion']],ok:M=>Math.hypot(M.cx-plx(),M.cy-ply())<150},
+  {t:'Watch the argument',h:'Stay nearby for 8 seconds and watch. Do not attack anyone',pg:M=>Math.min(8,Math.round(M.w||0))+'/8 s',ok:M=>{if(Math.hypot(M.cx-plx(),M.cy-ply())<170)M.w=(M.w||0)+.25;return M.w>=8},
+   on:M=>{}},
+  {t:'Listen to what they are saying',h:'Read the argument and click through the buttons until it ends',on:M=>{panel('Corner Argument','"This is Kings turf! Move your boys or we will move them for you!"\n"Your turf? Funny. Velvet bought the building behind you last week. You are standing on our property."\n\nHands come up. Shoves. But neither side wants to be first to swing.',[['Keep watching',()=>N('"Somebody is stirring this up," a bystander mutters next to you. "Both crews had the same kind of anonymous letter this week. Telling them the other side was moving in."',['What do you mean?',()=>N('The bystander shrugs.\n"Four crews in this city: Kings, Velvet, and the rest. Tension is high everywhere. Someone wants them fighting. And I am not going to be around when it blows up."\n\nThe crews slowly back away, still glaring. The street holds its breath.',['Walk away',()=>{Story.S.m.out=1;return null}])])]])},ok:M=>!!M.out}],
+ fin(M){['rk1','rk2','rv1','rv2'].forEach(k=>Story.drop(k))},
+ reward:{$:30},end:'Two gangs, one corner, and an anonymous letter feeding the fire. Factions are real here, and somebody is playing them against each other.'},
+{id:11,n:'The Invitation',d:'Maya is hosting a small gathering of local shop owners and neighbours. She wants you there.',
+ start(M){const b=Story.pickB(x=>x.biz==='restaurant',[])||Story.pickB(x=>x.biz==='grocery',[])||World.blds[Story.destPick(1)[0]];M.vb=World.blds.indexOf(b);M.g={};Story.npcAt('lena','Lena',b,null,0);Story.npcAt('okoye','Mr. Okoye',b,null,3);Story.npcAt('priya','Priya',b,null,6);Story.mk('lena',1);Story.mk('okoye',1);Story.mk('priya',1);
+  const[x,y]=bdoor(b);Story.S.pos.maya=Story.spotNear(x-10,y+14,9);if(!Story.has('maya'))Story.pickNpc('maya',Story.S.pos.maya.x,Story.S.pos.maya.y,'Maya');Story.mk('maya',1)},
+ steps:[{t:'Go to the gathering',h:'Walk to the marked building (the gathering is outside it) until you are close',tgt:()=>Story.tgtOf(World.blds[Story.S.m.vb],'Maya\'s gathering'),ok:M=>{const b=World.blds[M.vb];if(!b||Story.atDoor(b,110)){M.here=1;return true}return false}},
+  {t:'Mingle with the guests',h:'Press E on Lena, Mr. Okoye and Priya (markers) and click through each conversation',pg:M=>Object.keys(M.g||{}).length+'/3',tgt:()=>{const M=Story.S.m,a=[];for(const[k,l]of[['lena','Lena'],['okoye','Mr. Okoye'],['priya','Priya']])if(!(M.g||{})[k]&&Story.has(k))a.push(...Story.pos2(k,l)());return a},ok:M=>['lena','okoye','priya'].every(k=>!Story.has(k)||(M.g||{})[k])},
+  {t:'Talk to Maya about what you heard',h:'Press E on Maya and pick the first option',tgt:Story.pos2('maya','Maya'),on:M=>{M.mdone=M.mdone||0;Story.mk('maya',1)},ok:M=>M.mdone===2||!Story.has('maya')}],
+ fin(M){['lena','okoye','priya'].forEach(k=>Story.drop(k));Story.mk('maya',0)},
+ reward:{$:40,rep:1},end:'A bakery, a tailor and a nurse, all worried and all saying the same thing: someone is squeezing the neighbourhood. Maya was right.'},
+{id:12,n:'Something Suspicious',d:'Shops are closing across the district. Find out what is behind it.',
+ start(M){M.ppl={};M.tg=[];const u=[];for(let k=0;k<3;k++){const b=Story.pickB(x=>x.biz&&x.kp,u);if(b){u.push(b);M.tg.push(World.blds.indexOf(b))}}Story.placeNear('maya','Maya',320,520);Story.mk('maya',0)},
+ steps:[{t:'Ask three people about the closing shops',h:'Walk up to 3 different people (people on the street, or shopkeepers inside shops) and press E to talk. In each conversation click "Ask about the closing shops". Shopkeepers know the most',pg:M=>Object.keys(M.ppl||{}).length+'/3 people',tgt:()=>Story.pts(Story.S.m.tg,{}),ok:M=>Object.keys(M.ppl||{}).length>=3},
+  {t:'Tell Maya what you found',h:'Go back to Maya (marker on your map), press E and click "Share the clues"',tgt:Story.pos2('maya','Maya'),on:M=>Story.mk('maya',1),ok:M=>!!M.rep||!Story.has('maya')}],
+ fin(M){Story.mk('maya',0)},
+ reward:{$:60},end:'Same buyers, same lawyer, same mailbox out by the old warehouse. Every closure traces back to one source. This is not bad luck.'},
+{id:13,n:'The Warehouse',d:'Maya has found where the paperwork leads. Go and see what is really happening.',
+ start(M){const b=Story.pickB(x=>x.n==='Warehouse'&&!x.biz&&!x.hq&&!x.own&&Math.hypot(bdoor(x)[0]-plx(),bdoor(x)[1]-ply())>400,[])||Story.pickB(x=>(x.n==='Warehouse'||x.n==='Factory'||x.n==='Office')&&!x.hq&&!x.own,[]);
+  M.kind='meet';if(b){M.bi=World.blds.indexOf(b);b.lock=0}else M.nob=1;Story.placeNear('maya','Maya',320,520);Story.mk('maya',1)},
+ steps:[{t:'Talk to Maya: she has a lead',h:'Walk up to Maya, press E and click "I will check it out"',tgt:Story.pos2('maya','Maya'),ok:M=>!!M.lead||!Story.has('maya')},
+  {t:'Travel to the warehouse',h:'Follow the marker to the warehouse. It is a long way, so driving is faster. Stop at its door',tgt:()=>Story.tgtOf(World.blds[Story.S.m.bi],'Warehouse (the secret meeting)'),on:M=>Story.mk('maya',0),ok:M=>M.nob?true:Story.atDoor(World.blds[M.bi],60)},
+  {t:'Go inside the warehouse',h:'Stand at the warehouse door and press E to go inside',ok:M=>M.nob?true:Pl.in===World.blds[M.bi]},
+  {t:'Listen in on the meeting',h:'Inside, look for a small door with a glowing strip at the back of the warehouse. Walk up to it, press E and click "Listen in", then click through what you hear. Markers do not show inside buildings',ok:M=>!!M.heard||M.nob,on:M=>{if(M.nob){M.heard=1}}},
+  {t:'Get out before they find you!',h:'Get out! Walk back to the door mat where you came in and press E ("Leave building")',ok:M=>!Pl.in}],
+ fin(M){Story.S.f.ch1=1;Story.mk('maya',0)},
+ reward:{$:150,rep:2},end:'Forty-one shops. A plan with a timetable. Two gangs being pitted against each other, and Maya next on the list. This was never about a few closing shops. Someone means to take the whole district, and then the city.\n\nYou came here with $30. Now you know too much to leave.'}];
+Story.ML=Story.A1;
+/* the game does not run mission checks while a menu is open, so notice the Jobs & Economy screen separately */
+Story.econCheck=function(){try{const S=this.S,m=this.cur();if(state==='eco'&&S&&S.on&&m&&m.id===2)S.m.econ=1}catch(e){}};
+setInterval(()=>Story.econCheck(),150);

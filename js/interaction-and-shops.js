@@ -57,12 +57,14 @@ function acts(o){const f=AC[o.k];return f?f(o):null}
 function scanCand(){Pl.inDoor=false;cand=null;let best=26;
  if(Pl.veh){for(const o of nearby())if(o.k==='pump'){const d=Math.hypot(Pl.x-o.x,Pl.y-o.y);if(d<34&&d<best){best=d;cand=o}}if(!cand){let b2=50;for(const o of Dyn.list){if(o.done||o.k!=='jt'||!o.R)continue;const d=Math.hypot(Pl.x-o.x,Pl.y-o.y);if(d<b2){b2=d;cand=o}}}}
  else if(Pl.in)cand=Int.scan();
- else{const test=(o,d,m)=>{if(d<best&&AC[o.k]&&(o.k==='npc'||los(Pl.x,Pl.y-4,o.x,o.y-4,m))){best=d;cand=o}};
+ else{const fv={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[Pl.face]||[0,1],fac=(x,y)=>{const dx=x-Pl.x,dy=y-(Pl.y-4),L=Math.hypot(dx,dy)||1;return 1+.6*(1-(dx*fv[0]+dy*fv[1])/L)};let bs=1e9;
+  /* when several things are in reach, the one you are facing wins unless another is much closer */
+  const test=(o,d,m)=>{if(AC[o.k]&&(o.k==='npc'||los(Pl.x,Pl.y-4,o.x,o.y-4,m))){const sc=d*fac(o.x,o.y-4);if(sc<bs){bs=sc;best=d;cand=o}}};
   for(const o of nearby()){if(o.k==='b'){const dxp=(o.x+o.dc)*TS+8,dyp=(o.y+o.h)*TS,d=Math.hypot(Pl.x-dxp,Pl.y-dyp);
-    if(Pl.x>(o.x+o.dc)*TS&&Pl.x<(o.x+o.dc+1)*TS&&Pl.y>(o.y+o.h-1)*TS&&Pl.y<=dyp)Pl.inDoor=o;if(d<best){best=d;cand=o}}
+    if(Pl.x>(o.x+o.dc)*TS&&Pl.x<(o.x+o.dc+1)*TS&&Pl.y>(o.y+o.h-1)*TS&&Pl.y<=dyp)Pl.inDoor=o;if(d<26){const sc=d*fac(dxp,dyp);if(sc<bs){bs=sc;best=d;cand=o}}}
    else if(o.inter&&!o.done){const d=Math.hypot(Pl.x-o.x,Pl.y-(o.y-5));if(d<22)test(o,d,(HB[o.k]?HB[o.k][0]/2:6)+3)}}
   for(const o of Dyn.list){if(o.done||!AC[o.k])continue;const d=Math.hypot(Pl.x-o.x,Pl.y-(o.y-5));if(d<26)test(o,d,8)}
-  {let nb=26;for(const d of NPC.act){if(d.mode==='down')continue;const q=Math.hypot(Pl.x-d.x,Pl.y-(d.y-6));if(q<nb&&q<best+(cand&&cand.k==='b'?(Pl.inDoor?-8:-2):8)){nb=q;cand=d}}}}
+  {let nbs=1e9;for(const d of NPC.act){if(d.mode==='down')continue;const q=Math.hypot(Pl.x-d.x,Pl.y-(d.y-6));if(q>=26)continue;const sc=q*fac(d.x,d.y-6);if(sc<nbs&&sc<bs+(cand&&cand.k==='b'?(Pl.inDoor?-8:-2):8)){nbs=sc;cand=d}}}}
  Pl.key=Pl.y+(Pl.inDoor?400:0);
  const pr=$('pr');pr.style.marginBottom=Pl.veh?'46px':'';let h='';
  if(Pl.veh){h='<b>'+Veh.name(Pl.veh)+'</b> · [E] Exit vehicle'+(cand?cand.k==='jt'?'  [R] '+(cand.Rl||'Use'):'  [R] Refuel ($'+Veh.cost(Pl.veh)+')':'')}
@@ -76,7 +78,9 @@ function interact(alt){if(Pl.icd>0)return;Pl.icd=.25;
 /* ----- buildings (doors, locks, opening hours) ----- */
 function hrsTxt(b){const h=b.hrs;return h?h[0]+':00 to '+(h[1]%24)+':00':'always open'}
 function bName(b){if(b.hn)return b.hn;return (b.biz&&BIZ[b.biz]?BIZ[b.biz].n:b.n)+(b.ab?' (abandoned)':'')}
+const worksAt=b=>typeof Jobs!=='undefined'&&!b.ab&&((Jobs.main&&Jobs.main.b===b)||(Jobs.side&&Jobs.side.b===b));
 function tryEnter(b){
+ if(worksAt(b)){toast('You let yourself in: you work here.');Int.enter(b);return}
  if(b.lock){
   if(hasItem('key')){takeItem('key',1);b.lock=0;toast('You unlock the door with a key.');Int.enter(b);return}
   if(PD.eq.weapon==='crowbar'||heldId()==='crowbar'){b.lock=0;toast('You pry the door open!');if(!b.ab){PD.rep=Math.max(-100,PD.rep-3);NPC.emit('threat',Pl.x,Pl.y,220,true)}Int.enter(b);return}
@@ -84,7 +88,7 @@ function tryEnter(b){
  if(b.hrs&&!NPC.open(b)){toast(bName(b)+' is closed (open '+hrsTxt(b)+')');return}
  Int.enter(b)}
 const AC={
- b:b=>({n:bName(b),a:[E_(b.lock?'Unlock / break in':b.hrs&&!NPC.open(b)?'(Closed) '+hrsTxt(b):'Enter',()=>tryEnter(b)),R_(Housing.can(b)?'🏠 Rent / buy / my home':'Inspect',()=>Housing.can(b)?Housing.open(b):Disc.inspect(b))]}),
+ b:b=>({n:bName(b),a:[E_(worksAt(b)?'Enter (you work here)':b.lock?'Unlock / break in':b.hrs&&!NPC.open(b)?'(Closed) '+hrsTxt(b):'Enter',()=>tryEnter(b)),R_(Housing.can(b)?'🏠 Rent / buy / my home':'Inspect',()=>Housing.can(b)?Housing.open(b):Disc.inspect(b))]}),
  npc:o=>({n:o.name+' · '+NT[o.type].l,a:[E_('Talk',()=>Dlg.open(o,o.type==='police'&&PD.heat>0?arrestNode(o):null))]}),
  gi:o=>({n:ITEMS[o.id].n+(o.n>1?' ×'+o.n:''),a:[E_('Pick up',()=>{if(!addItem(o.id,o.n)){toast('Inventory full – cannot pick up '+ITEMS[o.id].n);return}o.done=true;if(o.id==='relic')Disc.relic();else toast('Picked up '+ITEMS[o.id].i+' '+ITEMS[o.id].n+(o.n>1?' ×'+o.n:''))})]}),
  crate:o=>({n:'Crate',a:[E_('Search',()=>{if(giveLoot(LOOT))o.done=true})]}),
