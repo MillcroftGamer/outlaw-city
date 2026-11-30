@@ -13,8 +13,11 @@
    if(d.cust){d.cust.t-=dt;if(d.cust.t<=0){J.drop(sh,d.cust);d.cust=null;d.t=6;toast('A customer got tired of waiting and left.')}}
    else{d.t-=dt;const c=ob('cnt')[0];if(d.t<=0&&c&&BIZ[sh.b.biz]&&BIZ[sh.b.biz].s.length){const want=pk(BIZ[sh.b.biz].s);d.cust=J.iobj({sub:'cust',x:c.x+c.w/2-7,y:c.y+c.h+6,w:14,h:14,name:'Customer',want,t:45,El:'Serve customer',E:()=>this.serve(sh)});toast('🛎️ A customer is at the counter.')}}},
   serve(sh){const d=sh.data,c=d.cust;if(!c)return;const B=BIZ[sh.b.biz],ids=B.s.slice().sort(()=>NPC.rn()-.5).slice(0,4);if(!ids.includes(c.want))ids[0]=c.want;ids.sort(()=>NPC.rn()-.5);
-   const nd=()=>N('Customer: "Hi! Could I get '+ITEMS[c.want].i+' '+ITEMS[c.want].n+', please?"',...ids.map(id=>[ITEMS[id].i+' '+ITEMS[id].n,()=>{if(id!==c.want)return N('"No, that is not what I asked for!"',['Try again',()=>nd()]);
-    const b=sh.b,px=Eco.price(b,id);if(b.stk&&b.stk[id]>0){b.stk[id]--;b.till+=px;Eco.sale(b,px)}J.drop(sh,c);d.cust=null;d.t=8+NPC.rn()*10;J.pay(sh,5+px*.25,7,'Served customer');return N('"Thank you! Have a nice day."',['OK',()=>null])}]));
+   const nd=()=>d.cust!==c?N('The customer has already left.',['OK',()=>null]):N('Customer: "Hi! Could I get '+ITEMS[c.want].i+' '+ITEMS[c.want].n+', please?"',...ids.map(id=>[ITEMS[id].i+' '+ITEMS[id].n,()=>{if(id!==c.want)return N('"No, that is not what I asked for!"',['Try again',()=>nd()]);
+    const b=sh.b;let px=0;try{px=Eco.price(b,id)||0;if(b.stk&&b.stk[id]>0){b.stk[id]--;b.till+=px;Eco.sale(b,px)}}catch(e){console.warn('shop sale',e)}
+    try{J.drop(sh,c)}catch(e){console.warn('shop drop',e)}d.cust=null;d.t=8+NPC.rn()*10;
+    try{J.pay(sh,5+px*.25,7,'Served customer')}catch(e){console.warn('shop pay',e)}
+    return N('"Thank you! Have a nice day."',['OK',()=>null])}]));
    const n=nd();panel('Counter',n.t,n.c)}};
  /* ---- Restaurant: take order -> cook in kitchen -> serve to the right table ---- */
  JT.restaurant={begin(sh){sh.data={ord:[],t:4};report(sh)},

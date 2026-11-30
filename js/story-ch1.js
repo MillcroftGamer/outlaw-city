@@ -23,6 +23,8 @@ Story.destPick=function(n,avoid){const px=plx(),py=ply(),sd=this.seedN(),c=[];
  for(const o of c){if(out.length>=n)break;if(!out.includes(o))out.push(o)}return out.map(o=>World.blds.indexOf(o.b))};
 /* nearest building matching pred that is not in the used list */
 Story.pickB=function(pred,used){const px=plx(),py=ply();let best=null,bd=1e9;for(const b of World.blds){if(b.ab||b.leg||b.dc==null||used.includes(b)||!pred(b))continue;const[x,y]=bdoor(b),q=Math.hypot(x-px,y-py);if(q<bd){bd=q;best=b}}return best};
+/* what to do at each stop of Maya's tour (rebuilt for a mission 6 that was already running before the actions were added) */
+Story.tourKinds=function(M){if(!M.kd){M.kd={};for(const i of(M.tour||[])){const b=World.blds[i];M.kd[i]=!b?'eat':b.biz==='bank'?'bank':b.biz==='petrol'?'fuel':'eat'}}return M.kd};
 Story.foodCount=()=>PD.inv.reduce((a,s)=>a+(s&&ITEMS[s.id]&&ITEMS[s.id].type==='food'?s.n:0),0);
 Story.takeFood=function(n){let k=n;for(let i=0;i<PD.inv.length&&k>0;i++){const s=PD.inv[i];if(s&&ITEMS[s.id]&&ITEMS[s.id].type==='food'){const t=Math.min(k,s.n);s.n-=t;k-=t;if(s.n<=0)PD.inv[i]=null}}invChanged()};
 Story.cheapLease=function(){let q=1e9;for(const b of World.blds){if(!b.list||b.ab)continue;const r=Housing.rent(b);if(r<q)q=r}return q<1e9?q*2:0};
@@ -43,7 +45,7 @@ const ok0=['OK',()=>null],lv=['Leave',()=>null];
 const wd=(s,...c)=>N(s,...c);
 Story.T.maya=function(d,m,M,S){const id=m?m.id:0;
  if(id===6){if(!M.met)return wd('A young woman in a courier jacket looks you up and down and grins.\n"You have the look. Fresh off the bus, a bit lost, trying not to show it. I am Maya. I run packages all over this district, so I know everybody."',
-   ['I just moved here',()=>wd('"Thought so. Listen, the city eats people who do not know it. Let me show you the three places that matter: the bank, a fuel stop and somewhere to eat. Stay close, I will point them out."',['Lead the way',()=>{M.met=1;S.f.maya=1;Story.mk('maya',0);return null}])],['Not now',()=>null]);
+   ['I just moved here',()=>wd('"Thought so. Listen, the city eats people who do not know it. Let me show you the three places that matter: a bank, a fuel stop and somewhere to eat. I have marked them on your map. Go to each one yourself and do one thing there: pay a visit to the bank (deposit or withdraw some money), step into the fuel stop, and buy something where you can eat. Then come back and find me."',['Okay, I will check them out',()=>{M.met=1;S.f.maya=1;Story.mk('maya',0);return null}])],['Not now',()=>null]);
   if(!M.tdone)return wd('"Go on, the marked spots. I will meet you after."',lv);
   if(!M.done)return wd('"See? Not so scary. You know what, you are all right. Come find me whenever you need a friend in this city."',['Thanks, Maya',()=>{M.done=1;return null}]);return wd('"Take care."',lv)}
  if(id===7){if(!M.got)return wd('"Perfect timing. A friend of mine, Theo, is waiting on this parcel and I cannot leave my route. Can you take it to him? He is marked on your map. Do not drop it, do not open it, and do not be late."',
@@ -127,14 +129,20 @@ Story.A1=[
    ok:M=>{const b=Pl.in;if(b&&b.jobs&&b.jobs.length&&!b.hq){const i=World.blds.indexOf(b);if(i>=0&&!M.vis[i]){M.vis[i]=1;toast('Workplace visited ('+Object.keys(M.vis).length+'/3)')}}Story.visit(M.tg,M.vis,60,'Workplace checked');return Object.keys(M.vis).length>=Math.min(3,Math.max(1,(M.tg||[]).length))}},
   {t:'Get an entry-level job',h:'Stand at a workplace door and press R (Inspect). In the menu click Ask about jobs, then click Apply. Or find a job board 📋 and press E on it to read the ads and pick one. Press J any time to see which jobs exist. An easy job (like shop assistant, cleaner or warehouse) is fine',ok:M=>!!(Jobs.main||Jobs.side||Jobs.shift)}],
  reward:{$:20},end:'You have a job. Work earns an hourly wage plus pay per task, and the wage rises as you gain experience. Time to clock in.'},
-{id:5,n:'First Day',d:'Show up and do the work. Your first real paycheque starts here.',
- steps:[{t:'Work a shift',h:'Press J, find your job under Current jobs and click Start shift. It only works during the job\'s working hours (shown in the J screen); outside them the game tells you, so wait until the clock reaches them. Then follow the task markers and press E at each task. After at least 3 tasks, press J and click End shift',ok:M=>!!M.shift}],
- ev(t,d,M){if(t==='shift')M.shift=1},
+{id:5,n:'First Day',d:'Show up and do the work. Do 20 tasks or work for 5 in-game hours. Your first real paycheque starts here.',
+ start(M){M.base=Jobs.st.tasks|0;M.hr=0},
+ steps:[{t:'Work a shift: do 20 tasks or work 5 in-game hours',h:'Press J, find your job under Current jobs and click Start shift. It only works during the job\'s working hours (shown in the J screen); outside them the game tells you, so wait until the clock reaches them. Then follow the task markers and press E at each task. The mission finishes once you have done 20 tasks OR worked 5 in-game hours (the tracker shows your progress). You can end the shift from the J screen any time; the work still counts',
+   pg:M=>{const t=Math.max(0,(Jobs.st.tasks|0)-(M.base||0));return Math.min(20,t)+'/20 tasks · '+Math.min(5,M.hr||0).toFixed(1)+'/5 h'},
+   ok:M=>{const sh=Jobs.shift;if(sh){const h=Math.max(0,(Env.t-sh.t0)+(Ev.day-sh.d0)*24);if(h>(M.hr||0))M.hr=h}return Math.max(0,(Jobs.st.tasks|0)-(M.base||0))>=20||(M.hr||0)>=5}}],
  reward:{$:60},end:'Tired feet and a few bills in your pocket. Notice how your cash changed. Press J any time to see your income, rent and spending.'},
 {id:6,n:'A New Friend',d:'A courier named Maya has noticed you. She says she can show you around.',
- start(M){Story.placeNear('maya','Maya',320,520);Story.mk('maya',1);const u=[],t=[Story.pickB(b=>b.biz==='bank',u)];u.push(...t.filter(Boolean));const f=Story.pickB(b=>b.biz==='petrol',u);if(f)u.push(f);const e=Story.pickB(b=>b.biz==='restaurant'||b.biz==='grocery',u);if(e)u.push(e);M.tour=u.map(b=>World.blds.indexOf(b));M.tv={}},
- steps:[{t:'Meet Maya, the courier who is waving at you',h:'Walk up to Maya (the ❗ marker), press E to talk, then click "I just moved here" and then "Lead the way"',tgt:Story.pos2('maya','Maya'),ok:M=>!!M.met||!Story.has('maya')},
-  {t:'Take Maya\'s tour',h:'Walk or drive to each of the 3 marked places until you are close (a bank, a fuel stop, somewhere to eat). Follow the arrows at the screen edge',pg:M=>Object.keys(M.tv||{}).length+'/'+(M.tour||[]).length,tgt:()=>Story.pts(Story.S.m.tour,Story.S.m.tv),ok:M=>{const r=Story.visit(M.tour,M.tv,52,'Maya: "This one matters."');if(r)M.tdone=1;return r}},
+ start(M){Story.placeNear('maya','Maya',320,520);Story.mk('maya',1);const u=[],kd={},bk=Story.pickB(b=>b.biz==='bank',u);if(bk){u.push(bk);kd[World.blds.indexOf(bk)]='bank'}const f=Story.pickB(b=>b.biz==='petrol',u);if(f){u.push(f);kd[World.blds.indexOf(f)]='fuel'}const e=Story.pickB(b=>b.biz==='restaurant'||b.biz==='grocery',u);if(e){u.push(e);kd[World.blds.indexOf(e)]='eat'}M.tour=u.map(b=>World.blds.indexOf(b));M.kd=kd;M.tv={}},
+ ev(t,d,M){if(!M.tour)return;Story.tourKinds(M);const done=(i,m)=>{if(!M.tv[i]){M.tv[i]=1;toast(m)}};
+  if(t==='buy'&&d&&d.b){const i=World.blds.indexOf(d.b);if(M.kd[i]==='eat')done(i,'Maya: "Good, now you know where to eat."')}
+  if(t==='bank'){for(const i of M.tour)if(M.kd[i]==='bank'&&Story.atDoor(World.blds[i],170))done(i,'Maya: "Money in, money out. Every day."')}},
+ steps:[{t:'Talk to Maya, the courier who is waving at you',h:'Walk up to Maya (the ❗ marker), press E to talk, then click "I just moved here" and then "Okay, I will check them out". Maya stays here; she does not walk with you',tgt:Story.pos2('maya','Maya'),ok:M=>!!M.met||!Story.has('maya')},
+  {t:'Do one thing at each of the 3 places Maya marked',h:'Maya does not come with you. Go to each marked place and do one thing there. Bank: deposit or withdraw some money (press J while you are at the bank, or use its ATM). Fuel stop: just walk inside (press E at the door). Place to eat: buy something (go inside, press E on the shopkeeper, click Browse the shop and buy anything). The arrows at the screen edge and the map (M) point to them. When all three are done, go back to Maya',pg:M=>Object.keys(M.tv||{}).length+'/'+(M.tour||[]).length,tgt:()=>{const M=Story.S.m,a=[];Story.tourKinds(M);(M.tour||[]).forEach(i=>{if(!(M.tv||{})[i]){const b=World.blds[i];if(b){const[x,y]=bdoor(b),k=(M.kd||{})[i];a.push([x,y,bName(b)+(k==='bank'?' (deposit or withdraw)':k==='fuel'?' (go inside)':' (buy something)')])}}});return a},
+   ok:M=>{Story.tourKinds(M);for(const i of(M.tour||[])){if((M.kd||{})[i]==='fuel'&&!M.tv[i]&&Pl.in===World.blds[i]){M.tv[i]=1;toast('Maya: "Fuel stops are open late. Good to know."')}}const r=(M.tour||[]).every(i=>M.tv[i]||!World.blds[i]);if(r)M.tdone=1;return r}},
   {t:'Find Maya again and say thanks',h:'Go back to Maya (marker on your map), press E and click "Thanks, Maya"',tgt:Story.pos2('maya','Maya'),on:M=>Story.mk('maya',1),ok:M=>!!M.done||!Story.has('maya')}],
  fin(M){Story.mk('maya',0);Story.S.f.maya=1},
  reward:{$:20,rep:1},end:'Maya knows every shortcut, every shopkeeper and every rumour. You have your first friend in Outlaw City.'},
@@ -191,6 +199,7 @@ Story.A1=[
  fin(M){Story.S.f.ch1=1;Story.mk('maya',0)},
  reward:{$:150,rep:2},end:'Forty-one shops. A plan with a timetable. Two gangs being pitted against each other, and Maya next on the list. This was never about a few closing shops. Someone means to take the whole district, and then the city.\n\nYou came here with $30. Now you know too much to leave.'}];
 Story.ML=Story.A1;
+{const od=Eco.deposit,ow=Eco.withdraw;Eco.deposit=function(n){const r=od.apply(this,arguments);if(r)try{Story.ev('bank')}catch(e){}return r};Eco.withdraw=function(n){const r=ow.apply(this,arguments);if(r)try{Story.ev('bank')}catch(e){}return r}}
 /* the game does not run mission checks while a menu is open, so notice the Jobs & Economy screen separately */
 Story.econCheck=function(){try{const S=this.S,m=this.cur();if(state==='eco'&&S&&S.on&&m&&m.id===2)S.m.econ=1}catch(e){}};
 setInterval(()=>Story.econCheck(),150);
