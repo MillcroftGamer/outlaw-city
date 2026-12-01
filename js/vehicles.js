@@ -111,11 +111,18 @@ const Traf={l:[],tm:0,
  update(dt){const h=Env.t,rush=(h>=7.5&&h<9.5)||(h>=16.5&&h<18.5),px=Pl.x,py=Pl.y,rg=World.sites[World.region[Math.min(H-1,py/TS|0)*W+Math.min(W-1,px/TS|0)]].t,urb=rg===0||rg===1||rg===4;
   const tg=Math.round((urb?7:2)*Cfg.npc*(rush?1.6:h>=23||h<5?.3:1));this.tm-=dt;
   if(this.l.length<tg&&this.tm<=0){this.tm=.7;this.spawn()}
-  for(let i=this.l.length-1;i>=0;i--){const c=this.l[i];if(!c.cop&&!c.emg&&(Math.hypot(c.x-px,c.y-py)>680||this.l.length>tg+4)){this.l.splice(i,1);continue}this.step(c,dt)}},
+  for(let i=this.l.length-1;i>=0;i--){const c=this.l[i];if(!c.cop&&!c.emg&&(Math.hypot(c.x-px,c.y-py)>680||this.l.length>tg+4)){this.l.splice(i,1);continue}this.step(c,dt);this.hitPlayer(c,dt)}},
  spawn(){for(let k=0;k<12;k++){const a=NPC.rn()*6.283,r=260+NPC.rn()*260,x=Pl.x+Math.cos(a)*r,y=Pl.y+Math.sin(a)*r,tx=x/TS|0,ty=y/TS|0;if(!this.road(tx,ty))continue;
    const X=tx*TS+8,Y=ty*TS+8;if(this.l.some(c=>Math.hypot(c.x-X,c.y-Y)<30)||World.hit(X-8,Y-8,16,8))continue;const ds=[];for(let d=0;d<4;d++)if(this.road(tx+DX[d],ty+DY[d]))ds.push(d);if(!ds.length)continue;
    const pool=NPC.all.filter(d=>d.type==='driver'),dr=pool.length?pool[NPC.rn()*pool.length|0]:null;const car={k:'tcar',x:X,y:Y,v:NPC.rn()*6|0,dir:ds[NPC.rn()*ds.length|0],spd:0,tg:108+NPC.rn()*10,key:Y,lt:-1,bl:0,d:dr};if(typeof Transport!=='undefined')Transport.dress(car);this.l.push(car);return}},
- blocked(c){const ln=(c.len||12)+3,ax=c.x+DX[c.dir]*ln,ay=c.y+DY[c.dir]*ln;if(typeof Transport!=='undefined'&&Transport.red(c))return 5;if(Math.hypot(Pl.x-ax,Pl.y-4-ay)<13)return 1;for(const o of this.l)if(o!==c&&Math.hypot(o.x-ax,o.y-ay)<14)return 2;for(const d of NPC.act)if(d.mode!=='down'&&Math.hypot(d.x-ax,d.y-4-ay)<10)return 3;if(World.hitS(ax-5,ay-6,10,6))return 4;return 0},
+ /* A driver only stops for a person on foot who is at least 4 tiles ahead when they step into the lane. Closer than that there is no time to react, so the car keeps going and hits them. */
+ seePlayer(c,ln,ax,ay){if(Pl.veh)return Math.hypot(Pl.x-ax,Pl.y-4-ay)<13;if(Pl.in){c.pbk=0;return false}
+  const px=Pl.x-c.x,py=Pl.y-4-c.y,fw=px*DX[c.dir]+py*DY[c.dir],lt=Math.abs(px*DY[c.dir]-py*DX[c.dir]);
+  if(lt<11&&fw>0&&fw<9*TS){if(c.pbk)return true;if(fw>=4*TS){c.pbk=1;return true}return false}
+  c.pbk=0;return false},
+ hitPlayer(c,dt){c.hitT=(c.hitT||0)-dt;if(Pl.veh||Pl.in||c.spd<22||c.hitT>0||PD.hp<=0)return;const L=c.len||11,h=c.dir%2===0?{x:c.x-L,y:c.y-8,w:2*L,h:8}:{x:c.x-6,y:c.y-Math.round(L*1.4),w:12,h:Math.round(L*1.4)},qx=Pl.x,qy=Pl.y-4;
+  if(qx>h.x-3&&qx<h.x+h.w+3&&qy>h.y-3&&qy<h.y+h.h+3){c.hitT=1.6;const n=Math.round(Math.min(70,Math.max(10,(c.spd-15)*.55)));damage(n,'car');Pl.vx=DX[c.dir]*130;Pl.vy=DY[c.dir]*130;c.spd*=.65;toast('A car hit you!');try{Veh.spark(Pl.x,Pl.y-6,7);if(typeof Aud!=='undefined')Aud.crash(c.spd)}catch(e){}}},
+ blocked(c){const ln=(c.len||12)+3,ax=c.x+DX[c.dir]*ln,ay=c.y+DY[c.dir]*ln;if(typeof Transport!=='undefined'&&Transport.red(c))return 5;if(this.seePlayer(c,ln,ax,ay))return 1;for(const o of this.l)if(o!==c&&Math.hypot(o.x-ax,o.y-ay)<14)return 2;for(const d of NPC.act)if(d.mode!=='down'&&Math.hypot(d.x-ax,d.y-4-ay)<10)return 3;if(World.hitS(ax-5,ay-6,10,6))return 4;return 0},
  step(c,dt){const tx=c.x/TS|0,ty=c.y/TS|0,i=ty*W+tx;if(c.lt!==i){const cx=tx*TS+8,cy=ty*TS+8;if(Math.abs(c.x-cx)<2&&Math.abs(c.y-cy)<2||(c.dir%2===0?Math.abs(c.x-cx)<2:Math.abs(c.y-cy)<2)){c.lt=i;const op=[];for(let d=0;d<4;d++)if((c.cop||c.emg||d!==(c.dir+2)%4)&&this.road(tx+DX[d],ty+DY[d]))op.push(d);
     if(!op.length)c.dir=(c.dir+2)%4;else if(!c.cop&&!c.emg&&op.includes(c.dir)&&(op.length<2||NPC.rn()<.7))c.dir=c.dir;else c.dir=(c.cop||c.emg)&&op.length?op.reduce((m,d)=>Math.hypot((c.emg?c.emg.x:Pl.x)-(c.x+DX[d]*TS),(c.emg?c.emg.y:Pl.y)-(c.y+DY[d]*TS))<Math.hypot((c.emg?c.emg.x:Pl.x)-(c.x+DX[m]*TS),(c.emg?c.emg.y:Pl.y)-(c.y+DY[m]*TS))?d:m,op[0]):op[NPC.rn()*op.length|0];
     if(c.dir%2===0)c.y=cy;else c.x=cx}}
