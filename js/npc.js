@@ -215,10 +215,22 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
  visible(x,y,w,h){return this.act.filter(d=>d.x>x&&d.x<x+w&&d.y>y&&d.y<y+h)},
  dots(c,sx,sy){for(const d of this.act){const px=(d.x/TS-sx)*2,py=(d.y/TS-sy)*2;if(px<0||py<0||px>160||py>160)continue;c.fillStyle=d.type==='police'?'#4aa3ff':d.type==='crim'||d.host?'#ff4040':'#cfd4da';c.fillRect(px-1,py-1,2,2)}}};
 DR.npc=function(g,d,t){const x=Math.round(d.x),y=Math.round(d.y),T=d.type;
- if(d.mode==='down'){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-7,y-2,14,3);g.fillStyle=d.pc;g.fillRect(x-1,y-5,6,4);g.fillStyle=d.sc;g.fillRect(x-6,y-6,7,6);g.fillStyle=d.sk;g.fillRect(x-9,y-6,4,5);if(Math.sin(t*5)>0){g.fillStyle='#fc4';g.fillRect(x-2,y-12,3,1)}return}
- const sp=Math.hypot(d.vx,d.vy),mv=sp>8,ph=mv?Math.sin(d.anim*11):0,s=Math.round(ph*(sp>75?3:2)),f=d.face,bob=mv?(Math.abs(ph)>.8?1:0):(Math.sin(t*2+d.id)>.7?1:0),tl=d.tall;
  let sc=d.sc,pc=d.pc,hat=null;
  switch(T){case'police':sc='#26407a';pc='#1a2540';hat='#1b2b55';break;case'guard':sc='#5a5f68';pc='#333a45';hat='#3a3f48';break;case'work':sc='#f08a24';pc='#4a5a73';hat='#f4d03f';break;case'medic':sc='#f2f4f6';pc='#3b7a8a';break;case'crim':sc='#222';pc='#1c1c24';hat='#111';break;case'deliv':sc='#7a4a1f';pc='#3a3a3a';hat='#7a4a1f';break;case'driver':sc='#3a6a8a';pc='#2a2a33';hat='#222';break;case'owner':sc='#2b2b3a';pc='#2b2b3a';break}
+ if(d.mode==='down'){/* a body keeps the outfit, hair and hat the person was wearing */
+  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-7,y-2,14,3);
+  g.fillStyle=pc;g.fillRect(x-1,y-5,6,4);g.fillStyle='#1a1a1a';g.fillRect(x+5,y-5,1,4);
+  g.fillStyle=sc;g.fillRect(x-6,y-6,7,6);
+  if(T==='work'){g.fillStyle='#ffd27a';g.fillRect(x-5,y-6,1,6);g.fillRect(x-1,y-6,1,6)}else if(T==='medic'){g.fillStyle='#d33';g.fillRect(x-4,y-4,3,1);g.fillRect(x-3,y-5,1,3)}else if(T==='police'){g.fillStyle='#f4c542';g.fillRect(x-2,y-5,2,2)}else if(T==='owner'){g.fillStyle='#c33';g.fillRect(x-4,y-4,4,1)}else if(T==='shop'){g.fillStyle='#ece5cf';g.fillRect(x-4,y-5,4,3)}
+  else if(d.pat===1){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-4,y-6,1,6);g.fillRect(x-2,y-6,1,6)}else if(d.pat===2){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-6,y-3,7,2)}
+  g.fillStyle=sc;g.fillRect(x-5,y-1,5,1);
+  g.fillStyle=d.sk;g.fillRect(x-9,y-6,4,5);
+  if(d.hs!==2||hat){g.fillStyle=d.hc;g.fillRect(x-9,y-6,2,5);g.fillRect(x-9,y-7,4,1);if(d.hs===1)g.fillRect(x-8,y-1,3,1)}
+  if(hat){g.fillStyle=hat;g.fillRect(x-10,y-7,3,5);g.fillRect(x-8,y-7,3,1)}
+  g.fillStyle='#111';g.fillRect(x-7,y-4,1,1);
+  if(Math.sin(t*5)>0){g.fillStyle='#fc4';g.fillRect(x-2,y-12,3,1)}return}
+ const sp=Math.hypot(d.vx,d.vy),mv=sp>8,ph=mv?Math.sin(d.anim*11):0,s=Math.round(ph*(sp>75?3:2)),f=d.face,bob=mv?(Math.abs(ph)>.8?1:0):(Math.sin(t*2+d.id)>.7?1:0),tl=d.tall;
+
  const yb=y-tl;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y-2,10,3);
  g.fillStyle=pc;g.fillRect(x-3,yb-5,2,5+tl-(s>0?s:0));g.fillRect(x+1,yb-5,2,5+tl-(s<0?-s:0));g.fillStyle='#1a1a1a';g.fillRect(x-3,y-1,2,1);g.fillRect(x+1,y-1,2,1);
  g.fillStyle=sc;g.fillRect(x-4,yb-11-bob,8,7);
