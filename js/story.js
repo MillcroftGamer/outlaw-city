@@ -71,7 +71,7 @@ const Story={S:null,tmp:{},acc:0,
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();this.hud(true)}},
  /* ---- dialogue hooks: chapter files register handlers in Story.T (by NPC key) and Story.AK (extra questions) ---- */
  talk(d){const S=this.S;if(!S||!S.on||!d.story)return null;const h=this.T[d.story];return h?h.call(this,d,this.cur(),S.m,S):null},
- ask(d,n){const S=this.S;if(!S||!S.on||d.story)return;const m=this.cur();if(!m)return;const at=n.c.length-1;for(const h of this.AK)try{h.call(this,d,n,at,m,S.m,S)}catch(e){console.warn(e)}},
+ ask(d,n){const S=this.S;if(!S||!S.on||d.story)return;const m=this.cur();if(!m)return;const at=n.c.length-1;for(const h of this.AK){if(typeof h!=='function')continue;try{h.call(this,d,n,at,m,S.m,S)}catch(e){console.warn(e)}}},
  T:{},AK:[],
  /* a temporary story NPC goes back to being an ordinary townsperson */
  drop(key){this.release(key);if(this.S){delete this.S.npc[key];delete this.S.pos[key]}},

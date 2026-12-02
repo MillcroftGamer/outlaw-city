@@ -29,6 +29,8 @@ const Eco={on:false,hist:[],earned:0,spent:0,cat:{},ctx:null,dayIn:0,dayOut:0,lh
   this.ctx='Sale: '+it.n;PD.money+=px;this.ctx=null;if(b.till!=null){b.till-=px;b.de=(b.de||0)+px}if(b.stk&&b.stk[s.id]!=null&&b.stk[s.id]<(b.tg[s.id]||9)*1.5)b.stk[s.id]++;if(--s.n<=0)PD.inv[i]=null;invChanged();toast('Sold '+it.n+'  +$'+px);return true},
  sale(b,p){b.dr=(b.dr|0)+p;b.sold=(b.sold|0)+1},
  /* shops that stock an item, cheapest nearby - used by jobs/events */
+ /* how many units a shop could still take on its shelves (0 = already full) */
+ stockRoom(b){const B=BIZ[b.biz];if(!B||!B.s.length)return 0;this.stk(b);let r=0;for(const id of B.s)r+=Math.max(0,Math.ceil(b.tg[id]*1.3)-b.stk[id]);return r},
  resupply(b,n){const B=BIZ[b.biz];if(!B)return 0;this.stk(b);let a=0;const ids=B.s.slice().sort((x,y)=>(b.stk[x]/b.tg[x])-(b.stk[y]/b.tg[y]));for(const id of ids){if(a>=n)break;const add=Math.min(n-a,Math.max(0,Math.ceil(b.tg[id]*1.3)-b.stk[id]));b.stk[id]+=add;a+=add}return a},
  /* ---------- classification of buildings ---------- */
  TYPES:{grocery:{v:4500,tr:[[.5,0],[1.4,8,1.5],[1.6,17.5,2]]},restaurant:{v:5500,tr:[[.2,0],[2.2,12.5,1.3],[2.4,19,1.8]]},clothing:{v:4000,tr:[[.4,0],[1.1,15,3]]},petrol:{v:8000,tr:[[.7,0],[1.3,8,1.5],[1.2,17,2]]},repair:{v:5000,tr:[[.3,0],[.9,10,2.5],[.5,15,2]]},hardware:{v:4800,tr:[[.3,0],[1,11,3]]},medical:{v:5200,tr:[[.3,0],[.8,10,3],[.5,17,2]]},weapons:{v:6500,tr:[[.2,0],[.6,15,3]]}},

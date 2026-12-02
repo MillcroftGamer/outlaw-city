@@ -6,8 +6,8 @@
  /* ---- Shop assistant: serve customers (pick the right item) + restock shelves ---- */
  JT.shop={begin(sh){sh.data={cust:null,t:5};report(sh)},
   enter(sh,b){if(b!==sh.b)return;const d=sh.data;d.cust=null;d.t=Math.min(d.t,4);
-   const cr=ob('crates')[0]||{x:20,y:40,w:14,h:12};J.iobj({sub:'box',x:cr.x,y:cr.y+cr.h+2,w:cr.w+14,h:10,name:'Stock Boxes',El:'Take a box',E:()=>{if(J.carry)return toast('Your hands are full.');J.carry={l:'Box of stock'};toast('You pick up a box. Put it on a shelf.')}});
-   for(const s of ob('shelf').concat(ob('rack')).slice(0,3))J.iobj({sub:'slot',x:s.x,y:s.y+s.h+1,w:s.w,h:8,name:'Shelf',El:'Stock the shelf',E:()=>{if(!J.carry||J.carry.l!=='Box of stock')return toast('Take a box from the stock crates first.');J.carry=null;const n=Eco.resupply(sh.b,5);J.pay(sh,8,6,'Shelves restocked'+(n?'':' (already full)'))}})},
+   const cr=ob('crates')[0]||{x:20,y:40,w:14,h:12};J.iobj({sub:'box',x:cr.x,y:cr.y+cr.h+2,w:cr.w+14,h:10,name:'Stock Boxes',El:'Take a box',E:()=>{if(J.carry)return toast('Your hands are full.');if(!Eco.stockRoom(sh.b))return toast('The shelves are already full. Nothing to restock right now.');J.carry={l:'Box of stock'};toast('You pick up a box. Put it on a shelf.')}});
+   for(const s of ob('shelf').concat(ob('rack')).slice(0,3))J.iobj({sub:'slot',x:s.x,y:s.y+s.h+1,w:s.w,h:8,name:'Shelf',El:'Stock the shelf',E:()=>{if(!J.carry||J.carry.l!=='Box of stock')return toast('Take a box from the stock crates first.');if(!Eco.stockRoom(sh.b))return toast('This shelf is already full. It does not count as a task.');J.carry=null;const n=Eco.resupply(sh.b,5);J.pay(sh,8,6,'Shelves restocked')}})},
   tick(sh,dt){const d=sh.data;if(!inside(sh)){stat(sh,'Return to '+bName(sh.b));if(sh.task.tx==null){sh.task.tx=sh.b.dx;sh.task.ty=sh.b.dy}return}if(sh.task.tx!=null){sh.task.tx=null}
    stat(sh,d.cust?'Serve the customer at the counter':J.carry?'Put the box on a shelf':'Restock: take a box from the stock crates');
    if(d.cust){d.cust.t-=dt;if(d.cust.t<=0){J.drop(sh,d.cust);d.cust=null;d.t=6;toast('A customer got tired of waiting and left.')}}
