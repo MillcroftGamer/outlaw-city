@@ -13,6 +13,8 @@ Story.spotNear=function(x,y,j){let skip=j|0;for(let r=18;r<=90;r+=12)for(let k=0
 /* put a named story NPC at a building door (or at a fallback point). Reuses the person if they already exist. */
 Story.npcAt=function(key,name,b,fb,j){let p;if(b){const[x,y]=bdoor(b);p=this.spotNear(x,y+4,j)}else p=fb||this.spot(260,520);
  if(this.S.npc[key]!=null){this.S.pos[key]=p;return this.npcOf(key)}this.S.pos[key]=p;return this.pickNpc(key,p.x,p.y,name)};
+/* a spot near a building's door that is at least minD px from every spot already used (so people never stand on top of each other) */
+Story.spreadAt=function(b,used,minD){const md=minD||46,others=()=>used.concat(Object.values((this.S&&this.S.pos)||{}));if(!b){const q=this.spot(260,520);used.push(q);return q}const[x,y]=bdoor(b);for(let j=0;j<60;j++){const p=this.spotNear(x,y+4,j);if(others().every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=md)){used.push(p);return p}}const p=this.spotNear(x,y+4,0);used.push(p);return p};
 /* bring a recurring character to where the next mission needs them (never pops in front of the player) */
 Story.placeNear=function(key,name,r0,r1){const d=this.npcOf(key);if(d&&d.on&&Math.hypot(d.x-plx(),d.y-ply())<340){this.S.pos[key]={x:d.x,y:d.y};return d}
  const p=this.spot(r0||360,r1||560);return this.npcAt(key,name,null,p)};
@@ -216,8 +218,8 @@ Story.A1=[
  fin(M){['rk1','rk2','rv1','rv2'].forEach(k=>Story.drop(k))},
  reward:{$:30},end:'Two gangs, one corner, and an anonymous letter feeding the fire. Whatever you chose, they will remember it. Factions are real here, and somebody is playing them against each other.'},
 {id:11,n:'The Invitation',d:'Maya is hosting a small gathering of local shop owners and neighbours. She wants you there.',
- start(M){const b=Story.pickB(x=>x.biz==='restaurant',[])||Story.pickB(x=>x.biz==='grocery',[])||World.blds[Story.destPick(1)[0]];M.vb=World.blds.indexOf(b);M.g={};Story.npcAt('lena','Lena',b,null,0);Story.npcAt('okoye','Mr. Okoye',b,null,3);Story.npcAt('priya','Priya',b,null,6);Story.mk('lena',1);Story.mk('okoye',1);Story.mk('priya',1);
-  const[x,y]=bdoor(b);Story.S.pos.maya=Story.spotNear(x-10,y+14,9);if(!Story.has('maya'))Story.pickNpc('maya',Story.S.pos.maya.x,Story.S.pos.maya.y,'Maya');Story.mk('maya',1)},
+ start(M){const b=Story.pickB(x=>x.biz==='restaurant',[])||Story.pickB(x=>x.biz==='grocery',[])||World.blds[Story.destPick(1)[0]];M.vb=World.blds.indexOf(b);M.g={};const u=[];Story.npcAt('lena','Lena',null,Story.spreadAt(b,u));Story.npcAt('okoye','Mr. Okoye',null,Story.spreadAt(b,u));Story.npcAt('priya','Priya',null,Story.spreadAt(b,u));Story.mk('lena',1);Story.mk('okoye',1);Story.mk('priya',1);
+  Story.S.pos.maya=Story.spreadAt(b,u);if(!Story.has('maya'))Story.pickNpc('maya',Story.S.pos.maya.x,Story.S.pos.maya.y,'Maya');Story.mk('maya',1)},
  steps:[{t:'Go to the gathering',h:'Walk to the marked building (the gathering is outside it) until you are close',tgt:()=>Story.tgtOf(World.blds[Story.S.m.vb],'Maya\'s gathering'),ok:M=>{const b=World.blds[M.vb];if(!b||Story.atDoor(b,110)){M.here=1;return true}return false}},
   {t:'Mingle with the guests',h:'Press E on Lena, Mr. Okoye and Priya (markers) and click through each conversation',pg:M=>Object.keys(M.g||{}).length+'/3',tgt:()=>{const M=Story.S.m,a=[];for(const[k,l]of[['lena','Lena'],['okoye','Mr. Okoye'],['priya','Priya']])if(!(M.g||{})[k]&&Story.has(k))a.push(...Story.pos2(k,l)());return a},ok:M=>['lena','okoye','priya'].every(k=>!Story.has(k)||(M.g||{})[k])},
   {t:'Talk to Maya about what you heard',h:'Press E on Maya and pick the first option',tgt:Story.pos2('maya','Maya'),on:M=>{M.mdone=M.mdone||0;Story.mk('maya',1)},ok:M=>M.mdone===2||!Story.has('maya')}],
@@ -237,7 +239,7 @@ Story.A1=[
   {t:'Go inside the warehouse',h:'Stand at the warehouse door and press E to go inside',ok:M=>M.nob?true:Pl.in===World.blds[M.bi]},
   {t:'Listen in on the meeting',h:'Inside, look for a small door with a glowing strip at the back of the warehouse. Walk up to it, press E and click "Listen in", then click through what you hear. Markers do not show inside buildings',ok:M=>!!M.heard||M.nob,on:M=>{if(M.nob){M.heard=1}}},
   {t:'Get out before they find you!',h:'Get out! Walk back to the door mat where you came in and press E ("Leave building")',ok:M=>!Pl.in}],
- fin(M){Story.S.f.ch1=1;Story.mk('maya',0)},
+ fin(M){Story.S.f.ch1=1;Story.S.f.whBi=M.bi;Story.mk('maya',0)},
  reward:{$:150,rep:2},end:'Forty-one shops. A plan with a timetable. Two gangs being pitted against each other, and Maya next on the list. This was never about a few closing shops. Someone means to take the whole district, and then the city.\n\nYou came here with $30. Now you know too much to leave.'}];
 Story.ML=Story.A1;
 {const oo=Housing.open;Housing.open=function(b){try{Story.ev('house',{b})}catch(e){}return oo.apply(this,arguments)}}

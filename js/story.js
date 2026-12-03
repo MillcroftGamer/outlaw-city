@@ -24,7 +24,7 @@ const Story={S:null,tmp:{},acc:0,
  npcOf(key){const i=this.S.npc[key];return i==null?null:NPC.all[i]},
  keep(){for(const k in this.S.npc){const d=NPC.all[this.S.npc[k]],p=this.S.pos[k];if(!d||!p)continue;d.story=k;d.fixed=1;
    if(!d.on&&Math.hypot(p.x-plx(),p.y-ply())<460&&!Pl.in)NPC.on(d,p.x,p.y);
-   if(d.on&&(d.mode==='norm'||d.mode==='inv')&&Math.hypot(d.x-p.x,d.y-p.y)>40){d.x=p.x;d.y=p.y;d.mode='norm';d.goal=null;d.path=null}}},
+   if(d.on&&d.mode!=='down'&&d.mode!=='talk'&&Math.hypot(d.x-p.x,d.y-p.y)>40){d.x=p.x;d.y=p.y;d.mode='norm';d.goal=null;d.path=null}}},
  release(key){const d=this.npcOf(key);if(d){d.fixed=0;d.qmark=0;d.em=null}},
  spot(r0,r1){const n=this.seedN(),cx=plx(),cy=ply();for(let k=0;k<80;k++){const a=hash(k,3,n)*6.283,r=r0+hash(k,5,n)*(r1-r0),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,tx=x/TS|0,ty=y/TS|0;if(tx<2||ty<2||tx>=W-2||ty>=H-2)continue;try{if(NPC.ps(tx,ty)===1){const t=World.tiles[ty*W+tx];if(t===T.WALK||t===T.DIRT||t===T.CONC||t===T.GRASS)return{x:tx*TS+8,y:ty*TS+8}}}catch(e){}}return{x:cx+90,y:cy}},
  /* ---- flow ---- */
@@ -37,15 +37,15 @@ const Story={S:null,tmp:{},acc:0,
   if(r.$){Eco.q(r.$,'Mission: '+m.n);t.push('$'+r.$)}if(r.rep){PD.rep=Math.min(100,PD.rep+r.rep);t.push('+'+r.rep+' reputation')}
   for(const[id,n]of(r.items||[])){if(this.give(id,n))t.push(ITEMS[id].n+(n>1?' ×'+n:''))}
   try{m.fin&&m.fin(S.m)}catch(e){}
-  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;S.pend=last?0:1;
-  const act=m.id===13?'\n\n★ CHAPTER 1 COMPLETE: "A Fresh Start" ★\nChapter 2 is coming soon.':'';
+  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;if(m.id===26)S.act2=1;S.pend=last?0:1;
+  const act=m.id===13?'\n\n★ CHAPTER 1 COMPLETE: "A Fresh Start" ★\nChapter 2, "Getting Involved", begins next.':m.id===26?'\n\n★ CHAPTER 2 COMPLETE: "Getting Involved" ★\nChapter 3 is coming soon.':'';
   this.hud(true);
   panel('MISSION COMPLETE: '+m.n,m.end+(t.length?'\n\nReward: '+t.join(', '):'')+act)},
  back(i){const S=this.S,m=this.cur();if(!m)return;S.step=i;const st=m.steps[i];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
  update(dt){const S=this.S;if(!S||!S.on)return;this.acc+=dt;if(this.acc<.25)return;const d=this.acc;this.acc=0;
   if(S.pend){this.start(S.cur);return}
-  if(S.begun==null&&S.cur>=13&&this.ML[S.cur]&&S.step===0){this.start(S.cur);return}
-  const m=this.cur();if(!m){this.hud();return}
+  if(S.begun!==S.cur&&S.cur>=13&&this.ML[S.cur]&&S.step===0){this.start(S.cur);return}
+  const m=this.cur();if(!m){this.keep();this.hud();return}
   S.m.t=(S.m.t||0)+d;if(Pl.veh)S.m.drv=(S.m.drv||0)+d;
   this.keep();const st=m.steps[S.step];let guard=0;
   if(st){let ok=false;try{ok=st.ok(S.m)}catch(e){console.warn('step',e)}if(ok)this.adv()}
@@ -58,10 +58,10 @@ const Story={S:null,tmp:{},acc:0,
    h='<div class="qh">STORY · CHAPTER '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds+(this.how(st)?'<details class="qhow"'+(this.openHow?' open':'')+'><summary>How to finish this</summary><div>'+esc(this.how(st))+'</div></details>':'')}
   if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none';const dd=e.querySelector('details.qhow');if(dd)dd.ontoggle=()=>{Story.openHow=dd.open}}}catch(e){}}},
  html(){const S=this.S;if(!S||!S.on||!this.ML.length)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
-  const AN=['A Fresh Start'],ca=m?this.actOf(m):1;for(let a=1;a<=1;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
+  const AN=['A Fresh Start','Getting Involved'],ca=m?this.actOf(m):(S.act2?2:1);for(let a=1;a<=2;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
    h+='<div class="card mc"><b>Chapter '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
   if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div>'+(this.how(st)?'<span class="sm" style="text-align:left;max-width:none"><b>How to finish:</b> '+esc(this.how(st))+'</span>':'')+'</div>'}
-  else if(S.act1)h+='<div class="card mc"><b>Chapter 1 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 2 is coming soon.</span></div>';
+  else if(S.act2)h+='<div class="card mc"><b>Chapter 2 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 3 is coming soon.</span></div>';else if(S.act1)h+='<div class="card mc"><b>Chapter 1 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 2 is loading...</span></div>';
   h+='</div>';const dl=S.done.filter(id=>{const x=this.ML.find(q=>q.id===id);return x&&this.actOf(x)===ca});if(dl.length)h+='<div>'+dl.map(id=>{const x=this.ML.find(q=>q.id===id);return'<button class="pill" data-rv="'+id+'" style="cursor:pointer;background:none;color:inherit">✔ '+esc(x?x.n:id)+'</button>'}).join('')+'</div><p class="sm" style="text-align:left">Click a finished mission to review it.</p>';return h},
  review(id){const m=this.ML.find(q=>q.id===id);if(m)panel('Chapter '+this.actOf(m)+' · '+m.id+'. '+m.n,m.d+'\n\n'+m.end)},
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();this.hud(true)}},
@@ -75,7 +75,7 @@ const Story={S:null,tmp:{},acc:0,
 /* wrap dialogue so story people and story questions appear */
 {const ot=topNode;topNode=function(d){let q=null;try{q=Story.talk(d)}catch(e){console.warn(e)}if(q)return q;const n=ot(d);try{Story.ask(d,n)}catch(e){console.warn(e)}return n}}
 /* story NPCs hold still, with a ❗ while they are needed */
-{const oa=NPC.ai;NPC.ai=function(d,dt,lite){if(d.fixed){d.vx=d.vy=0;if(d.mode==='inv'){d.mode='norm';d.goal=null;d.path=null}if(d.qmark&&d.mode==='norm'){d.em='❗';d.emt=2}return}return oa.apply(this,arguments)}}
+{const oa=NPC.ai;NPC.ai=function(d,dt,lite){if(d.fixed){d.vx=d.vy=0;if(d.mode==='down')return oa.apply(this,arguments);/* knocked out: let the normal recovery run */if(d.mode!=='norm'&&d.mode!=='talk'){d.mode='norm';d.goal=null;d.path=null}if(d.qmark&&d.mode==='norm'){d.em='❗';d.emt=2}return}return oa.apply(this,arguments)}}
 /* mission markers use the existing job-target arrows, minimap dots and big-map pins */
 {const ot=Jobs.targets;Jobs.targets=function(){const a=ot.call(this);try{for(const t of Story.targets())a.push(t)}catch(e){}return a}}
 /* events the missions listen for */
