@@ -46,8 +46,8 @@ UIP.pause=function(){const m=$('pmenu');m.innerHTML='';
  $('seedT').innerHTML='World seed: '+World.seed+'<br><span class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account? Press Export save here, then Import save there.</span>'};
 /* ---- settings (every control here is wired to a real effect) ---- */
 UIP.tab='Display';
-UIP.settings=function(){const T=['Display','Audio','Gameplay','World'],tb=$('setTabs');tb.innerHTML='';
- for(const t of T){const b=document.createElement('button');b.textContent=t;if(t===this.tab)b.className='pri';b.onclick=()=>{this.tab=t;this.settings()};tb.appendChild(b)}
+UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],tb=$('setTabs');tb.innerHTML='';
+ for(const t of T){const b=document.createElement('button');b.textContent=t;if(t===this.tab)b.className='pri';b.onclick=()=>{this.tab=t;this.storyPick=0;this.settings()};tb.appendChild(b)}
  const B=$('setBody');B.innerHTML='';
  const row=(l,h,c)=>{const r=document.createElement('div');r.className='srow';const s=document.createElement('span');s.innerHTML=esc(l)+(h?'<small>'+esc(h)+'</small>':'');r.appendChild(s);const w=document.createElement('div');w.style.cssText='display:flex;align-items:center;gap:8px';[].concat(c).forEach(x=>w.appendChild(x));r.appendChild(w);B.appendChild(r)};
  const rng=(k,min,max,st,fmt,after)=>{const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=st;i.value=Cfg[k];const v=document.createElement('b');v.textContent=fmt(Cfg[k]);i.oninput=()=>{Cfg[k]=+i.value;v.textContent=fmt(Cfg[k]);saveCfg();UIP.apply();after&&after()};return[i,v]};
@@ -74,6 +74,18 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World'],tb=$('set
   row('Always show waypoints','Arrows to your home, workplace and parked cars',chk(()=>Cfg.wpAlways!==false,v=>Cfg.wpAlways=v));
   row('Pedestrian density','How busy the streets are',rng('npc',0,1,.05,v=>Math.round(v*100)+'%'));
   const sd=document.createElement('input');sd.type='text';sd.placeholder='random';sd.value=Cfg.seed||'';sd.oninput=()=>{Cfg.seed=sd.value;saveCfg()};row('World seed','Used when you start a New Game',sd)}
+ else if(this.tab==='Story'){
+  const live=from!=='menu'&&World.tiles&&typeof Story!=='undefined'&&Story.ML&&Story.ML.length;
+  const note=h=>{const p=document.createElement('p');p.className='sm';p.style.maxWidth='none';p.innerHTML=h;B.appendChild(p)};
+  note('⚠ <b>It is recommended to play the story in order.</b> The missions build on each other, and the rewards, items and set-up from earlier missions make later ones work properly.');
+  if(!live)note('Start or load a game, then open Settings from the pause menu to use mission select.');
+  else if(!this.storyPick){const b=document.createElement('button');b.className='bsm';b.textContent='Mission select…';
+   b.onclick=()=>UIP.confirm('Skip around the story?','It is recommended to play the story in order. You can jump to any mission in any chapter, forwards or backwards. Missions before the one you pick are marked done and missions after it are marked not done. Progress in your current mission is lost. Your money, items, job and the choices you made are kept.',()=>{UIP.storyPick=1;UIP.settings()},'I understand, continue');
+   row('Mission select','Jump to any mission in any chapter (not recommended)',b)}
+  else{const S=Story.S,cur=S&&S.on?S.cur:-1,AN=['Chapter 1: A Fresh Start','Chapter 2: Getting Involved'];let ch=0;
+   Story.ML.forEach((m,i)=>{const c=Story.actOf(m);if(c!==ch){ch=c;const h=document.createElement('h3');h.textContent=AN[c-1]||('Chapter '+c);h.style.margin='8px 0 2px';B.appendChild(h)}
+    const b=document.createElement('button');b.className='bsm'+(i===cur?' pri':'');b.style.cssText='width:min(420px,100%);text-align:left';const dn=S&&S.on&&S.done.includes(m.id);
+    b.textContent=(dn?'✔ ':i===cur?'★ ':'')+m.id+'. '+m.n;b.onclick=()=>{Story.jump(i);UIP.storyPick=0;show('play')};B.appendChild(b)})}}
  else{
   row('Weather','Overrides the automatic weather',sel([['auto','Automatic'],['clear','Clear'],['cloudy','Cloudy'],['rain','Rain'],['fog','Fog'],['storm','Storm']],()=>Env.wx,v=>{Env.wx=v}));
   row('Automatic time','Let the day pass on its own',chk(()=>Env.auto,v=>{Env.auto=v;this.settings()}));

@@ -63,6 +63,12 @@ const Story={S:null,tmp:{},acc:0,
   if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div>'+(this.how(st)?'<span class="sm" style="text-align:left;max-width:none"><b>How to finish:</b> '+esc(this.how(st))+'</span>':'')+'</div>'}
   else if(S.act2)h+='<div class="card mc"><b>Chapter 2 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 3 is coming soon.</span></div>';else if(S.act1)h+='<div class="card mc"><b>Chapter 1 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 2 is loading...</span></div>';
   h+='</div>';const dl=S.done.filter(id=>{const x=this.ML.find(q=>q.id===id);return x&&this.actOf(x)===ca});if(dl.length)h+='<div>'+dl.map(id=>{const x=this.ML.find(q=>q.id===id);return'<button class="pill" data-rv="'+id+'" style="cursor:pointer;background:none;color:inherit">✔ '+esc(x?x.n:id)+'</button>'}).join('')+'</div><p class="sm" style="text-align:left">Click a finished mission to review it.</p>';return h},
+ /* settings > Story > Mission select (testing aid): any mission in any chapter. Earlier missions count as done, this one and later ones as not done. */
+ jump(i){const m=this.ML[i];if(!m)return;if(!this.S||!this.S.on){this.reset();this.S.on=1}const S=this.S,keep=['maya','gus','rosa','dev','theo'];
+  for(const k of Object.keys(S.npc))if(!keep.includes(k))this.drop(k);else this.mk(k,0);
+  /* Maya goes missing at the end of Chapter 2: bring her back when jumping to anything earlier */
+  if(S.f){delete S.f.mayaMissing;if(S.pos&&S.pos.maya&&S.pos.maya.x>(W-8)*TS)S.pos.maya=this.spot(320,520)}
+  S.done=this.ML.slice(0,i).map(q=>q.id);S.act1=i>=13?1:0;S.act2=0;if(i>=13&&S.f)S.f.ch1=1;S.pend=0;this.start(i);this.hud(true)},
  review(id){const m=this.ML.find(q=>q.id===id);if(m)panel('Chapter '+this.actOf(m)+' · '+m.id+'. '+m.n,m.d+'\n\n'+m.end)},
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();this.hud(true)}},
  /* ---- dialogue hooks: chapter files register handlers in Story.T (by NPC key) and Story.AK (extra questions) ---- */
