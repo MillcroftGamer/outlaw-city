@@ -16,7 +16,7 @@ const Raid={ph:null,t:0,b:null,cops:[],ds:[],bang:0,
   const b=this.b,mine=typeof Housing!=='undefined'&&Housing.mine(b);
   if(this.ph==='approach'){this.t-=dt;if(this.t<=0){if(mine||b.lock){this.ph='break';this.t=3.2;this.bang=0;toast('🚔 "POLICE! OPEN UP!" They are breaking down the door!');this.sfx('break')}else this.spawn()}return}
   if(this.ph==='break'){this.t-=dt;const k=Math.floor((3.2-this.t)/1.0);if(k>this.bang){this.bang=k;this.sfx('break');toast('💥 BANG!')}if(this.t<=0){b.lock=0;toast('The door splinters open!');this.spawn()}return}
-  if(this.ph==='inside'){const cl=NPC.clock;for(const c of this.cops){const o=c.o,px=o.px,cx=o.x+6,cy=o.y+14,dx=Pl.x-cx,dy=Pl.y-cy,dist=Math.hypot(dx,dy);
+  if(this.ph==='inside'){const cl=NPC.clock;for(const c of this.cops){if(c.d.mode==='down'||c.d.hp<=0){c.o.px.mode='down';c.o.px.vx=c.o.px.vy=0;continue}const o=c.o,px=o.px,cx=o.x+6,cy=o.y+14,dx=Pl.x-cx,dy=Pl.y-cy,dist=Math.hypot(dx,dy);
     if(dist<18){px.vx=px.vy=0;px.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');if(cl>c.d.cool&&cl>c.cd&&!Dlg.d&&state==='play'){c.cd=cl+14;c.d.cool=cl+14;try{Dlg.open(c.d,arrestNode(c.d))}catch(e){}}continue}
     const sp=78*dt,ux=dx/dist,uy=dy/dist;let best=null,bs=1e9;
     for(const[ax,ay]of[[ux,uy],[ux,0],[0,uy],[uy,-ux],[-uy,ux],[-ux,-uy]]){const m=Math.hypot(ax,ay);if(m<.2)continue;const nx=cx+ax/m*sp,ny=cy+ay/m*sp;if(Int.hit(nx-5,ny-5,10,5))continue;const s=Math.hypot(Pl.x-nx,Pl.y-ny);if(s<bs){bs=s;best={nx,ny,ax,ay}}}
@@ -26,4 +26,6 @@ const Raid={ph:null,t:0,b:null,cops:[],ds:[],bang:0,
 (function(){const oe=Int.exit;Int.exit=function(){const b=this.b;try{Raid.outside(b)}catch(e){Raid.reset()}return oe.apply(this,arguments)};
  const oen=Int.enter;Int.enter=function(b){Raid.reset();return oen.apply(this,arguments)};
  const oi=IA.ipn;IA.ipn=o=>o.cop?null:oi(o);
+ /* a person who has been knocked out lies on the floor in the room too */
+ {const oip=IO.ipn;IO.ipn=(g,o,t)=>{if(o.d&&o.px){if(o.d.mode==='down')o.px.mode='down';else if(o.px.mode==='down')o.px.mode='norm'}return oip(g,o,t)}}
  if(typeof Legal!=='undefined'){const ou=Legal.update;Legal.update=function(dt){try{Raid.update(dt)}catch(e){}return ou.apply(this,arguments)}}})();

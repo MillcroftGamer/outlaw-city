@@ -84,6 +84,8 @@ const Cmb={fx:[],inv:0,blk:0,blkT:0,blkCool:0,dodge:0,dodgeCool:0,dx:0,dy:0,stun
   if(d.mode==='chase')this.help(d);else if(b>=1)this.help(d)},
  stunNpc(d,t,blind){d.hpS=d.hp;d.stn=1;d.ko=1;d.mode='down';d.dt=t;d.vx=d.vy=0;d.goal=null;d.path=null;d.em=blind?'😵':'⚡';d.emt=t;d.host=0;this.spark(d.x,d.y-10,'#8fd0ff',8)},
  /* ---------- player attack ---------- */
+ /* people standing inside the building you are in. Inside, your position is in the building's own coordinates, so each person is shown at their spot in the room while every change (damage, knock-out) lands on the real person. */
+ indoorTargets(){const a=[];if(typeof Int==='undefined'||!Int.o)return a;for(const o of Int.o){if(o.k!=='ipn'||!o.d||!o.px)continue;const d=o.d;if(d.mode==='down'||d.hp<=0)continue;a.push(new Proxy(d,{get(t,k){return k==='x'?o.px.x:k==='y'?o.px.y:k==='on'?true:k==='__r'?t:t[k]}}))}return a},
  attack(){if(state!=='play'||Pl.atk>0||Pl.veh||Pl.sit||this.dodge>0||this.stun>0||this.blk)return;
   const h=ITEMS[heldId()],w=h&&h.dmg?h:null,sp=this.spec(w),dv=this.aimV(),ox=Pl.x,oy=Pl.y-6;if(this.aimOn())Pl.face=Math.abs(dv[0])>=Math.abs(dv[1])?(dv[0]<0?'l':'r'):(dv[1]<0?'u':'d');
   let s=w?this.stack(w.id):null,cd=w?w.cd:.35;
@@ -96,10 +98,10 @@ const Cmb={fx:[],inv:0,blk:0,blkT:0,blkCool:0,dodge:0,dodgeCool:0,dx:0,dy:0,stun
   this.sfx(sp.sty==='shoot'?(sp.pel?'shotgun':'shot'):sp.sty==='zap'?'zap':sp.sty==='spray'?'spray':sp.sty==='stab'?'stab':sp.sty==='punch'?'punch':'swing');
   const dmg0=w?w.dmg:4,hits=[];let used=false;
   /* candidates: living NPCs in front (angle test + line of sight so walls block hits) */
-  const cand=[];for(const d of NPC.act){if(d.mode==='down'||!d.on)continue;const rx=d.x-ox,ry=d.y-6-oy,q=Math.hypot(rx,ry);if(q>sp.rng+6)continue;
+  const cand=[];for(const d of(Pl.in?this.indoorTargets():NPC.act)){if(d.mode==='down'||!d.on)continue;const rx=d.x-ox,ry=d.y-6-oy,q=Math.hypot(rx,ry);if(q>sp.rng+6)continue;
    const al=(rx*dv[0]+ry*dv[1]),cos=q<8?1:al/q,half=Math.cos(sp.arc*DEG/2);let ok=cos>=half;
    if(sp.cat==='ranged'&&!sp.pel||sp.cat==='nonlethal'&&sp.rng>60){const lt=Math.abs(rx*dv[1]-ry*dv[0]);ok=al>0&&lt<(sp.arc>10?9:8)}
-   if(!ok||al<-4)continue;if(!los(ox,oy,d.x,d.y-6,3))continue;cand.push([q,d])}
+   if(!ok||al<-4)continue;if(!Pl.in&&!los(ox,oy,d.x,d.y-6,3))continue;cand.push([q,d])}
   cand.sort((a,b)=>a[0]-b[0]);
   const maxT=sp.pel?9:sp.cat==='ranged'||sp.rng>60&&sp.nl?1:(sp.multi||1);
   for(let i=0;i<cand.length&&i<maxT;i++)hits.push(cand[i]);
@@ -119,6 +121,8 @@ const Cmb={fx:[],inv:0,blk:0,blkT:0,blkCool:0,dodge:0,dodgeCool:0,dx:0,dy:0,stun
    const wasUp=d.mode!=='down';this.hit(d,dm,o,sp,silent);if(tag){this.num(d.x,d.y-24,tag,'#7ee0ff');this.note(tag+'!')}
    if(wasUp&&d.mode==='down'){if(o.stunT||sp.nl){this.ko++;this.num(d.x,d.y-20,'K.O.','#8fd0ff')}else this.kills++}
    used=true}
+  /* a police officer you hit inside a building turns on you and arrests you */
+  if(Pl.in)for(const[q,d]of hits){const r=d.__r;if(r&&r.type==='police'&&r.hp>0&&r.mode!=='down'&&!r._ar){r._ar=1;setTimeout(()=>{r._ar=0;try{if(state==='play'&&Pl.in&&r.hp>0&&r.mode!=='down'&&typeof arrestNode==='function')Dlg.open(r,arrestNode(r))}catch(e){}},400)}}
   /* objects: smash crates and barrels */
   if(!used&&sp.cat!=='ranged'&&sp.cat!=='nonlethal'){for(const p of nearby()){if((p.k==='crate'||p.k==='barrel')&&!p.done){const rx=p.x-ox,ry=p.y-4-oy,q=Math.hypot(rx,ry);if(q<sp.rng+6&&(rx*dv[0]+ry*dv[1])>-2){p.done=true;this.sfx('smash');this.spark(p.x,p.y-6,'#b88a50',9);this.num(p.x,p.y-16,'SMASH','#e0a050');Stealth.burst(80);NPC.emit('threat',p.x,p.y,70,false);if(Math.random()<.55)addItem('scrap',1+(Math.random()*2|0));else if(Math.random()<.4)addItem(Math.random()<.5?'bandage':'bottle',1);used=true;break}}}}
   /* durability / charges */
