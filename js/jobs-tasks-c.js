@@ -5,7 +5,15 @@
  ground=t=>t===T.GRASS||t===T.DIRT||t===T.CONC||t===T.WALK;
  /* ---- Construction: go to a site, haul bricks, mix cement, hammer the frame ---- */
  JT.construction={begin(sh){sh.data={};this.site(sh)},
-  site(sh){const d=sh.data,sp=J.spotNear(sh.b.dx,sh.b.dy,260,560,ground);if(!sp){J.task(sh,{label:'No site available – wait'});d.w=3;return}d.c=sp;d.step=0;d.carry=0;d.bricks=3;
+  /* the brick pile, mixer and wall frame sit at fixed offsets around the site: all three must be on open ground, not inside or behind a building, and in sight of the site centre */
+  /* every tile you can walk to from the employer's door (flood fill, 50 tiles out) */
+  reach(b){const set=new Set(),s0=NPC.nearPass(b.dx,b.dy,6);if(!s0)return null;const sx=s0[0]/TS|0,sy=s0[1]/TS|0,q=[sx+sy*W];set.add(q[0]);for(let h=0;h<q.length&&h<16000;h++){const v=q[h],x=v%W,y=v/W|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<2||ny<2||nx>=W-2||ny>=H-2||Math.abs(nx-sx)>50||Math.abs(ny-sy)>50)continue;const k=nx+ny*W;if(set.has(k)||NPC.ps(nx,ny)!==1)continue;set.add(k);q.push(k)}}return set},
+  /* a straight line from a to b with nothing solid in the way */
+  clear(ax,ay,bx,by){const n=Math.ceil(Math.hypot(bx-ax,by-ay)/3);for(let k=1;k<n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;if(World.hit(x-3,y-3,6,6))return false}return true},
+  /* strict: the whole work area is an open lot (no building or fence in it or hugging it). loose: just the objects themselves are fine. */
+  okSite(q,rs,strict){const at=(x,y)=>(x/TS|0)+(y/TS|0)*W;if(rs&&!rs.has(at(q[0],q[1])))return false;if(strict&&World.hit(q[0]-62,q[1]-36,124,64))return false;
+   for(const[ox,oy]of[[-36,8],[34,8],[0,-6]]){const x=q[0]+ox,y=q[1]+oy;if(rs&&!rs.has(at(x,y)))return false;if(!ground(World.tileAt(x/TS|0,y/TS|0)))return false;if(!Disc.free(x,y,16,16))return false;if(World.hit(x-6,y-8,12,8))return false;if(!this.clear(q[0],q[1]-4,x,y-4))return false}return true},
+  site(sh){const d=sh.data;let sp=null;const rs=this.reach(sh.b);for(let k=0;k<90&&!sp;k++){const q=J.spotNear(sh.b.dx,sh.b.dy,260,560,ground);if(q&&this.okSite(q,rs,true))sp=q}for(let k=0;k<60&&!sp;k++){const q=J.spotNear(sh.b.dx,sh.b.dy,260,560,ground);if(q&&this.okSite(q,rs,false))sp=q}if(!sp)sp=J.spotNear(sh.b.dx,sh.b.dy,260,560,ground);if(!sp){J.task(sh,{label:'No site available – wait'});d.w=3;return}d.c=sp;d.step=0;d.carry=0;d.bricks=3;
    J.task(sh,{label:'Travel to the building site',tx:sp[0],ty:sp[1]});d.os=[];const arr=J.wobj(sh,{x:sp[0],y:sp[1],sub:'site',name:'Building Site',El:'Start work',E:()=>{J.drop(sh,arr);this.build(sh)}})},
   build(sh){const d=sh.data,[cx,cy]=d.c;d.step=1;
    const pile=J.wobj(sh,{x:cx-36,y:cy+8,sub:'bricks',name:'Brick Pile',El:'Carry bricks',E:()=>{if(d.carry)return toast('Already carrying bricks.');J.work('Loading bricks...',1.2,()=>{d.carry=1;toast('🧱 Carry the bricks to the wall frame.')},4)}});
