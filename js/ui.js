@@ -18,7 +18,7 @@ addEventListener('keydown',e=>{if((e.target.tagName==='INPUT'||e.target.tagName=
  if(state==='play'||state==='inv'||state==='bigmap'){if(c==='KeyI'||c==='Tab'){show(state==='inv'?'play':'inv');return}if(c==='KeyM'){show(state==='bigmap'?'play':'bigmap');return}}
  if(state==='dlg'&&/^Digit[1-9]$/.test(c)){Dlg.pick(+c[5]-1);return}
  if(c==='KeyJ'&&(state==='play'||state==='eco')){if(state==='eco')show('play');else Eco.ui.open('jobs');return}
- if(c==='KeyH'&&state==='play'){Eco.ui.open('surv');return}if(c==='KeyN'&&state==='play'){Eco.ui.open('events');return}if(c==='KeyX'&&state==='play'){Eco.ui.open('craft');return}if(c==='KeyG'&&(state==='play'||state==='fac')){if(state==='fac')show('play');else FUI.open('over');return}
+ if(c==='KeyH'&&state==='play'&&!Pl.veh){Eco.ui.open('surv');return}/* in a vehicle H is the horn (vehicle-hud.js) */if(c==='KeyN'&&state==='play'){Eco.ui.open('events');return}if(c==='KeyX'&&state==='play'){Eco.ui.open('craft');return}if(c==='KeyG'&&(state==='play'||state==='fac')){if(state==='fac')show('play');else FUI.open('over');return}
  if(c==='KeyC'&&(state==='play'||state==='stat')){show(state==='stat'?'play':'stat');return}
  if(c==='KeyL'&&(state==='play'||state==='mis')){show(state==='mis'?'play':'mis');return}
  if(state==='play'){K[c]=true;if(e.repeat)return;if(typeof Cmb!=='undefined'&&Cmb.key(c))return;if(c==='KeyE'){if(Jobs.mg)Jobs.mgPress();else interact(false)}else if(c==='KeyR')interact(true);else if(c==='KeyK'){damage(10);toast('Ouch! (test damage)')}else if(c==='Space')attack();else if(c==='KeyF')useHeld();else if(c==='KeyQ'){if(PD.sel>=0&&PD.inv[PD.sel])dropSlot(PD.sel,e.shiftKey);else toast('Nothing in hand to drop')}else if(/^Digit[1-9]$/.test(c))selectHB(+c[5]-1)}});
