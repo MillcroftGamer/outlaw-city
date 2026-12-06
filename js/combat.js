@@ -144,6 +144,7 @@ const Cmb={fx:[],inv:0,blk:0,blkT:0,blkCool:0,dodge:0,dodgeCool:0,dx:0,dy:0,stun
  aimV(f){if(this.aimOn()){const dx=Pl.mx-Pl.x,dy=Pl.my-(Pl.y-8),q=Math.hypot(dx,dy);if(q>4)return[dx/q,dy/q]}return DIR[f||Pl.face]},
  incoming(n,src){
   if(this.inv>0)return 0;
+  if(Pl.veh&&src&&typeof src==='object'&&src.mode!==undefined)return 0;/* people on foot cannot hit someone inside a vehicle */
   if(this.dodge>0){this.sfx('dodge');if(src){this.num(Pl.x,Pl.y-22,'DODGE','#7ee0ff');this.dodgedOnce=1}return 0}
   if(this.blk>0&&!Pl.veh){
    let front=true;if(src&&src.x!=null){const dv=this.aimV(),rx=src.x-Pl.x,ry=src.y-Pl.y,q=Math.hypot(rx,ry)||1;front=(rx*dv[0]+ry*dv[1])/q>-.25}

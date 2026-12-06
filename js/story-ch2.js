@@ -22,9 +22,21 @@ Story.bIdx=b=>b?World.blds.indexOf(b):-1;
 /* an office-like building: an office, or failing that a factory, warehouse or any other building that is not a home or a shop */
 Story.office=function(mn,mx,ex){const homes=['House','Cabin','Apartments','Farmhouse'];for(const p of[x=>x.n==='Office',x=>x.n==='Factory'&&!x.biz,x=>!x.biz&&!homes.includes(x.n)]){const b=Story.far(p,mn,mx,ex);if(b&&p(b))return b}return null};
 /* a search spot inside a building: press E on it. Missions list them in M.props=[{id,bi,name,label}] and handle the result in their use(p,M) */
-IO.qprop=(g,o,t)=>{BX(g,o,'#4a4a56','#25252d');Q(g,'rgba(255,214,120,'+(.4+.3*Math.sin(t*3+o.x))+')',o.x+1,o.y+o.h-3,o.w-2,2);Q(g,'#d4af37',o.x+o.w/2-1,o.y+3,2,2)};
+/* each search spot is drawn as what it is called: a locker, filing cabinet, desk, safe, suitcase, box or a pile of papers */
+const PSTY={lck:'locker',cab:'cabinet',cli:'cabinet',ins:'cabinet',dsk:'desk',ros:'desk',led:'desk',cal:'desk',sfe:'safe',bag:'case',box:'box',zon:'papers',rel:'papers',con:'papers',pre:'papers',cou:'papers'};
+IO.qprop=(g,o,t)=>{const x=o.x,y=o.y,w=o.w,h=o.h,k=PSTY[o.pid]||'box',bb=Math.abs(Math.sin(t*3))*3;
+ Q(g,'rgba(0,0,0,.25)',x+1,y+h-1,w,3);
+ if(k==='locker'){Q(g,'#3c4a5a',x,y-14,w,h+14);Q(g,'#6f8aa6',x,y-14,w,h+11);Q(g,'#8aa6c2',x,y-14,w,1);Q(g,'#4d6279',x+w/2-1,y-14,1,h+11);for(let q=0;q<3;q++){Q(g,'#3c4a5a',x+2,y-11+q*2,4,1);Q(g,'#3c4a5a',x+w/2+2,y-11+q*2,4,1)}Q(g,'#e8e1b0',x+3,y-3,4,3);Q(g,'#d4af37',x+w/2-3,y+1,2,3);Q(g,'#d4af37',x+w/2+1,y+1,2,3)}
+ else if(k==='cabinet'){Q(g,'#4b4f58',x,y-8,w,h+8);Q(g,'#8b8f98',x,y-8,w,h+5);Q(g,'#a9adb6',x,y-8,w,1);for(let q=0;q<3;q++){Q(g,'#5d626c',x+1,y-6+q*5,w-2,1);Q(g,'#d4af37',x+w/2-2,y-4+q*5,4,1)}}
+ else if(k==='desk'){Q(g,'#4a3418',x,y-2,w,h+2);Q(g,'#9a7440',x,y-2,w,h-1);Q(g,'#b58c52',x,y-2,w,1);Q(g,'#ece8d8',x+2,y,6,4);Q(g,'#ece8d8',x+4,y+1,6,4);Q(g,'#3a6ab0',x+10,y+2,4,1);Q(g,'#4a3418',x+1,y+h-3,2,3);Q(g,'#4a3418',x+w-3,y+h-3,2,3)}
+ else if(k==='safe'){Q(g,'#202028',x,y-6,w,h+6);Q(g,'#4a4a56',x,y-6,w,h+3);Q(g,'#6a6a78',x,y-6,w,1);Q(g,'#2d2d36',x+2,y-4,w-4,h);Q(g,'#d4af37',x+w/2-3,y-2,6,6);Q(g,'#2d2d36',x+w/2-1,y,2,2);Q(g,'#d4af37',x+w-4,y-1,1,4)}
+ else if(k==='case'){Q(g,'#3a2412',x,y-2,w,h+2);Q(g,'#7a4a2a',x,y-2,w,h-1);Q(g,'#9a6238',x,y-2,w,1);Q(g,'#d4af37',x+3,y+2,3,2);Q(g,'#d4af37',x+w-6,y+2,3,2);Q(g,'#3a2412',x+w/2-3,y-4,6,2)}
+ else if(k==='papers'){Q(g,'#4a3418',x,y+2,w,h-2);Q(g,'#9a7440',x,y+2,w,h-4);Q(g,'#ece8d8',x+1,y-3,w-6,6);Q(g,'#d8d2bc',x+3,y-5,w-6,6);Q(g,'#ece8d8',x+5,y-6,w-8,5);Q(g,'#b04040',x+6,y-4,5,1);Q(g,'#6a6a78',x+7,y-2,6,1)}
+ else{Q(g,'#6a4a22',x,y-4,w,h+4);Q(g,'#b08a55',x,y-4,w,h+1);Q(g,'#c9a46c',x,y-4,w,1);Q(g,'#d8c08a',x+w/2-2,y-4,4,h+1);Q(g,'#6a4a22',x+2,y,5,3)}
+ Q(g,'rgba(255,214,120,'+(.4+.3*Math.sin(t*3+x))+')',x+1,y+h-3,w-2,2);
+ Q(g,'#ffd23f',x+w/2-2,y-26-bb,4,6);Q(g,'#ffd23f',x+w/2-1,y-18-bb,2,2)};
 IA.qprop=o=>{const M=Story.S&&Story.S.on&&Story.S.m,p=M&&(M.props||[]).find(q=>q.id===o.pid);return p&&!p.done?{n:p.name,a:[E_(p.label,()=>Story.useProp(p))]}:null};
-{const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S,M=S&&S.on&&S.m;if(M&&M.props){const bi=World.blds.indexOf(b);for(const p of M.props){if(p.bi!==bi||p.done||this.o.some(o=>o.k==='qprop'&&o.pid===p.id))continue;const f=this.free(16,12);if(f){const o={k:'qprop',x:f[0],y:f[1],w:16,h:12,s:0,pid:p.id};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:16,h:12,o})}}}}catch(e){}return r}}
+{const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S,M=S&&S.on&&S.m;if(M&&M.props){const bi=World.blds.indexOf(b);for(const p of M.props){if(p.bi!==bi||p.done||this.o.some(o=>o.k==='qprop'&&o.pid===p.id))continue;let f=null,bq=-1;for(let k=0;k<30;k++){const c=this.free(16,12);if(!c)continue;let q=0;for(const m of[10,16,22])if(!this.hit(c[0]-m,c[1]-m,16+2*m,12+2*m))q++;for(const w of this.o)if(w!==undefined&&IA[w.k]&&Math.hypot(w.x-c[0],w.y-c[1])<34)q-=2;if(q>bq){bq=q;f=c}}if(f){const o={k:'qprop',x:f[0],y:f[1],w:16,h:12,s:0,pid:p.id};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:16,h:12,o})}}}}catch(e){}return r}}
 Story.useProp=function(p){const M=this.S.m,m=this.cur();if(p.done||!m)return;let r=null;try{r=m.use?m.use(p,M):null}catch(e){console.warn(e)}if(r===false)return;p.done=1;M.pf=(M.pf||0)+1;if(r&&r.t)panel(r.t,r.x,[['OK',()=>null]]);else if(!(r&&r.q))toast(p.name+': done')};
 /* reading the notice on a building (press R at its door) is reported to the current mission */
 {const oi=Disc.inspect;Disc.inspect=function(b){try{Story.ev('inspect',{b})}catch(e){}return oi.apply(this,arguments)}}
