@@ -193,7 +193,7 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
    if((!d.host&&!d.warn&&!d.mug&&PD.heat<=0)||dist>450||d.ft<=0){d.mode='norm';d.goal=null;d.wt=1;d.mug=0;d.warn=0;return}
    if(dist<22){this.move(d,0,0,0,dt);d.face=this.fdir(dx,dy);
     if(d.host){if(cl>d.cd){if(typeof Cmb!=='undefined')damage(Cmb.npcDmg(d),d);else damage(6);d.cd=cl+1.1}}
-    else if(cl>d.cool){d.cool=cl+14;const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
+    else if(cl>d.cool&&!(Pl.veh&&!d.mug)){d.cool=cl+14;const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
     return}
    d.rp-=dt;if(d.rp<=0||!d.goal){d.rp=.8;this.goTo(d,Pl.x,Pl.y);d.goal=1}this.follow(d,dt,1.4)}},
  ai(d,dt,lite){const cl=this.clock;if(d.em&&(d.emt-=dt)<=0)d.em=null;
