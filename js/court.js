@@ -39,7 +39,7 @@ const Legal={cust:null,credit:0,fh,
  minor(d,oa){const fine=40*Math.ceil(PD.heat||1),c=[];
   if(PD.money>=fine)c.push(['Pay the fine now ('+mny(fine)+')',()=>{if(!Eco.spend(fine,'Fines: police fine'))return null;d.cash+=fine;PD.heat=0;PD.rep=Math.min(100,PD.rep+3);this.log('Paid fine '+mny(fine)+' (disturbing the peace)');return N("Alright. You're free to go. Behave yourself.",['OK',()=>null])}]);
   c.push(['Take a fine notice (pay at a police station or court)',()=>{this.addFine(fine,'Disturbing the peace');PD.heat=0;NPC.confiscate&&0;d.cash+=0;return N("Here is your notice for "+mny(fine)+". Pay it at any police station or court. Unpaid fines are not forgotten.",['OK',()=>null])}]);
-  c.push(['Resist!',()=>{damage(15);Jail.add('resist');PD.heat=Math.min(5,PD.heat+1);PD.rep=Math.max(-100,PD.rep-5);d.cool=NPC.clock+4;return null}],['Run!',()=>{d.cool=NPC.clock+3;return null}]);
+  c.push(['Resist!',()=>{damage(15);Jail.add('resist');PD.heat=Math.min(5,PD.heat+1);PD.rep=Math.max(-100,PD.rep-5);d.cool=NPC.clock+4;return null}],['Run!',()=>NPC.runAway(d,5)]);
   return N("Stop right there! You're wanted for disturbing the peace. That is a "+mny(fine)+' fine.'+(this.owed()?'\nYou also owe '+mny(this.owed())+' in unpaid fines.':''),...c)},
  log(t){const S=this.S();S.rec.unshift({id:'-',day:Ev.day,note:t});if(S.rec.length>60)S.rec.pop()},
  /* unpaid fines change how police treat you */
@@ -48,7 +48,7 @@ const Legal={cust:null,credit:0,fh,
   Dlg.open(cop,N('"'+PD.name+'? You have '+mny(o)+' in unpaid fines'+(late?' and you have ignored us three times. That is an offence.':'. Sort it out.')+'"',
    ['Pay now ('+mny(o)+')',()=>{if(PD.money<o)return N('"You cannot afford it? Then get the money. Soon."',['OK',()=>null]);S.fines.filter(f=>!f.paid).forEach(f=>this.payFine(f));return N('"Thank you. That is all."',['OK',()=>null])}],
    ['Later, officer.',()=>{PD.rep=Math.max(-100,PD.rep-1);if(late){Jail.add('unpaid');PD.heat=Math.max(PD.heat,2);NPC.lastCrime=NPC.clock;Jail.reported();return N('"Not good enough. You are under arrest for failing to pay."',['...',()=>arrestNode(cop)])}return N('"Do not make me come back."',['OK',()=>null])}],
-   ['Run!',()=>{PD.heat=Math.max(PD.heat,1);NPC.lastCrime=NPC.clock;cop.cool=NPC.clock+3;return null}]))},
+   ['Run!',()=>{PD.heat=Math.max(PD.heat,1);NPC.lastCrime=NPC.clock;NPC.runAway(cop,5);return null}]))},
  bailFor(c){const bad=c.charges.some(x=>x.k==='murder'||x.k==='copkill'||x.k==='escape');if(bad||c.w>12)return 0;return Math.max(150,Math.round(c.w*80*Eco.ci()/10)*10)},
  nextHearing(){const t=absT()+6,d=Math.floor(t/24),h=t-d*24;return h<=9?d*24+9:(d+1)*24+9},
  warrant(){return this.S().cases.some(c=>c.status==='warrant')},
@@ -65,7 +65,7 @@ const Legal={cust:null,credit:0,fh,
  adv(h){Env.t=(Env.t+h)%24;if(this.cust==='remand')this.credit+=h;if(typeof Prison!=='undefined'&&Prison.on)Prison.srv+=h},
  /* ---------- arrest -> booking ---------- */
  canArrest(){return !Jail.on&&!this.cust&&NPC.clock>=Jail.arrCd&&(Jail.days()>=2||this.warrant())},
- arrest(d){if(!this.canArrest())return;Jail.on=true;this.cust='arrest';if(Dlg.close)Dlg.close(true);
+ arrest(d){if(!this.canArrest())return;this.S().caught=0;Jail.on=true;this.cust='arrest';if(Dlg.close)Dlg.close(true);
   if(Pl.veh){try{Pl.veh.spd=0;Veh.exit()}catch(e){}if(Pl.veh){Pl.veh.drv=false;Pl.veh=null}}
   const loc=this.where();this.scr('🚔 ARRESTED','<div style="text-align:center;font-size:15px">'+d.name+' pushes you against the wall.<br><br><span style="font-size:30px">⛓️</span><br><br>"Hands behind your back. You do not have to say anything."</div>',[]);
   setTimeout(()=>{let c=this.S().cases.find(x=>x.status==='warrant');this.calm();NPC.confiscate();if(!c)c=this.mkCase(d,loc);else{c.status='booked';c.t=absT()}this.booking(c,d,loc)},1500)},

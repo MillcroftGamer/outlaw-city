@@ -30,7 +30,7 @@ const Jail={on:false,
   return N('Officer '+d.name+': "Stop right there. You are under arrest."\n\nCharges: '+(L.length?L.join(', '):'outstanding warrant')+'\nExpected sentence: up to '+Legal.fh(this.hours())+' if convicted.\nYou can cooperate, or you can make this worse.',
    ['Cooperate',()=>{Legal.arrest(d);return null}],
    ['Resist!',()=>{damage(15);Jail.add('resist');PD.heat=Math.min(5,PD.heat+1);PD.rep=Math.max(-100,PD.rep-5);d.cool=NPC.clock+4;toast('You resist arrest! Wanted level rises.');return null}],
-   ['Run!',()=>{d.cool=NPC.clock+3;return null}])},
+   ['Run!',()=>NPC.runAway(d,5)])},
  /* serve(h): put the player straight into the prison for h game hours (used by the court once sentenced) */
  serve(h){if(typeof Prison==='undefined')return;Prison.admit(h)},
  release(){if(typeof Prison!=='undefined')Prison.release()}};

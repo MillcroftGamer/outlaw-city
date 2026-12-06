@@ -40,10 +40,10 @@ function treat(d){if(PD.hp>=PD.max)return N('You look fine to me!',['OK',()=>nul
 function arrestNode(d){const fine=40*Math.ceil(PD.heat||1),c=[];
  if(PD.money>=fine)c.push(['Pay the fine ($'+fine+')',()=>{Eco.q(-fine,'Fines: police fine');d.cash+=fine;PD.heat=0;PD.rep=Math.min(100,PD.rep+3);return N("Alright. You're free to go. Behave yourself.",['OK',()=>null])}]);
  else c.push([PD.inv.some(s=>s&&ITEMS[s.id].type==='weapon')?'Hand over your weapons':'Cooperate',()=>{NPC.confiscate();PD.heat=0;return N("We'll hold onto those. Stay out of trouble.",['OK',()=>null])}]);
- c.push(['Resist!',()=>{damage(15);if(typeof Jail!=='undefined')Jail.add('resist');PD.heat=Math.min(5,PD.heat+1);PD.rep=Math.max(-100,PD.rep-5);d.cool=NPC.clock+4;return null}],['Run!',()=>{d.cool=NPC.clock+3;return null}]);
+ c.push(['Resist!',()=>{damage(15);if(typeof Jail!=='undefined')Jail.add('resist');PD.heat=Math.min(5,PD.heat+1);PD.rep=Math.max(-100,PD.rep-5);d.cool=NPC.clock+4;return null}],['Run!',()=>NPC.runAway(d,5)]);
  return N("Stop right there! You're wanted for disturbing the peace. That'll be a $"+fine+' fine.',...c)}
 function warnNode(d){return N("Hey, put that weapon away. We don't want any trouble here.",['Sorry, officer.',()=>{d.lik+=5;return null}],["Mind your own business.",()=>{d.lik-=20;PD.rep=Math.max(-100,PD.rep-2);PD.heat=Math.max(PD.heat,1);NPC.lastCrime=NPC.clock;return arrestNode(d)}])}
-function mugNode(d){return N('Hey you. Nice pockets. Hand over $20 and nobody gets hurt.',['Pay $20',()=>{if(PD.money<20)return N('Pfft, you\'re broke. Get lost.',['OK',()=>null]);Eco.q(-20,'Crime: mugged');d.cash+=20;return N('Smart choice. Scram.',['OK',()=>null])}],['Refuse',()=>{damage(8);d.lik-=10;return N('Wrong answer!',['Ow...',()=>null])}],['Back off',()=>null])}
+function mugNode(d){return N('Hey you. Nice pockets. Hand over $20 and nobody gets hurt.',['Pay $20',()=>{if(PD.money<20)return N('Pfft, you\'re broke. Get lost.',['OK',()=>null]);Eco.q(-20,'Crime: mugged');d.cash+=20;return N('Smart choice. Scram.',['OK',()=>null])}],['Refuse',()=>{damage(8);d.lik-=10;return N('Wrong answer!',['Ow...',()=>null])}],['Back off',()=>NPC.runAway(d,3)])}
 const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sales:0,chats:0,
  fdir(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u')},
  open(b){return this.openAt(b,Env.t)},
@@ -51,6 +51,8 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
  price(b,p){let m=typeof Fac!=='undefined'&&Fac.on?Fac.priceMul(b):1;const k=b.kp;if(k)m*=k.pers==='greedy'?1.25:k.pers==='friendly'?.9:1;if(PD.rep>=40)m*=.9;else if(PD.rep<=-40)m*=1.2;return Math.max(1,Math.round(p*m))},
  repLabel(){const r=PD.rep;return (r<=-60?'Feared':r<=-25?'Notorious':r<25?'Unknown':r<60?'Respected':'Beloved')+' ('+(r>0?'+':'')+Math.round(r)+')'},
  nearShop(){let b=null,bd=1e9;for(const s of this.shops){const q=Math.hypot(s.dx-Pl.x,s.dy-Pl.y);if(q<bd){bd=q;b=s}}return b},
+ runAway(d,dm){damage(dm,d);d.cool=this.clock+3;d.pace=1;if(d.type==='crim'){d.mug=1;d.ft=12}return null},
+ pace(d){const c=d.type==='police'&&typeof Legal!=='undefined'?(Legal.S().caught|0):0;return(Pl.run?135:85)*1.025*(1+.025*c)/d.spd},
  armed(){const it=ITEMS[heldId()];return !!(it&&it.type==='weapon')},
  confiscate(){PD.inv.forEach((s,i)=>{if(s&&ITEMS[s.id].type==='weapon')PD.inv[i]=null});PD.eq.weapon=null;invChanged()},
  init(){this.all=[];this.act=[];this.q=[];this.clock=0;this.tm=0;this.lastCrime=-99;this.lastRep=-99;this.told=0;this.sales=0;this.chats=0;
@@ -190,12 +192,12 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
    if(d.ft<=0&&d.mode==='inv'){d.mode='norm';d.goal=null;d.wt=1}return}
   if(m==='chase'){const dx=Pl.x-d.x,dy=Pl.y-d.y,dist=Math.hypot(dx,dy);
    if(d.warn&&!d.host&&!d.mug&&PD.heat<=0&&!this.armed())d.warn=0;
-   if((!d.host&&!d.warn&&!d.mug&&PD.heat<=0)||dist>450||d.ft<=0){d.mode='norm';d.goal=null;d.wt=1;d.mug=0;d.warn=0;return}
+   if((!d.host&&!d.warn&&!d.mug&&PD.heat<=0)||dist>450||d.ft<=0){d.pace=0;d.mode='norm';d.goal=null;d.wt=1;d.mug=0;d.warn=0;return}
    if(dist<22){this.move(d,0,0,0,dt);d.face=this.fdir(dx,dy);
     if(d.host){if(cl>d.cd){if(typeof Cmb!=='undefined')damage(Cmb.npcDmg(d),d);else damage(6);d.cd=cl+1.1}}
-    else if(cl>d.cool&&!(Pl.veh&&!d.mug)){d.cool=cl+14;const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
+    else if(cl>d.cool&&!(Pl.veh&&!d.mug)){d.cool=cl+14;if(T==='police'&&!d.mug&&!d.warn&&PD.heat>0&&typeof Legal!=='undefined'){const L=Legal.S();L.caught=(L.caught|0)+1;if(L.caught>=10&&Legal.canArrest&&Legal.canArrest()){toast('🚔 Caught too many times. You are arrested!');d.mug=0;d.warn=0;Legal.arrest(d);return}}const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
     return}
-   d.rp-=dt;if(d.rp<=0||!d.goal){d.rp=.8;this.goTo(d,Pl.x,Pl.y);d.goal=1}this.follow(d,dt,1.4)}},
+   d.rp-=dt;if(d.rp<=0||!d.goal){d.rp=.8;this.goTo(d,Pl.x,Pl.y);d.goal=1}this.follow(d,dt,d.pace?this.pace(d):1.4)}},
  ai(d,dt,lite){const cl=this.clock;if(d.em&&(d.emt-=dt)<=0)d.em=null;
   if(d.mode==='down'){if((d.dt-=dt)<=0){d.hp=Math.max(25,d.hp*.5|0);d.mode='norm';d.goal=null}return}
   if(d.mode==='talk')return;
