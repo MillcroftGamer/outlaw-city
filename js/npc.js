@@ -39,7 +39,7 @@ function peopleText(d){const L=[...d.fam.map(p=>['family member',p]),...d.col.ma
 function treat(d){if(PD.hp>=PD.max)return N('You look fine to me!',['OK',()=>null]);const cost=PD.rep>=40?0:20;if(PD.money<cost)return N('Sorry, treatment costs $20.',['OK',()=>null]);Eco.q(-cost,'Medical: treatment');d.cash+=cost;PD.hp=PD.max;return N('There you go, good as new.',['Thanks',()=>null])}
 function arrestNode(d){const fine=40*Math.ceil(PD.heat||1),c=[];
  if(PD.money>=fine)c.push(['Pay the fine ($'+fine+')',()=>{Eco.q(-fine,'Fines: police fine');d.cash+=fine;PD.heat=0;PD.rep=Math.min(100,PD.rep+3);return N("Alright. You're free to go. Behave yourself.",['OK',()=>null])}]);
- else c.push(['Hand over your weapons',()=>{NPC.confiscate();PD.heat=0;return N("We'll hold onto those. Stay out of trouble.",['OK',()=>null])}]);
+ else c.push([PD.inv.some(s=>s&&ITEMS[s.id].type==='weapon')?'Hand over your weapons':'Cooperate',()=>{NPC.confiscate();PD.heat=0;return N("We'll hold onto those. Stay out of trouble.",['OK',()=>null])}]);
  c.push(['Resist!',()=>{damage(15);if(typeof Jail!=='undefined')Jail.add('resist');PD.heat=Math.min(5,PD.heat+1);PD.rep=Math.max(-100,PD.rep-5);d.cool=NPC.clock+4;return null}],['Run!',()=>{d.cool=NPC.clock+3;return null}]);
  return N("Stop right there! You're wanted for disturbing the peace. That'll be a $"+fine+' fine.',...c)}
 function warnNode(d){return N("Hey, put that weapon away. We don't want any trouble here.",['Sorry, officer.',()=>{d.lik+=5;return null}],["Mind your own business.",()=>{d.lik-=20;PD.rep=Math.max(-100,PD.rep-2);PD.heat=Math.max(PD.heat,1);NPC.lastCrime=NPC.clock;return arrestNode(d)}])}
@@ -189,6 +189,7 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
    else{if(!d.goal){this.goTo(d,d.tx,d.ty);d.goal=1}this.follow(d,dt,1.25)}
    if(d.ft<=0&&d.mode==='inv'){d.mode='norm';d.goal=null;d.wt=1}return}
   if(m==='chase'){const dx=Pl.x-d.x,dy=Pl.y-d.y,dist=Math.hypot(dx,dy);
+   if(d.warn&&!d.host&&!d.mug&&PD.heat<=0&&!this.armed())d.warn=0;
    if((!d.host&&!d.warn&&!d.mug&&PD.heat<=0)||dist>450||d.ft<=0){d.mode='norm';d.goal=null;d.wt=1;d.mug=0;d.warn=0;return}
    if(dist<22){this.move(d,0,0,0,dt);d.face=this.fdir(dx,dy);
     if(d.host){if(cl>d.cd){if(typeof Cmb!=='undefined')damage(Cmb.npcDmg(d),d);else damage(6);d.cd=cl+1.1}}
