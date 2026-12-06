@@ -10,14 +10,14 @@ const Jail={on:false,
   if(vic!=null&&R.some(x=>x.k===k&&x.v===vic))return;
   if(k==='murder'||k==='copkill'){const i=R.findIndex(x=>x.v===vic&&(x.k==='assault'||x.k==='assaultcop'));if(i>=0)R.splice(i,1)}   /* killing replaces the assault charge */
   if(vic==null&&R.some(x=>x.k===k&&c-x.t<25)){return}
-  R.push({k,v:vic,t:c,seen:sv});if(R.length>40)R.shift();if(sv&&JCH[k][1]>=2)toast('⚖ Charge: '+JCH[k][0])},
+  R.push({k,v:vic,t:c,seen:sv});if(R.length>300)R.shift();if(sv&&JCH[k][1]>=2)toast('⚖ Charge: '+JCH[k][0])},
  /* a witness phoned it in: recent crimes become chargeable */
  reported(){const c=NPC.clock;let n=0;for(const x of this.R())if(!x.seen&&c-x.t<90){x.seen=true;if(typeof Legal!=='undefined')Legal.evAdd(x,{t:'report',d:'Police report filed',s:15});if(JCH[x.k][1]>=2)n++}if(n)toast('⚖ You are wanted for serious crimes')},
  seen(){return this.R().filter(x=>x.seen&&!x.case)},
  arrCd:0,
  /* sentences are 10x shorter than the old 'days': the weight of the charges is now game HOURS x2.4 (so 10 weight = 1 game day) */
  hours(){return Math.round(this.days()*24)/10},
- days(){let d=0;for(const x of this.seen())d+=JCH[x.k][1];if(d>=2&&(PD.cv||0)>0)d=Math.round(d*(1+.5*Math.min(2,PD.cv)));return Math.min(25,d)},
+ days(){let d=0;for(const x of this.seen())d+=JCH[x.k][1];if(d>=2&&(PD.cv||0)>0)d=Math.round(d*(1+.5*Math.min(2,PD.cv)));return d},
  list(){const m={};for(const x of this.seen()){m[x.k]=(m[x.k]||0)+1}return Object.keys(m).map(k=>JCH[k][0]+(m[k]>1?' ×'+m[k]:''))},
  /* killing / hurting an NPC: called from the wrapped NPC.hurt */
  hurt(d,o,wasHost,wasDown,nlAttack){const cop=d.type==='police'||d.type==='guard';if(d.type==='crim'||wasDown||(wasHost&&!cop))return;   /* police chasing you are still police: hitting them is always a crime */
