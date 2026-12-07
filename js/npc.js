@@ -13,7 +13,7 @@ const Dlg={d:null,node:null,
  open(d,n){this.d=d;d.pm=d.mode;d.mode='talk';d.goal=null;d.path=null;d.face=NPC.fdir(Pl.x-d.x,Pl.y-d.y);d.mem.met++;this.go(n||topNode(d));show('dlg')},
  go(n){this.node=n;$('dnm').textContent=this.d?this.d.name+' - '+NT[this.d.type].l+' ('+this.d.pers+')'+(typeof Fac!=='undefined'?Fac.tag(this.d):''):(this.title||'');$('dtx').textContent=n.t;const c=$('dch');c.innerHTML='';n.c.forEach((q,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+q[0];b.onclick=()=>this.pick(i);c.appendChild(b)})},
  pick(i){const q=this.node&&this.node.c[i];if(!q)return;const r=q[1]();if(r===0)return;if(r)this.go(r);else this.close()},
- close(keep){const d=this.d;this.d=null;if(d){d.mode='norm';d.goal=null;d.path=null;d.wt=1}if(!keep&&state==='dlg')show('play')}};
+ close(keep){if(this.lock&&!keep)return;const d=this.d;this.d=null;if(d){d.mode='norm';d.goal=null;d.path=null;d.wt=1}if(!keep&&state==='dlg')show('play')}};
 function greeting(d){const m=d.mem;if(typeof Fac!=='undefined'&&Fac.on&&d.fac&&!m.hit){const g=Fac.greet(d);if(g)return g}if(m.hit)return d.lik<-50?'Get away from me! You attacked me!':"I haven't forgotten what you did...";
  let s=GR[d.pers][d.id%2];if(m.gift)s='Oh, the generous one! '+s;else if(m.met>1)s=(d.lik>20?'Good to see you again, friend! ':'Back again? ')+s;
  if(PD.rep<=-40)s="I've heard stories about you... "+s;else if(PD.rep>=40)s="You're quite the hero around here! "+s;
@@ -181,7 +181,7 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
   else if(d.lik<-40&&dist<80)this.scare(d,Pl.x,Pl.y,'😠');
   else if(dist<(p==='friendly'||p==='helpful'?75:40)&&!d.noticed){d.noticed=1;d.face=this.fdir(dx,dy);const fr=p==='friendly'||p==='helpful';d.em=fr?'👋':p==='suspicious'||p==='aggressive'?'❓':null;d.emt=1.5;if(fr&&d.mode==='norm'&&PD.heat<=0)this.look(d,Pl.x,Pl.y)}
   else if(p==='friendly'&&!w&&PD.heat<=0&&d.mode==='norm'&&dist>60&&cl>(d.acd||0)&&this.rn()<.004){d.acd=cl+90;this.toward(d,Pl.x,Pl.y,'👋',6,30)}},
- arrived(d){if(d.type==='medic'){for(const o of this.act)if(o.mode==='down'&&Math.hypot(o.x-d.x,o.y-d.y)<30){o.dt=.1;o.em='➕';o.emt=2;d.em='➕';d.emt=2;return}if(PD.hp<70&&Math.hypot(Pl.x-d.x,Pl.y-d.y)<34){d.cool=this.clock+20;Dlg.open(d,treat(d))}}},
+ arrived(d){if(d.type==='medic'){for(const o of this.act)if(o.mode==='down'&&Math.hypot(o.x-d.x,o.y-d.y)<30){o.dt=.1;o.em='➕';o.emt=2;d.em='➕';d.emt=2;return}if(PD.hp<70&&Math.hypot(Pl.x-d.x,Pl.y-d.y)<34){d.cool=this.clock+20;d.em='🩺';d.emt=4;toast('🩺 A medic has arrived. Press E on them to get treated.')}}},
  special(d,dt,lite){const cl=this.clock,m=d.mode;d.ft-=dt;
   if(lite){if(d.ft<=0){d.mode='norm';d.goal=null}return}
   if(m==='flee'){if(d.ft<=0){d.mode='norm';d.goal=null;d.wt=1;return}const dx=d.x-d.tx,dy=d.y-d.ty,a=Math.atan2(dy,dx)+(d.blk>3?d.sd*1.2:0);this.move(d,Math.cos(a),Math.sin(a),d.spd*(d.pers==='nervous'?2:1.7),dt);return}
@@ -195,7 +195,7 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
    if((!d.host&&!d.warn&&!d.mug&&PD.heat<=0)||dist>450||d.ft<=0){d.pace=0;d.mode='norm';d.goal=null;d.wt=1;d.mug=0;d.warn=0;return}
    if(dist<22){this.move(d,0,0,0,dt);d.face=this.fdir(dx,dy);
     if(d.host){if(cl>d.cd){if(typeof Cmb!=='undefined')damage(Cmb.npcDmg(d),d);else damage(6);d.cd=cl+1.1}}
-    else if(cl>d.cool&&!(Pl.veh&&!d.mug)){d.cool=cl+14;if(T==='police'&&!d.mug&&!d.warn&&PD.heat>0&&typeof Legal!=='undefined'){const L=Legal.S();L.caught=(L.caught|0)+1;if(L.caught>=10&&Legal.canArrest&&Legal.canArrest()){toast('🚔 Caught too many times. You are arrested!');d.mug=0;d.warn=0;Legal.arrest(d);return}}const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
+    else if(cl>d.cool&&!Pl.veh){d.cool=cl+14;if(d.type==='police'&&!d.mug&&!d.warn&&PD.heat>0&&typeof Legal!=='undefined'){const L=Legal.S();L.caught=(L.caught|0)+1;if(L.caught>=10){toast('🚔 Caught 10 times.');d.mug=0;d.warn=0;Dlg.lock=1;Dlg.open(d,N('Officer '+d.name+': "Ten times is enough. You are done running. Turn around and put your hands behind your back. You are under arrest."',['Comply',()=>{Dlg.lock=0;try{Jail.arrCd=0;Jail.add('resist');if(Legal.canArrest())Legal.arrest(d);else PD.heat=Math.max(PD.heat,2)}catch(e){}return null}]));return}}const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
     return}
    d.rp-=dt;if(d.rp<=0||!d.goal){d.rp=.8;this.goTo(d,Pl.x,Pl.y);d.goal=1}this.follow(d,dt,d.pace?this.pace(d):1.4)}},
  ai(d,dt,lite){const cl=this.clock;if(d.em&&(d.emt-=dt)<=0)d.em=null;

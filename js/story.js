@@ -98,6 +98,16 @@ IA.qbox=o=>(Story.S&&Story.S.on&&Story.S.m&&!Story.S.m.box)?{n:'Strongbox',a:[E_
 Story.openBox=function(){const M=this.S.m;if(M.box)return;M.box=1;this.give(M.bitem||'crest_letter');toast(M.bmsg||'You find a sealed letter inside.')};
 {const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S;if(S&&S.on&&S.m&&S.m.bi!=null&&World.blds[S.m.bi]===b&&!S.m.box&&!this.o.some(o=>o.k==='qbox')){const f=this.free(16,12);if(f){const o={k:'qbox',x:f[0],y:f[1],w:16,h:12,s:0};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:16,h:12,o})}}}catch(e){}return r}}
 
+/* a story character who is waiting at a building's door also shows up just inside it, so you can talk to them without having to step back outside */
+IO.qnpc=(g,o,t)=>{const x=o.x,y=o.y,c=['#4a6fa5','#a5524a','#4f8a5b','#8a6fb0','#b08a3c'][(o.key||'').length%5],b=Math.abs(Math.sin(t*3))*3;
+ Q(g,'rgba(0,0,0,.25)',x,y+11,10,3);Q(g,'#2b2f3a',x+1,y+7,3,5);Q(g,'#2b2f3a',x+6,y+7,3,5);Q(g,c,x,y,10,8);Q(g,'#e0b890',x+2,y-5,6,5);Q(g,'#3a2a1a',x+2,y-6,6,2);
+ Q(g,'#ffd23f',x+3,y-18-b,4,6);Q(g,'#ffd23f',x+4,y-10-b,2,2)};
+IA.qnpc=o=>{const S=Story.S,d=S&&S.on?Story.npcOf(o.key):null;if(!d||!d.qmark||d.mode==='down')return null;return{n:d.name||'Someone',a:[E_('Talk to '+(d.name||'them'),()=>Dlg.open(d,topNode(d)))]}};
+{const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S;if(S&&S.on&&b&&b.dc!=null&&!this.o.some(o=>o.k==='qnpc')){const[dx,dy]=bdoor(b);let n=0;
+  for(const key in S.npc){const p=S.pos[key],d=Story.npcOf(key);if(!p||!d||!d.qmark||d.mode==='down'||Math.hypot(p.x-dx,p.y-dy)>90)continue;
+   const sx=[26,-30,56,-60,86][n%5];let x=this.W/2+sx,y=this.H-44;const clash=(x,y)=>this.hit(x,y-6,10,18)||this.o.some(q=>x<q.x+q.w+4&&x+10>q.x-4&&y-6<q.y+q.h+4&&y+12>q.y-4);if(clash(x,y)){let f=null;for(let k=0;k<60&&!f;k++){const c=this.free(10,12);if(c&&!clash(c[0],c[1]))f=c}if(f){x=f[0];y=f[1]}}
+   const o={k:'qnpc',x,y,w:10,h:12,s:0,key};this.o.push(o);n++}}}catch(e){}return r}}
+
 /* ===================== ACT 1: NOBODY ===================== */
 Story.A1=[]; /* chapter 1 lives in js/story-ch1.js */
 Story.ML=Story.A1;
