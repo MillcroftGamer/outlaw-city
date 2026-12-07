@@ -81,8 +81,8 @@ const Story={S:null,tmp:{},acc:0,
 /* wrap dialogue so story people and story questions appear */
 {const ot=topNode;topNode=function(d){let q=null;try{q=Story.talk(d)}catch(e){console.warn(e)}if(q)return q;const n=ot(d);try{Story.ask(d,n)}catch(e){console.warn(e)}return n}}
 /* main characters (Maya, Gus, Rosa, Cross, Noah and the other recurring people) cannot be killed: a hit that would kill them leaves them at 1 HP, and one who is already down gets back up */
-Story.PROT=['maya','gus','rosa','dev','theo','park','cross','noah','priya','dana','ellis','whit','imani','nia','dolan','joel','walt','clerk','vale','pike','kerr','sable','ibarra','tess','jun','kit','res','loc1','loc2'];
-Story.prot=function(d){return !!(d&&d.story&&this.PROT.includes(d.story))};
+const STORY_PROT=['maya','gus','rosa','dev','theo','park','cross','noah','priya','dana','ellis','whit','imani','nia','dolan','joel','walt','clerk','vale','pike','kerr','sable','ibarra','tess','jun','kit','res','loc1','loc2'];
+Story.prot=function(d){return !!(d&&d.story&&STORY_PROT.includes(d.story))};
 {const oh=NPC.hurt;NPC.hurt=function(d,dmg,o){if(Story.prot(d)&&d.hp-dmg<=0)dmg=Math.max(0,d.hp-1);return oh.call(this,d,dmg,o)}}
 /* story NPCs hold still, with a ❗ while they are needed */
 {const oa=NPC.ai;NPC.ai=function(d,dt,lite){if(d.fixed){d.vx=d.vy=0;if(d.mode==='down')return oa.apply(this,arguments);/* knocked out: let the normal recovery run */if(d.mode!=='norm'&&d.mode!=='talk'){d.mode='norm';d.goal=null;d.path=null}if(d.qmark&&d.mode==='norm'){d.em='❗';d.emt=2}return}return oa.apply(this,arguments)}}
