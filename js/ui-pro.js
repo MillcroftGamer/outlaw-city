@@ -82,7 +82,7 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],t
   else if(!this.storyPick){const b=document.createElement('button');b.className='bsm';b.textContent='Mission select…';
    b.onclick=()=>UIP.confirm('Skip around the story?','It is recommended to play the story in order. You can jump to any mission in any chapter, forwards or backwards. Missions before the one you pick are marked done and missions after it are marked not done. Progress in your current mission is lost. Your money, items, job and the choices you made are kept.',()=>{UIP.storyPick=1;UIP.settings()},'I understand, continue');
    row('Mission select','Jump to any mission in any chapter (not recommended)',b)}
-  else{const S=Story.S,cur=S&&S.on?S.cur:-1,AN=['Chapter 1: A Fresh Start','Chapter 2: Getting Involved',"Chapter 3: The City's Dark Side"];let ch=0;
+  else{const S=Story.S,cur=S&&S.on?S.cur:-1,AN=['Chapter 1: A Fresh Start','Chapter 2: Getting Involved',"Chapter 3: The City's Dark Side",'Chapter 4: Fighting Back'];let ch=0;
    Story.ML.forEach((m,i)=>{const c=Story.actOf(m);if(c!==ch){ch=c;const h=document.createElement('h3');h.textContent=AN[c-1]||('Chapter '+c);h.style.margin='8px 0 2px';B.appendChild(h)}
     const b=document.createElement('button');b.className='bsm'+(i===cur?' pri':'');b.style.cssText='width:min(420px,100%);text-align:left';const dn=S&&S.on&&S.done.includes(m.id);
     b.textContent=(dn?'✔ ':i===cur?'★ ':'')+m.id+'. '+m.n;b.onclick=()=>{Story.jump(i);UIP.storyPick=0;show('play')};B.appendChild(b)})}}

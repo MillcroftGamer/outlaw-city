@@ -5,7 +5,7 @@
 const plx=()=>Pl.in?Pl.ox:Pl.x,ply=()=>Pl.in?Pl.oy:Pl.y;
 const bdoor=b=>[(b.x+b.dc)*TS+8,(b.y+b.h)*TS+8];
 const Story={S:null,tmp:{},acc:0,
- reset(){this.S={on:0,cur:0,step:0,pend:0,done:[],m:{},f:{},npc:{},pos:{},act1:0,act2:0,act3:0,begun:null};this.tmp={}},
+ reset(){this.S={on:0,cur:0,step:0,pend:0,done:[],m:{},f:{},npc:{},pos:{},act1:0,act2:0,act3:0,act4:0,begun:null};this.tmp={}},
  begin(){this.reset();this.S.on=1;this.start(0)},
  cur(){return this.S&&this.S.on?this.ML[this.S.cur]:null},
  stp(){const m=this.cur();return m?m.steps[this.S.step]:null},
@@ -37,8 +37,8 @@ const Story={S:null,tmp:{},acc:0,
   if(r.$){Eco.q(r.$,'Mission: '+m.n);t.push('$'+r.$)}if(r.rep){PD.rep=Math.min(100,PD.rep+r.rep);t.push('+'+r.rep+' reputation')}
   for(const[id,n]of(r.items||[])){if(this.give(id,n))t.push(ITEMS[id].n+(n>1?' ×'+n:''))}
   try{m.fin&&m.fin(S.m)}catch(e){}
-  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;if(m.id===26)S.act2=1;if(m.id===39)S.act3=1;S.pend=last?0:1;
-  const act=m.id===13?'\n\n★ CHAPTER 1 COMPLETE: "A Fresh Start" ★\nChapter 2, "Getting Involved", begins next.':m.id===26?'\n\n★ CHAPTER 2 COMPLETE: "Getting Involved" ★\nChapter 3, "The City\'s Dark Side", begins next.':m.id===39?'\n\n★ CHAPTER 3 COMPLETE: "The City\'s Dark Side" ★\nChapter 4 is coming soon.':'';
+  S.cur++;S.step=0;S.m={};const last=S.cur>=this.ML.length;if(m.id===13)S.act1=1;if(m.id===26)S.act2=1;if(m.id===39)S.act3=1;if(m.id===52)S.act4=1;S.pend=last?0:1;
+  const act=m.id===13?'\n\n★ CHAPTER 1 COMPLETE: "A Fresh Start" ★\nChapter 2, "Getting Involved", begins next.':m.id===26?'\n\n★ CHAPTER 2 COMPLETE: "Getting Involved" ★\nChapter 3, "The City\'s Dark Side", begins next.':m.id===39?'\n\n★ CHAPTER 3 COMPLETE: "The City\'s Dark Side" ★\nChapter 4, "Fighting Back", begins next.':m.id===52?'\n\n★ CHAPTER 4 COMPLETE: "Fighting Back" ★\nChapter 5 is coming soon.':'';
   this.hud(true);
   panel('MISSION COMPLETE: '+m.n,m.end+(t.length?'\n\nReward: '+t.join(', '):'')+act)},
  back(i){const S=this.S,m=this.cur();if(!m)return;S.step=i;const st=m.steps[i];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
@@ -58,17 +58,17 @@ const Story={S:null,tmp:{},acc:0,
    h='<div class="qh">STORY · CHAPTER '+this.actOf(m)+' · '+((m.id-1)%13+1)+'/13</div><b>'+m.n+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+pg+')</i>':'')+'</div>'+ds+(this.how(st)?'<details class="qhow"'+(this.openHow?' open':'')+'><summary>How to finish this</summary><div>'+esc(this.how(st))+'</div></details>':'')}
   if(h!==this._h||force){this._h=h;try{const e=document.getElementById('qtrk');if(e){e.innerHTML=h;e.style.display=h?'block':'none';const dd=e.querySelector('details.qhow');if(dd)dd.ontoggle=()=>{Story.openHow=dd.open}}}catch(e){}}},
  html(){const S=this.S;if(!S||!S.on||!this.ML.length)return'';const m=this.cur(),st=this.stp();let h='<h3>Story: The Ledger</h3><div class="cg">';
-  const AN=['A Fresh Start','Getting Involved',"The City's Dark Side"],ca=m?this.actOf(m):(S.act3?3:S.act2?2:1);for(let a=1;a<=3;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
+  const AN=['A Fresh Start','Getting Involved',"The City's Dark Side",'Fighting Back'],ca=m?this.actOf(m):(S.act4?4:S.act3?3:S.act2?2:1);for(let a=1;a<=4;a++){if(a!==ca)continue;const L=this.ML.filter(q=>this.actOf(q)===a),dn=L.filter(q=>S.done.includes(q.id)).length;
    h+='<div class="card mc"><b>Chapter '+a+': '+AN[a-1]+'</b><div class="bar"><i style="width:'+(dn/L.length*100)+'%;background:#f4b942"></i></div><div class="row"><span>Missions</span><b>'+dn+' / '+L.length+'</b></div></div>'}
   if(m){h+='<div class="card mc"><b>★ '+esc(m.n)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(m.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div>'+(this.how(st)?'<span class="sm" style="text-align:left;max-width:none"><b>How to finish:</b> '+esc(this.how(st))+'</span>':'')+'</div>'}
-  else if(S.act3)h+='<div class="card mc"><b>Chapter 3 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 4 is coming soon.</span></div>';else if(S.act2)h+='<div class="card mc"><b>Chapter 2 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 3 is loading...</span></div>';else if(S.act1)h+='<div class="card mc"><b>Chapter 1 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 2 is loading...</span></div>';
+  else if(S.act4)h+='<div class="card mc"><b>Chapter 4 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 5 is coming soon.</span></div>';else if(S.act3)h+='<div class="card mc"><b>Chapter 3 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 4 is loading...</span></div>';else if(S.act2)h+='<div class="card mc"><b>Chapter 2 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 3 is loading...</span></div>';else if(S.act1)h+='<div class="card mc"><b>Chapter 1 complete</b><span class="sm" style="text-align:left;max-width:none">Chapter 2 is loading...</span></div>';
   h+='</div>';const dl=S.done.filter(id=>{const x=this.ML.find(q=>q.id===id);return x&&this.actOf(x)===ca});if(dl.length)h+='<div>'+dl.map(id=>{const x=this.ML.find(q=>q.id===id);return'<button class="pill" data-rv="'+id+'" style="cursor:pointer;background:none;color:inherit">✔ '+esc(x?x.n:id)+'</button>'}).join('')+'</div><p class="sm" style="text-align:left">Click a finished mission to review it.</p>';return h},
  /* settings > Story > Mission select (testing aid): any mission in any chapter. Earlier missions count as done, this one and later ones as not done. */
  jump(i){const m=this.ML[i];if(!m)return;if(!this.S||!this.S.on){this.reset();this.S.on=1}const S=this.S,keep=['maya','gus','rosa','dev','theo'];
   for(const k of Object.keys(S.npc))if(!keep.includes(k))this.drop(k);else this.mk(k,0);
   /* Maya goes missing at the end of Chapter 2: bring her back when jumping to anything earlier */
   if(S.f){delete S.f.mayaMissing;if(S.pos&&S.pos.maya&&S.pos.maya.x>(W-8)*TS)S.pos.maya=this.spot(320,520)}
-  S.done=this.ML.slice(0,i).map(q=>q.id);S.act1=i>=13?1:0;S.act2=i>=26?1:0;S.act3=0;if(i>=13&&S.f)S.f.ch1=1;S.pend=0;this.start(i);this.hud(true)},
+  S.done=this.ML.slice(0,i).map(q=>q.id);S.act1=i>=13?1:0;S.act2=i>=26?1:0;S.act3=i>=39?1:0;S.act4=0;if(i>=13&&S.f)S.f.ch1=1;S.pend=0;this.start(i);this.hud(true)},
  review(id){const m=this.ML.find(q=>q.id===id);if(m)panel('Chapter '+this.actOf(m)+' · '+m.id+'. '+m.n,m.d+'\n\n'+m.end)},
  afterLoad(){this.acc=0;this._h=null;if(this.S&&this.S.on){this.keep();/* the ❗ marks are not saved: put them back on whoever the current objective points at */try{const st=this.stp(),tg=(st&&st.tgt?st.tgt(this.S.m):[])||[];for(const k in this.S.npc){const d=this.npcOf(k),p=this.S.pos[k];if(d&&p&&!d.qmark&&tg.some(t=>Math.hypot(t[0]-p.x,t[1]-p.y)<40))d.qmark=1}}catch(e){}this.hud(true)}},
  /* ---- dialogue hooks: chapter files register handlers in Story.T (by NPC key) and Story.AK (extra questions) ---- */
@@ -81,7 +81,7 @@ const Story={S:null,tmp:{},acc:0,
 /* wrap dialogue so story people and story questions appear */
 {const ot=topNode;topNode=function(d){let q=null;try{q=Story.talk(d)}catch(e){console.warn(e)}if(q)return q;const n=ot(d);try{Story.ask(d,n)}catch(e){console.warn(e)}return n}}
 /* main characters (Maya, Gus, Rosa, Cross, Noah and the other recurring people) cannot be killed: a hit that would kill them leaves them at 1 HP, and one who is already down gets back up */
-const STORY_PROT=['maya','gus','rosa','dev','theo','park','cross','noah','priya','dana','ellis','whit','imani','nia','dolan','joel','walt','clerk','vale','pike','kerr','sable','ibarra','tess','jun','kit','res','loc1','loc2'];
+const STORY_PROT=['okoye','maya','gus','rosa','dev','theo','park','cross','noah','priya','dana','ellis','whit','imani','nia','dolan','joel','walt','clerk','vale','pike','kerr','sable','ibarra','tess','jun','kit','res','loc1','loc2'];
 Story.prot=function(d){return !!(d&&d.story&&STORY_PROT.includes(d.story))};
 {const oh=NPC.hurt;NPC.hurt=function(d,dmg,o){if(Story.prot(d)&&d.hp-dmg<=0)dmg=Math.max(0,d.hp-1);return oh.call(this,d,dmg,o)}}
 /* story NPCs hold still, with a ❗ while they are needed */
