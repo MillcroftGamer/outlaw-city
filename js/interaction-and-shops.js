@@ -80,6 +80,7 @@ function hrsTxt(b){const h=b.hrs;return h?h[0]+':00 to '+(h[1]%24)+':00':'always
 function bName(b){if(b.hn)return b.hn;return (b.biz&&BIZ[b.biz]?BIZ[b.biz].n:b.n)+(b.ab?' (abandoned)':'')}
 const worksAt=b=>typeof Jobs!=='undefined'&&!b.ab&&((Jobs.main&&Jobs.main.b===b)||(Jobs.side&&Jobs.side.b===b));
 function tryEnter(b){
+ try{Story.openUp(b)}catch(e){}
  if(worksAt(b)){toast('You let yourself in: you work here.');Int.enter(b);return}
  if(b.lock){
   if(hasItem('key')){takeItem('key',1);b.lock=0;toast('You unlock the door with a key.');Int.enter(b);return}
@@ -88,7 +89,7 @@ function tryEnter(b){
  if(b.hrs&&!NPC.open(b)){toast(bName(b)+' is closed (open '+hrsTxt(b)+')');return}
  Int.enter(b)}
 const AC={
- b:b=>({n:bName(b),a:[E_(worksAt(b)?'Enter (you work here)':b.lock?'Unlock / break in':b.hrs&&!NPC.open(b)?'(Closed) '+hrsTxt(b):'Enter',()=>tryEnter(b)),R_(Housing.can(b)?'🏠 Rent / buy / my home':'Inspect',()=>Housing.can(b)?Housing.open(b):Disc.inspect(b))]}),
+ b:b=>(Story.openUp(b),{n:bName(b),a:[E_(worksAt(b)?'Enter (you work here)':b.lock?'Unlock / break in':b.hrs&&!NPC.open(b)?'(Closed) '+hrsTxt(b):'Enter',()=>tryEnter(b)),R_(Housing.can(b)?'🏠 Rent / buy / my home':'Inspect',()=>Housing.can(b)?Housing.open(b):Disc.inspect(b))]}),
  npc:o=>({n:o.name+' · '+NT[o.type].l,a:[E_('Talk',()=>Dlg.open(o,o.type==='police'&&PD.heat>0?arrestNode(o):null))]}),
  gi:o=>({n:ITEMS[o.id].n+(o.n>1?' ×'+o.n:''),a:[E_('Pick up',()=>{if(!addItem(o.id,o.n)){toast('Inventory full – cannot pick up '+ITEMS[o.id].n);return}o.done=true;if(o.id==='relic')Disc.relic();else toast('Picked up '+ITEMS[o.id].i+' '+ITEMS[o.id].n+(o.n>1?' ×'+o.n:''))})]}),
  crate:o=>({n:'Crate',a:[E_('Search',()=>{if(giveLoot(LOOT))o.done=true})]}),

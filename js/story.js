@@ -98,6 +98,8 @@ IA.qbox=o=>(Story.S&&Story.S.on&&Story.S.m&&!Story.S.m.box)?{n:'Strongbox',a:[E_
 Story.openBox=function(){const M=this.S.m;if(M.box)return;M.box=1;this.give(M.bitem||'crest_letter');toast(M.bmsg||'You find a sealed letter inside.')};
 {const og=Int.gen;Int.gen=function(b){const r=og.apply(this,arguments);try{const S=Story.S;if(S&&S.on&&S.m&&S.m.bi!=null&&World.blds[S.m.bi]===b&&!S.m.box&&!this.o.some(o=>o.k==='qbox')){const f=this.free(16,12);if(f){const o={k:'qbox',x:f[0],y:f[1],w:16,h:12,s:0};this.o.push(o);this.sol.push({x:f[0],y:f[1],w:16,h:12,o})}}}catch(e){}return r}}
 
+/* story buildings (the headquarters and any building with a search spot in the current mission) are never closed or locked. Called by the door itself, so a random "closed for the day" event cannot lock you out. */
+Story.openUp=function(b){try{const S=this.S;if(!S||!S.on||!b)return;const i=World.blds.indexOf(b),m=S.m||{},ids=[S.f&&S.f.ch4&&S.f.ch4.hq].concat((m.props||[]).map(p=>p.bi));if(i<0||!ids.includes(i))return;if(b.lock||b.closed||(b.hrs&&!NPC.open(b))){b.lock=0;b.closed=0;b.hrs=[0,24]}}catch(e){}};
 /* a story character who is waiting at a building's door also shows up just inside it, so you can talk to them without having to step back outside */
 IO.qnpc=(g,o,t)=>{const x=o.x,y=o.y,c=['#4a6fa5','#a5524a','#4f8a5b','#8a6fb0','#b08a3c'][(o.key||'').length%5],b=Math.abs(Math.sin(t*3))*3;
  Q(g,'rgba(0,0,0,.25)',x,y+11,10,3);Q(g,'#2b2f3a',x+1,y+7,3,5);Q(g,'#2b2f3a',x+6,y+7,3,5);Q(g,c,x,y,10,8);Q(g,'#e0b890',x+2,y-5,6,5);Q(g,'#3a2a1a',x+2,y-6,6,2);
