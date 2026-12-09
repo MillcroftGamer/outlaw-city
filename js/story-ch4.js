@@ -143,22 +143,27 @@ leader('imani','hearth','hearth','Imani Okafor is stacking cups behind a trestle
 /* ---- faction tasks and the pact (mission 44) ---- */
 H4('whit',(id,d,m,M,S,C)=>{if(id!==44)return null;const need=frep('halcyon')<0?4:2;
  if(M.pact)return wd('"Pleasure doing business."',lv);
+ if(M.hOK&&M.iOK)return pactConvo(M,C);
  if(!M.hTask)return cv({n0:['Whitcombe taps a stack of crates.\n"Trust, in my line of work, is delivered. I have '+need+' crates for '+need+' customers who are waiting. '+(need>2?'Your name does not carry much weight with me, so double the order.':'')+' Deliver them and I will believe you."',[['I will deliver them','done',()=>{M.hTask=1;M.hNeed=need;Story.give('ch4_crate',need);const u=[],t=[];for(let k=0;k<need;k++){const q=Story.pickB(x=>isShop(x)&&!u.includes(x),u);if(q){u.push(q);t.push(Story.bIdx(q))}}M.hTour=t;M.hVis={}}]]]},()=>{});
  if(!M.hDone)return wd('"The crates, remember. '+(M.hNeed||need)+' customers are waiting."',lv);
  return cv({n0:['"Every crate delivered, every customer happy. You are reliable. That is rarer than you think."',[['Will you join us?','done',()=>{M.hOK=1;faction('halcyon',2);Story.mk('whit',0)}]]]},()=>{});},'"Business."');
 H4('imani',(id,d,m,M,S,C)=>{if(id!==44)return null;const need=frep('hearth')<0?4:2;
  if(M.pact)return wd('"We will keep our word."',lv);
+ if(M.hOK&&M.iOK)return pactConvo(M,C);
  if(!M.iTask)return cv({n0:['Imani gestures at the long trestle table.\n"The community kitchen runs on goodwill. Today we are short of water. Bring me '+need+' bottles of Water. '+(need>2?'I know that is a lot, but trust has to be earned.':'')+' Then I will know you mean what you say."',[['I will bring the water','done',()=>{M.iTask=1;M.iNeed=need}]]]},()=>{});
  if(!M.iDone){if(Story.itemCount('water')<(M.iNeed||need))return wd('"Water, please. '+(M.iNeed||need)+' bottles. Pharmacies, groceries and petrol stations sell it."',lv);
   return cv({n0:['You hand over the water. Imani checks each bottle, then smiles.\n"Thank you. People will drink tonight because of you."',[['Will you join us?','done',()=>{for(let k=0;k<(M.iNeed||need);k++)Story.take('water');M.iDone=1;M.iOK=1;faction('hearth',2);Story.mk('imani',0)}]]]},()=>{})}
  return wd('"We will see you at the shop."',lv)},'"Hello."');
+/* the pact itself: Maya, Whitcombe or Imani can run it, whoever you reach first, so it can never get stuck on one person */
+const sealPact=(M,C)=>{M.pact=1;C.alliance=1;faction('halcyon',2);faction('hearth',2);rep(2);for(const k of['maya','whit','imani'])Story.mk(k,0)};
+const pactConvo=(M,C)=>{const st=C.stance;
+ return cv({n0:['Whitcombe and Imani sit at opposite ends of the planning table, a clear space of wood between them.\n'+(st==='hal'?'"Halcyon has the lead on construction," you say, and Imani looks at the ceiling.':st==='hearth'?'"Hearth has the final say on who stays," you say, and Whitcombe grimaces.':'"Neither side gets everything," you say, and both of them nod, reluctantly.')+'\nA single page lies on the table.\n"One page. No evictions without a hearing. No contracts without a public bid. Both of you sign, or neither does."',[['Whitcombe signs first','a'],['Imani signs first','b']]],
+  a:['Whitcombe signs with a flourish. Imani reads the page twice before she adds her name.\n"Do not make me regret this," she says.',[['Thank you both','done',()=>sealPact(M,C)]]],
+  b:['Imani signs in a clear, steady hand. Whitcombe looks at the page for a long time, then adds his own name.\n"If this goes wrong, it was your idea."',[['Thank you both','done',()=>sealPact(M,C)]]]},()=>{})};
 H4('maya',(id,d,m,M,S,C)=>{if(id!==44)return null;
- if(!(M.hOK&&M.iOK))return wd('"Whitcombe first, then Imani. Then we sign."',lv);
  if(M.pact)return wd('"It is done. They are with us."',lv);
- const st=C.stance;
- return cv({n0:['Whitcombe and Imani sit at opposite ends of the planning table, a clear space of wood between them.\n'+(st==='hal'?'"Halcyon has the lead on construction," you say, and Imani looks at the ceiling.':st==='hearth'?'"Hearth has the final say on who stays," you say, and Whitcombe grimaces.':'"Neither side gets everything," you say, and both of them nod, reluctantly.')+'\nMaya slides a single page across the table.\n"One page. No evictions without a hearing. No contracts without a public bid. Both of you sign, or neither does."',[['Whitcombe signs first','a'],['Imani signs first','b']]],
-   a:['Whitcombe signs with a flourish. Imani reads the page twice before she adds her name.\n"Do not make me regret this," she says.',[['Thank you both','done',()=>{M.pact=1;C.alliance=1;faction('halcyon',2);faction('hearth',2);rep(2);Story.mk('maya',0)}]]],
-   b:['Imani signs in a clear, steady hand. Whitcombe looks at the page for a long time, then adds his own name.\n"If this goes wrong, it was your idea."',[['Thank you both','done',()=>{M.pact=1;C.alliance=1;faction('halcyon',2);faction('hearth',2);rep(2);Story.mk('maya',0)}]]]},()=>{})},'"Hello."');
+ if(!(M.hOK&&M.iOK))return wd('"Whitcombe first, then Imani. Then we sign."',lv);
+ return pactConvo(M,C)},'"Hello."');
 
 /* ---- old contacts (mission 42) ---- */
 const contact=(key,name,intro,yesTxt,noTxt,rule)=>H4(key,(id,d,m,M,S,C)=>{if(id!==42)return null;const tag='c_'+key;if(M[tag])return wd(C[key]==='yes'?'"Count me in."':'"I am sorry. I cannot."',lv);
@@ -298,7 +303,7 @@ Story.A4=[
   {t:"Report back to Whitcombe",h:'Return to Whitcombe and press E',tgt:Story.pos2('whit','Whitcombe'),on:M=>Story.mk('whit',1),ok:M=>!!M.hOK||!Story.has('whit')},
   {t:"Take on Hearth's kitchen test",h:'Go to Imani and press E. She needs bottles of Water for the community kitchen',tgt:Story.pos2('imani','Imani'),on:M=>{Story.mk('whit',0);Story.mk('imani',1)},ok:M=>!!M.iTask||!Story.has('imani')},
   {t:'Bring Imani the Water',h:'Buy Water (pharmacies, groceries and petrol stations sell it), then press E on Imani and hand it over',pg:M=>Math.min(M.iNeed||2,Story.itemCount('water'))+'/'+(M.iNeed||2),tgt:Story.pos2('imani','Imani'),ok:M=>!!M.iOK||!Story.has('imani')},
-  {t:'Sign the pact at the headquarters',h:'Go to the headquarters. Whitcombe and Imani will be there. Press E on Maya to put the pact in front of them',tgt:()=>door(C4().hq,'Headquarters'),on:M=>{Story.mk('imani',0);const b=hqB(),u=[];place('whit','Gareth Whitcombe',b,u);place('imani','Imani Okafor',b,u);Story.npcAt('maya','Maya',null,Story.spreadAt(b,u),0);Story.mk('maya',1)},ok:M=>!!M.pact||!Story.has('maya')}],
+  {t:'Sign the pact at the headquarters',h:'Go to the headquarters. Whitcombe, Imani and Maya are there. Press E on any of them (marked ❗, also inside the shop) to put the pact in front of the leaders',tgt:()=>door(C4().hq,'Headquarters'),on:M=>{const b=hqB(),u=[];place('whit','Gareth Whitcombe',b,u);place('imani','Imani Okafor',b,u);Story.npcAt('maya','Maya',null,Story.spreadAt(b,u),0);for(const k of['maya','whit','imani'])Story.mk(k,1);M.t6=M.t||0},ok:M=>{if(M.pact)return true;/* safety net: if nobody can be reached for a while, the leaders sign by themselves once you are at the headquarters */if((M.t||0)-(M.t6||0)>120&&Story.atDoor(hqB(),160)&&!Pl.in){sealPact(M,C4());toast('Whitcombe and Imani sign the pact on their own.');return true}return false}}],
  fin(M){Story.mk('whit',0);Story.mk('imani',0);Story.mk('maya',0);while(Story.take('ch4_crate')){}},
  reward:{$:160,rep:2},end:'One page, two signatures and a very long silence. Halcyon builds and Hearth feeds, and for the first time in years they are on the same side of a table. It is fragile, and it is temporary, and it is enough.'},
 {id:45,n:'The Missing File',d:'Volume Two of the Lantern Plan has vanished from Meridian\'s archive. Whoever has it holds the key to the whole project.',
