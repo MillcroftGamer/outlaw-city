@@ -304,7 +304,7 @@ Story.A3=[
  reward:{$:200,rep:3},end:'Someone is burning the newspaper office. Detective Park has been suspended. Noah\'s story has been pulled. And Cross has given you until tomorrow to decide whose side you are on.\n\nThe district is divided, the council vote is a day away, and you have never been closer to taking him down. Or to losing everyone you care about.'}];
 
 /* the buildings with search spots must never be locked: Chapter 3 does not make you hunt for a crowbar. (In mission 30 your Meridian Access Card opens the head office.) */
-for(const m of Story.A3)for(const st of m.steps){const o=st.ok;st.ok=function(M){try{for(const p of(M.props||[])){const b=World.blds[p.bi];if(b&&(b.lock||b.closed||(b.hrs&&!NPC.open(b)))){const wasLocked=b.lock;b.lock=0;b.closed=0;b.hrs=[0,24];if(m.id===30&&wasLocked)toast('Your Meridian Access Card opens the door.')}}}catch(e){}return o.apply(this,arguments)}}
+for(const m of Story.A3)for(const st of m.steps){const o=st.ok;st.ok=function(M){try{for(const p of(M.props||[])){const b=World.blds[p.bi];if(b&&(b.lock||b.closed||b.pwr||(b.hrs&&!NPC.open(b)))){const wasLocked=b.lock;b.lock=0;b.closed=0;b.pwr=0;b.hrs=[0,24];if(m.id===30&&wasLocked)toast('Your Meridian Access Card opens the door.')}}}catch(e){}return o.apply(this,arguments)}}
 Story.ML=Story.A1.concat(Story.A2,Story.A3);
 /* a standing spot near the square that is at least 40px from every spot already used */
 Story.nearSq=function(c,u,j){for(let k=0;k<40;k++){const p=Story.spotNear(c.x,c.y,j+k);if(u.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=40)){u.push(p);return p}}const p=Story.spotNear(c.x,c.y,j);u.push(p);return p};

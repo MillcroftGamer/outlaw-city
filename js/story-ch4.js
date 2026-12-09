@@ -18,7 +18,7 @@ const isShop=b=>b.kp&&b.biz&&['grocery','hardware','clothing','repair','petrol',
 const props=(bi,list)=>bi>=0?list.map(([id,name,label])=>({id,bi,name,label})):[];
 Object.assign(IO.qpsty,{tbl:'desk',wmap:'papers',sup:'box',sgn:'desk',crl:'papers',env:'papers',fol:'case',apl:'cabinet',cal2:'desk',pay:'papers',sto1:'locker',sto2:'box',gsk:'locker',prs:'papers',pst:'desk'});
 /* a story building is never closed or locked: the story must always be able to get you in */
-const openUp=b=>{if(b&&(b.lock||b.closed||(b.hrs&&!NPC.open(b)))){b.lock=0;b.closed=0;b.hrs=[0,24]}};
+const openUp=b=>{if(b&&(b.lock||b.closed||b.pwr||(b.hrs&&!NPC.open(b)))){b.lock=0;b.closed=0;b.pwr=0;b.hrs=[0,24]}};
 const hqB=()=>{const C=C4();let b=World.blds[C.hq];if(!b){const f=Story.S.f.shop15;b=World.blds[f]||Story.far(isShop,10,60);C.hq=Story.bIdx(b)}openUp(b);return b};
 const office2=ex=>Story.office(14,75,[hqB(),World.blds[C3g().hq]].concat(ex||[]).filter(Boolean));
 const place=(key,name,b,used)=>Story.npcAt(key,name,null,Story.spreadAt(b,used));
