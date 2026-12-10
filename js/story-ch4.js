@@ -200,11 +200,16 @@ H4('voss',(id,d,m,M,S,C)=>{if(id!==46||!M.pf||M.pf<3)return null;if(M.vossDone)r
   b:['"Vote no." She says it as if tasting it.\n"If I do, Cross will bury me. If I do not, you will bury me. I will let you know."',[['Do the right thing','done',()=>{C.voss='vote'}]]],
   c:['Her eyes narrow.\n"That is almost worse. You are letting me worry." She sets her jaw.\n"Fine. But do not expect me to be grateful."',[['I do not','done',()=>{C.voss='hold'}]]]},()=>{M.vossDone=1;Story.mk('voss',0)})},'"I have no time."');
 
+/* nearest vehicle (parked, stolen or owned) to a point */
+Story.vehNear=function(x,y,r){let best=null,bd=r||130;const chk=c=>{if(!c||c===Pl.veh)return;const q=Math.hypot(c.x-x,c.y-y);if(q<bd){bd=q;best=c}};try{for(const c of(Traf&&Traf.l||[]))if(c.k==='tcar'||c.k==='car')chk(c);for(const c of(typeof Own!=='undefined'&&Own.list?Own.list():[]))if(c.loc==='world')chk(c)}catch(e){}return best};
 /* ---- the witness (mission 47) ---- */
 H4('ellis',(id,d,m,M,S,C)=>{if(id===51&&M.brief){if(M.vEllis)return wd('"Print it. All of it."',lv);return cv({n0:['Ellis reads the page with his testimony. His hands are steady this time.\n"That is exactly what I said. Every word."',[['Will you put your name to it?','n1']]],n1:['"I will. If I am going to fall, I will fall telling the truth."',[['Thank you, Ellis','done',()=>{M.vEllis=1;Story.mk('ellis',0)}]]]},()=>{})}
  if(id!==47)return null;
  if(!M.agree)return cv({n0:['Ellis Rourke is feeding chickens when he sees you. He does not run this time.\n'+(C3g().wit==='pressed'?'"You again. The one who threatened me." He looks at the ground.\n"But I have thought about it."':'"I heard about the fire. About the story. About Noah\'s office." He swallows.\n"I have been hiding long enough."')+'\n"I will testify. In person, on the record. But not here. Somewhere safe. Somewhere Cross\'s people will not see."',[['Walk with me to the headquarters. I will keep you safe','done']]]},()=>{M.agree=1;Story.mk('ellis',0)});
- if(M.follow&&!M.test)return wd('"Keep moving. Do not look back."',lv);
+ if(M.follow&&!M.test){
+  if(M.ride)return wd('"I am in the car. Get in and drive. Quickly."',lv);
+  if(Story.vehNear(d.x,d.y,140))return cv({n0:['Ellis glances at the vehicle parked close by.\n"We could drive. Faster than walking, and harder for them to catch us."',[['Get in the car','done',()=>{M.ride=1;M.drove=0;M.rideT=M.t||0;toast('Ellis gets into the car. Get into the driver\'s seat and drive to the headquarters.')}],['I will walk you there','done']]]},()=>{});
+  return wd('"Keep moving. Do not look back. If you can find a car, I would rather ride."',lv)}
  if(M.arrived&&!M.test)return cv({n0:['Ellis sits at the planning table with his hands on his knees. Maya brings him tea.\n"I signed off on the books for forty-one buildings. I knew it was wrong. I told myself it was just paperwork."',[['Tell us everything','n1']]],
   n1:['"Cross never told me anything directly. Everything came through Voss. Every payment, every instruction. I kept copies, and I will swear to every one of them." He takes a breath.\n"I want my name on this. If I am going to fall, I want to fall telling the truth."',[['Thank you, Ellis','done']]]},()=>{M.test=1;Story.mk('ellis',0)});
  return wd('"Please. Let us go."',lv)},'"Go away."');
@@ -333,15 +338,19 @@ Story.A4=[
 {id:47,n:'The Witness',d:'Ellis Rourke is ready to testify. Getting him to the headquarters alive is another matter.',
  start(M){const fm=Story.far(b=>b.n==='Farmhouse'||b.n==='Cabin',25,90)||Story.far(b=>!b.biz&&!b.hq,25,90);M.eb=Story.bIdx(fm);Story.npcAt('ellis','Ellis Rourke',null,Story.spreadAt(fm,[]),0);Story.mk('ellis',1);M.aids=[];M.gm=0},
  steps:[{t:'Go to Ellis and ask him to testify',h:'Follow the marker to the farmhouse and press E on Ellis',tgt:Story.pos2('ellis','Ellis'),ok:M=>!!M.agree||!Story.has('ellis')},
-  {t:'Walk Ellis to the headquarters. Keep him close and keep him safe',h:'Walk (not drive) to the headquarters. Ellis follows you. Men sent by Cross will try to stop you: outrun them, fight them or hide. Ellis cannot be killed',tgt:()=>door(C4().hq,'Headquarters'),
+  {t:'Get Ellis to the headquarters in a vehicle, and keep him safe',h:'You need a vehicle: buy one or steal one. Drive it next to Ellis, get out, press E on Ellis and choose "Get in the car", then get into the driver\'s seat and drive to the headquarters. When you get out, Ellis gets out too. Men sent by Cross will try to stop you. (If you cannot get a vehicle you can walk him there: he follows you on foot.) Ellis cannot be killed',tgt:()=>door(C4().hq,'Headquarters'),
    on:M=>{Story.mk('ellis',0);M.follow=1;const p=Story.S.pos.ellis,hb=hqB(),d=bdoor(hb);M.d0=p?Math.hypot(p.x-d[0],p.y-d[1]):600;M.gT=0},
-   ok:M=>{const S=Story.S,p=S.pos.ellis,d=Story.npcOf('ellis');if(!p||!d)return true;const px=plx(),py=ply(),dd=Math.hypot(px-p.x,py-p.y);
-    if(!Pl.veh&&dd>34){const k=Math.min(dd-28,42)/dd;p.x+=(px-p.x)*k;p.y+=(py-p.y)*k}
+   ok:M=>{const S=Story.S,p=S.pos.ellis,d=Story.npcOf('ellis');if(!p||!d)return true;const px=plx(),py=ply();
+    if(M.ride){/* Ellis is a passenger: he moves with the vehicle you drive, and gets out when you do */
+     if(Pl.veh){M.drove=1;p.x=Pl.veh.x;p.y=Pl.veh.y}
+     else if(M.drove||((M.t||0)-(M.rideT||0)>90)){const q=Story.spotNear(px,py,2);p.x=q.x;p.y=q.y;M.ride=0;M.drove=0;try{NPC.on(d,q.x,q.y)}catch(e){}toast('Ellis gets out of the car.')}}
+    const dd=Math.hypot(px-p.x,py-p.y);
+    if(!M.ride&&!Pl.veh&&dd>34){const k=Math.min(dd-28,42)/dd;p.x+=(px-p.x)*k;p.y+=(py-p.y)*k}
     const hb=hqB(),[hx,hy]=bdoor(hb),toH=Math.hypot(px-hx,py-hy);
     if(!M.gm&&M.d0&&toH<M.d0*.55&&toH>180){M.gm=1;M.gT=M.t||0;const sp=Story.spot(170,230);for(let i=0;i<2;i++){const k='g'+i,q={x:sp.x+(i?16:-16),y:sp.y};S.pos[k]=q;const g=Story.pickNpc(k,q.x,q.y,['Cross\'s man','Cross\'s driver'][i]);if(g){g.max=30;g.hp=30;g.qmark=0;M.aids.push(g.id);Story.spawnAt(g,q.x,q.y);try{NPC.hostile(g);g.ft=40;g.hurtT=NPC.clock+16;g.seenT=NPC.clock+20}catch(e){}Story.drop(k)}}toast('Cross\'s men have found you! Keep Ellis close!')}
     if(M.gm&&(M.t||0)-(M.gT||0)<35)for(const g of(M.aids||[]).map(i=>NPC.all[i]).filter(Boolean))if(g.mode!=='chase'&&g.mode!=='down'&&g.hp>0&&Math.hypot(g.x-px,g.y-py)<260){try{NPC.hostile(g);g.ft=40;g.hurtT=NPC.clock+16;g.seenT=NPC.clock+20}catch(e){}}
-    if(Pl.veh&&!M.vh){M.vh=1;toast('Ellis cannot keep up in a vehicle. Get out and walk with him.')}
-    return toH<80&&dd<120}},
+    if(Pl.veh&&!M.vh&&!M.ride){M.vh=1;toast('Ellis is not in the car. Park next to him, get out, and press E on him to put him in.')}
+    return !M.ride&&toH<80&&dd<120}},
   {t:"Hear Ellis's testimony",h:'Press E on Ellis at the headquarters. He is ready to talk',tgt:Story.pos2('ellis','Ellis'),on:M=>{M.arrived=1;M.follow=0;Story.mk('ellis',1);for(const g of(M.aids||[]).map(i=>NPC.all[i]).filter(Boolean))try{g.mode='norm';g.host=0}catch(e){}},ok:M=>!!M.test||!Story.has('ellis')}],
  fin(M){Story.mk('ellis',0);for(let i=0;i<2;i++)Story.drop('g'+i)},
  reward:{$:160,rep:2},end:'Ellis made it, shaken but upright. He sat at your table and told the whole story: forty-one books he should never have signed, and the one councillor who made sure nobody asked questions. The first witness in this fight is on the record.'},
