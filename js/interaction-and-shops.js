@@ -64,7 +64,7 @@ function scanCand(){Pl.inDoor=false;cand=null;let best=26;
     if(Pl.x>(o.x+o.dc)*TS&&Pl.x<(o.x+o.dc+1)*TS&&Pl.y>(o.y+o.h-1)*TS&&Pl.y<=dyp)Pl.inDoor=o;if(d<26){const sc=d*fac(dxp,dyp);if(sc<bs){bs=sc;best=d;cand=o}}}
    else if(o.inter&&!o.done){const d=Math.hypot(Pl.x-o.x,Pl.y-(o.y-5));if(d<22)test(o,d,(HB[o.k]?HB[o.k][0]/2:6)+3)}}
   for(const o of Dyn.list){if(o.done||!AC[o.k])continue;const d=Math.hypot(Pl.x-o.x,Pl.y-(o.y-5));if(d<26)test(o,d,8)}
-  {let nbs=1e9;for(const d of NPC.act){if(d.mode==='down')continue;const q=Math.hypot(Pl.x-d.x,Pl.y-(d.y-6));if(q>=26)continue;const sc=q*fac(d.x,d.y-6);if(sc<nbs&&sc<bs+(cand&&cand.k==='b'?(Pl.inDoor?-8:-2):8)){nbs=sc;cand=d}}}}
+  {let nbs=1e9;for(const d of NPC.act){if(d.mode==='down')continue;const q=Math.hypot(Pl.x-d.x,Pl.y-(d.y-6));if(q>=26)continue;const sc=q*fac(d.x,d.y-6)*(d.qmark?.45:1);/* the person the current mission needs (the one with the ❗) wins in a crowd */if(sc<nbs&&sc<bs+(cand&&cand.k==='b'?(Pl.inDoor?-8:-2):8)){nbs=sc;cand=d}}}}
  Pl.key=Pl.y+(Pl.inDoor?400:0);
  const pr=$('pr');pr.style.marginBottom=Pl.veh?'46px':'';let h='';
  if(Pl.veh){h='<b>'+Veh.name(Pl.veh)+'</b> · [E] Exit vehicle'+(cand?cand.k==='jt'?'  [R] '+(cand.Rl||'Use'):'  [R] Refuel ($'+Veh.cost(Pl.veh)+')':'')}
