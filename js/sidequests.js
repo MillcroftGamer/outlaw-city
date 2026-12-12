@@ -61,6 +61,8 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
   const rm=S.m;S.done.push(q.id);S.act=null;S.step=0;S.m={reg:{},mk:{}};this.clean(q.id);
   try{const gk='sq'+q.id+'_giver',d=Story.npcOf(gk);Story.drop(gk);if(d)d.story=null}catch(e){}
   this.hud(true);toast('✔ SIDE QUEST COMPLETE: '+q.n);panel('SIDE QUEST COMPLETE: '+q.n,(typeof q.end==='function'?q.end(rm):q.end)+(t.length?'\n\nReward: '+t.join(', '):'')+'\n\n('+S.done.length+' / '+SQD.length+' side quests completed)')},
+ /* testing aid (Settings > Story > Side quest select): start any quest at once, even a locked or finished one, and stand next to the person who gives it */
+ jump(id){const q=this.def(id),S=this.S;if(!q)return;if(S.act)this.abandon();S.done=S.done.filter(x=>x!==id);if(!S.seen.includes(id))S.seen.push(id);if(Pl.in){try{Int.exit()}catch(e){}}const h=this.home(q);if(h){Pl.x=h.p.x+60;Pl.y=h.p.y;Pl.vx=Pl.vy=0;try{Cam.snap=true}catch(e){}Story.npcAt('sq'+id+'_giver',q.giver,null,h.p,0)}this.start(id)},
  abandon(){const S=this.S,q=this.cur();if(!q)return;S.act=null;S.step=0;S.m={reg:{},mk:{}};this.clean(q.id);this.hud(true);toast('Side quest abandoned: '+q.n+'. You can start it again from the person who gave it to you.')},
  /* ---------- every few ticks ---------- */
  update(dt){const S=this.S;if(!S||!Story.S||!Story.S.on||state!=='play')return;this.acc+=dt;if(this.acc<.25)return;const d=this.acc;this.acc=0;
@@ -71,7 +73,7 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
  /* "a new side quest is available" once per quest */
  news(){const S=this.S;for(const q of SQD)if(!S.seen.includes(q.id)&&this.unlocked(q)){S.seen.push(q.id);const h=this.home(q);toast('✦ New side quest available: '+q.n+(h?' (talk to '+q.giver+' near '+bName(World.blds[h.bi])+')':''))}},
  /* the quest givers stand where they always stand; a missing person is put back when you are close */
- givers(){const S=this.S,px=plx(),py=ply();for(const q of SQD){if(S.done.includes(q.id)||!this.unlocked(q))continue;const key='sq'+q.id+'_giver',h=this.home(q);if(!h)continue;let d=Story.npcOf(key);
+ givers(){const S=this.S,px=plx(),py=ply();for(const q of SQD){if(S.act!==q.id&&(S.done.includes(q.id)||!this.unlocked(q)))continue;const key='sq'+q.id+'_giver',h=this.home(q);if(!h)continue;let d=Story.npcOf(key);
    if(!d){if(Math.hypot(h.p.x-px,h.p.y-py)<520){const crowd=Object.keys(Story.S.pos).some(k=>k!==key&&Story.S.pos[k]&&Math.hypot(Story.S.pos[k].x-h.p.x,Story.S.pos[k].y-h.p.y)<44);if(!crowd)Story.npcAt(key,q.giver,null,h.p,0)}}
    else{const p=Story.S.pos[key];if(!p||Math.hypot(p.x-h.p.x,p.y-h.p.y)>6)Story.S.pos[key]={x:h.p.x,y:h.p.y};d.story=key}
    if(Story.npcOf(key))Story.mk(key,S.act===q.id?((S.m.mk||{})[key]?1:0):(!S.act?1:0))}},

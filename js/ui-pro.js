@@ -86,7 +86,10 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],t
   else{const S=Story.S,cur=S&&S.on?S.cur:-1,AN=['Chapter 1: A Fresh Start','Chapter 2: Getting Involved',"Chapter 3: The City's Dark Side",'Chapter 4: Fighting Back','Chapter 5: The Final Stand'];let ch=0;
    Story.ML.forEach((m,i)=>{const c=Story.actOf(m);if(c!==ch){ch=c;const h=document.createElement('h3');h.textContent=AN[c-1]||('Chapter '+c);h.style.margin='8px 0 2px';B.appendChild(h)}
     const b=document.createElement('button');b.className='bsm'+(i===cur?' pri':'');b.style.cssText='width:min(420px,100%);text-align:left';const dn=S&&S.on&&S.done.includes(m.id);
-    b.textContent=(dn?'✔ ':i===cur?'★ ':'')+m.id+'. '+m.n;b.onclick=()=>{Story.jump(i);UIP.storyPick=0;show('play')};B.appendChild(b)})}}
+    b.textContent=(dn?'✔ ':i===cur?'★ ':'')+m.id+'. '+m.n;b.onclick=()=>{Story.jump(i);UIP.storyPick=0;show('play')};B.appendChild(b)})}
+  if(live&&typeof SQ!=='undefined'&&SQ.S&&!this.storyPick){if(!this.sqPick){const b2=document.createElement('button');b2.className='bsm';b2.textContent='Side quest select…';b2.onclick=()=>{UIP.sqPick=1;UIP.settings()};row('Side quest select','Start any of the 20 side quests right now, even locked ones (for testing). You are moved next to the person who gives it',b2)}
+   else{const h2=document.createElement('h3');h2.textContent='Side quests (click one to start it)';h2.style.margin='8px 0 2px';B.appendChild(h2);const bk=document.createElement('button');bk.className='bsm';bk.textContent='← Back';bk.onclick=()=>{UIP.sqPick=0;UIP.settings()};B.appendChild(bk);
+    for(const q of SQD){const b3=document.createElement('button');const st=SQ.S.act===q.id?'★ ':SQ.S.done.includes(q.id)?'✔ ':!SQ.unlocked(q)?'🔒 ':'';b3.className='bsm'+(SQ.S.act===q.id?' pri':'');b3.style.cssText='width:min(420px,100%);text-align:left';b3.textContent=st+q.id+'. '+q.n+' · '+q.cat;b3.onclick=()=>{SQ.jump(q.id);UIP.sqPick=0;show('play')};B.appendChild(b3)}}}}
  else{
   row('Weather','Overrides the automatic weather',sel([['auto','Automatic'],['clear','Clear'],['cloudy','Cloudy'],['rain','Rain'],['fog','Fog'],['storm','Storm']],()=>Env.wx,v=>{Env.wx=v}));
   row('Automatic time','Let the day pass on its own',chk(()=>Env.auto,v=>{Env.auto=v;this.settings()}));
