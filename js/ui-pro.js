@@ -71,6 +71,7 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],t
   const p=document.createElement('p');p.className='sm';p.textContent='There is no music in the game yet, so there is no music slider.';B.appendChild(p)}
  else if(this.tab==='Gameplay'){
   row('Driving controls','Arcade: W/S go forward and back. Classic: W gas, S brake and reverse.',sel([['arcade','Arcade'],['classic','Classic']],()=>Cfg.drv==='classic'?'classic':'arcade',v=>Cfg.drv=v));
+  row('Side quest markers','Show map arrows for the active side quest (and the quest you are tracking)',chk(()=>Cfg.sqMarkers!==false,v=>{Cfg.sqMarkers=v;try{SQ.hud(true)}catch(e){}}));
   row('Always show waypoints','Arrows to your home, workplace and parked cars',chk(()=>Cfg.wpAlways!==false,v=>Cfg.wpAlways=v));
   row('Pedestrian density','How busy the streets are',rng('npc',0,1,.05,v=>Math.round(v*100)+'%'));
   const sd=document.createElement('input');sd.type='text';sd.placeholder='random';sd.value=Cfg.seed||'';sd.oninput=()=>{Cfg.seed=sd.value;saveCfg()};row('World seed','Used when you start a New Game',sd)}
@@ -148,8 +149,8 @@ UIP.missions=function(){const B=$('misb');let h='';
   if(!so)h+='<h3>Available ('+av.length+')</h3>'+(av.length?'<div class="cg">'+av.map(d=>'<div class="card mc av"><b>'+FH.sym(d.f)+' '+esc(d.t)+'</b><span class="sm" style="text-align:left;max-width:none">'+esc(d.d||'')+'</span><div class="row"><span>Reward</span><b>$'+FM.rwd(d)+' · +'+d.rep+' standing</b></div></div>').join('')+'</div><p class="sm" style="text-align:left">Accept jobs by talking to the faction.</p>':'<p class="sm" style="text-align:left">Nothing on offer right now. Build standing with a faction to unlock more.</p>');
   const dn=Object.entries(S.done||{}).filter(([k,v])=>v>0);
   if(!so)h+='<h3>Completed ('+dn.reduce((a,[k,v])=>a+v,0)+')</h3>'+(dn.length?'<div>'+dn.map(([k,v])=>{const d=FM.defs[k];return'<span class="pill">✔ '+esc(d?d.t:k)+' ×'+v+'</span>'}).join('')+'</div>':'<p class="sm" style="text-align:left">None completed yet.</p>');
-  }catch(e){h='<p class="sm">Missions are unavailable.</p>'}try{h=Story.html()+h}catch(e){}
- B.innerHTML=h;try{B.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>Story.review(+b.dataset.rv))}catch(e){}try{B.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const m=Fac.S.act[+b.dataset.ab];if(m)UIP.confirm('Abandon "'+m.def.t+'"?','This will cost you standing with the faction.',()=>{FM.abandon(m);UIP.missions()},'Abandon')})}catch(e){}};
+  }catch(e){h='<p class="sm">Missions are unavailable.</p>'}try{h=Story.html()+h}catch(e){}try{h=h+SQ.html()}catch(e){}
+ B.innerHTML=h;try{SQ.bind(B)}catch(e){}try{B.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>Story.review(+b.dataset.rv))}catch(e){}try{B.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const m=Fac.S.act[+b.dataset.ab];if(m)UIP.confirm('Abandon "'+m.def.t+'"?','This will cost you standing with the faction.',()=>{FM.abandon(m);UIP.missions()},'Abandon')})}catch(e){}};
 /* ---- big map: zoom, pan, markers, legend ---- */
 UIP.M={z:1,cx:W/2,cy:H/2,hid:{},st:[],hv:null,drag:null};
 UIP.LEG=[['you','You','#ff4040'],['shop','Shops','#f4b942'],['police','Police','#4a7cff'],['medical','Hospitals & clinics','#ff6aa0'],['bank','Banks','#5fd18a'],['job','Job targets','#4cc9e8'],['event','Events','#ffd23f'],['faction','Faction HQs','#c27bff'],['dock','Fishing docks','#3aa0e8'],['home','Your home','#ffffff'],['veh','Your vehicles','#ff9a40']];

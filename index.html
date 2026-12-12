@@ -4,14 +4,14 @@
 <link rel="stylesheet" href="css/style.css" id="cssModern" media="not all"><link rel="stylesheet" href="css/classic.css" id="cssClassic"></head><body>
 <canvas id="c"></canvas>
 <div id="hud">
-<div id="topL"><div id="locc"><div id="loc"></div><div id="clk"></div></div><div id="trk"><div id="qtrk"></div><div id="job"></div><div id="fmt"></div><div id="simhud"></div></div><div id="fps"></div></div>
+<div id="topL"><div id="locc"><div id="loc"></div><div id="clk"></div></div><div id="trk"><div id="qtrk"></div><div id="sqtrk"></div><div id="job"></div><div id="fmt"></div><div id="simhud"></div></div><div id="fps"></div></div>
 <div id="topR"><canvas id="mm" width="160" height="160"></canvas><div id="chips"><div id="mny"></div><div id="wnt"></div></div><div id="tip" class="kb"></div></div>
 <div id="vitals"><div id="hpw"><div id="hpb"></div><div id="hpt"></div></div><div id="stw"><div id="stb"></div><div id="stt"></div></div><div id="sv"><div id="svh" class="svb"><span>🍖</span><div class="svf" id="svhf"></div><b id="svhn"></b></div><div id="svt" class="svb"><span>💧</span><div class="svf" id="svtf"></div><b id="svtn"></b></div><div id="sve" class="svb"><span>⚡</span><div class="svf" id="svef"></div><b id="sven"></b></div></div><div id="stlw"><div id="stl"></div><div id="stlb"></div></div></div>
 <div id="bot"><div id="pr"></div><div id="wk"><div id="wkb"></div><div id="wkt"></div></div><div id="hn"></div><div id="wpn"></div><div id="hb"></div></div>
 <div id="mg"><div id="mgt"></div><div id="mgbar"><div id="mgz"></div><div id="mgp"></div></div><div class="sm">Press E in the green zone</div></div>
 <div id="vig"></div></div>
 <div id="notes"></div><div id="msg"></div>
-<div class="scr on" id="menu"><div id="mbg"><i class="sky"></i><i class="sk l1"></i><i class="sk l2"></i><i class="sk l3"></i><i class="rd"></i><i class="car c1"></i><i class="car c2"></i></div><div class="mwrap"><div class="bver">Beta 1.5 (might be buggy)</div><div class="logo"><span>OUTLAW</span> CITY</div><div class="mbtns"><button id="bCont" class="pri">⏵ Load Game</button><div id="contInfo" class="ver"></div><button id="bPlay" class="pri">▶ New Game</button><button id="bSet">⚙ Settings</button><button id="bCtl">🎮 Controls</button><button id="bCred">★ Credits</button><div class="srow"><button id="bImp" class="bsm">⬆ Import save</button><button id="bExp" class="bsm">⬇ Export save</button></div><p class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account will lose them.</p></div><p class="ver">Beta</p></div><div id="mkeys" class="kb"></div></div>
+<div class="scr on" id="menu"><div id="mbg"><i class="sky"></i><i class="sk l1"></i><i class="sk l2"></i><i class="sk l3"></i><i class="rd"></i><i class="car c1"></i><i class="car c2"></i></div><div class="mwrap"><div class="bver">Beta 1.6 (might be buggy)</div><div class="logo"><span>OUTLAW</span> CITY</div><div class="mbtns"><button id="bCont" class="pri">⏵ Load Game</button><div id="contInfo" class="ver"></div><button id="bPlay" class="pri">▶ New Game</button><button id="bSet">⚙ Settings</button><button id="bCtl">🎮 Controls</button><button id="bCred">★ Credits</button><div class="srow"><button id="bImp" class="bsm">⬆ Import save</button><button id="bExp" class="bsm">⬇ Export save</button></div><p class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account will lose them.</p></div><p class="ver">Beta</p></div><div id="mkeys" class="kb"></div></div>
 <div class="scr" id="load"><div class="spin"></div><h2>Generating world…</h2><p class="sm">Roads, buildings, people and weather are being built.</p></div>
 <div class="scr" id="settings"><div class="panel wide"><h2>Settings</h2><div class="tabs" id="setTabs"></div><div id="setBody"></div><div class="foot"><button id="bBack" class="pri">← Back</button></div></div>
 </div>
@@ -75,6 +75,8 @@
 <script src="js/story-ch3.js"></script>
 <script src="js/story-ch4.js"></script>
 <script src="js/story-ch5.js"></script>
+<script src="js/sidequests.js"></script>
+<script src="js/sidequests-q.js"></script>
 <script src="js/docks.js"></script>
 <script src="js/save.js"></script>
 <script src="js/ui-pro.js"></script>

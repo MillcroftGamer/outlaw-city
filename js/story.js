@@ -22,7 +22,7 @@ const Story={S:null,tmp:{},acc:0,
  pickNpc(key,x,y,name,site){const used=new Set(Object.values(this.S.npc));let best=null,bd=1e9;for(const d of NPC.all){if(d.type!=='civ'||used.has(d.id)||d.fixed)continue;const q=(site!=null&&d.site!==site?9e5:0)+(d.id*7919%97);if(q<bd){bd=q;best=d}}
   if(!best)return null;this.S.npc[key]=best.id;this.S.pos[key]={x,y};best.name=name;best.story=key;best.fixed=1;best.qmark=1;return best},
  npcOf(key){const i=this.S.npc[key];return i==null?null:NPC.all[i]},
- keep(){for(const k in this.S.npc){const d=NPC.all[this.S.npc[k]],p=this.S.pos[k];if(!d||!p)continue;d.story=k;d.fixed=1;if(this.S.m&&this.S.m.hideKey===k){/* waiting indoors: not on the street, only found by going inside */if(d.on){try{NPC.off(d)}catch(e){}}continue}if(k==='ellis'&&this.S.m&&this.S.m.ride){/* Ellis is riding in a vehicle: he is out of sight until he gets out */if(d.on){try{NPC.off(d)}catch(e){}}continue}if(this.prot(d)){if(d.hp<=0||(d.mode==='down'&&d.hp<=1)){d.hp=d.max||60;if(d.mode==='down'){d.mode='norm';d.goal=null;d.path=null}}else if(d.max&&d.hp<d.max)d.hp=Math.min(d.max,d.hp+.5)}/* main characters cannot die: a killed one gets back up */
+ keep(){for(const k in this.S.npc){const d=NPC.all[this.S.npc[k]],p=this.S.pos[k];if(!d||!p)continue;d.story=k;d.fixed=1;if((this.S.m&&this.S.m.hideKey===k)||(typeof SQ!=='undefined'&&SQ.S&&SQ.S.m&&SQ.S.m.hideKey===k)){/* waiting indoors: not on the street, only found by going inside */if(d.on){try{NPC.off(d)}catch(e){}}continue}if(k==='ellis'&&this.S.m&&this.S.m.ride){/* Ellis is riding in a vehicle: he is out of sight until he gets out */if(d.on){try{NPC.off(d)}catch(e){}}continue}if(this.prot(d)){if(d.hp<=0||(d.mode==='down'&&d.hp<=1)){d.hp=d.max||60;if(d.mode==='down'){d.mode='norm';d.goal=null;d.path=null}}else if(d.max&&d.hp<d.max)d.hp=Math.min(d.max,d.hp+.5)}/* main characters cannot die: a killed one gets back up */
    if(!d.on&&Math.hypot(p.x-plx(),p.y-ply())<460&&!Pl.in)NPC.on(d,p.x,p.y);
    if(d.on&&d.mode!=='down'&&d.mode!=='talk'&&Math.hypot(d.x-p.x,d.y-p.y)>40){d.x=p.x;d.y=p.y;d.mode='norm';d.goal=null;d.path=null}}},
  release(key){const d=this.npcOf(key);if(d){d.fixed=0;d.qmark=0;d.em=null}},
@@ -82,7 +82,7 @@ const Story={S:null,tmp:{},acc:0,
 {const ot=topNode;topNode=function(d){let q=null;try{q=Story.talk(d)}catch(e){console.warn(e)}if(q)return q;const n=ot(d);try{Story.ask(d,n)}catch(e){console.warn(e)}return n}}
 /* main characters (Maya, Gus, Rosa, Cross, Noah and the other recurring people) cannot be killed: a hit that would kill them leaves them at 1 HP, and one who is already down gets back up */
 const STORY_PROT=['vane','keller','okoye','maya','gus','rosa','dev','theo','park','cross','noah','priya','dana','ellis','whit','imani','nia','dolan','joel','walt','clerk','vale','pike','kerr','sable','ibarra','tess','jun','kit','res','loc1','loc2'];
-Story.prot=function(d){return !!(d&&d.story&&STORY_PROT.includes(d.story))};
+Story.prot=function(d){return !!(d&&d.story&&(STORY_PROT.includes(d.story)||/^sq\d+_(?!thief)/.test(d.story)))};
 {const oh=NPC.hurt;NPC.hurt=function(d,dmg,o){if(Story.prot(d)&&d.hp-dmg<=0)dmg=Math.max(0,d.hp-1);return oh.call(this,d,dmg,o)}}
 /* story NPCs hold still, with a ❗ while they are needed */
 {const oa=NPC.ai;NPC.ai=function(d,dt,lite){if(d.fixed){d.vx=d.vy=0;if(d.mode==='down')return oa.apply(this,arguments);/* knocked out: let the normal recovery run */if(d.mode!=='norm'&&d.mode!=='talk'){d.mode='norm';d.goal=null;d.path=null}if(d.qmark&&d.mode==='norm'){d.em='❗';d.emt=2}return}return oa.apply(this,arguments)}}
