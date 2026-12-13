@@ -142,7 +142,7 @@ const Prison={on:false,srv:0,h:0,c:null,fit:0,rel:{},cell:0,ffd:0,ffDay:-1,s0:''
  /* activities: optional, cost stamina, advance the clock gradually, and are capped per day so a sentence can never be skipped instantly */
  work(kind){if(!this.on)return;const a=ACT[kind],s=this.slot();if(!SLOT[s][1]){toast(s==='lock'?'Lights out. Everything is locked.':'Not available right now ('+SLOT[s][0]+').');return}
   if(PD.st<a.st){toast('You are too tired.');return}const cap=6-this.ffd;if(cap<.5){toast('The guards say: that is enough activity for today.');return}const h=Math.min(a.h,cap);PD.st-=a.st;
-  Legal.skip(h,a.n,()=>{this.ffd+=h;this.acts++;Legal.hide();if(a.pay){Eco.q(a.pay,'Prison wage');}if(kind==='gym'||kind==='hoop'){this.fit=Math.min(10,this.fit+1);PD.hp=Math.min(PD.max,PD.hp+5)}toast(a.n+' done'+(a.pay?'. Earned $'+a.pay:(kind==='read'?'. A good chapter.':'. You feel stronger.')))})},
+  Legal.skip(h,a.n,()=>{this.ffd+=h;this.acts++;Legal.hide();if(a.pay){Eco.q(a.pay,'Prison wage');}const mg=(kind==='gym'||kind==='hoop');if(mg&&(typeof Scene==='undefined'||Scene.ok())){this.fit=Math.min(10,this.fit+1);PD.hp=Math.min(PD.max,PD.hp+5)}if(!mg||typeof Scene==='undefined'||Scene.ok())toast(a.n+' done'+(a.pay?'. Earned $'+a.pay:(kind==='read'?'. A good chapter.':'. You feel stronger.')))})},
  /* ---- escorts and work detail: every routine block takes you somewhere and has real things to do ---- */
  cap(){return 6-this.ffd},
  addT(h){Legal.adv(h);this.ffd+=h},
