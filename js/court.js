@@ -99,14 +99,14 @@ const Legal={cust:null,credit:0,fh,
  evText(c){return c.charges.map(x=>{const e=x.ev,eff=e.reduce((a,y)=>a+y.s,0),lab=eff>=this.need(x.k)+20?'strong':eff>=this.need(x.k)-8?'moderate':'weak';return '• '+JCH[x.k][0]+' ['+lab+']: '+(e.length?e.map(y=>EVN[y.t]+(y.d&&y.t==='witness'?' ('+y.d.replace('Statement of ','')+')':'')).join(', '):'no evidence on file')}).join('\n')},
  nOpen(c,H){const l=this.lw(c);
   return N('The court is in session. '+c.id+': The People v. '+PD.name+'.\n\nCharges: '+this.chargeLines(c).join(', ')+'\nCounsel: '+(l?l.n+' ('+l.t+')':'none (you represent yourself)')+'\n\nHow do you plead?',
-   ['Not guilty',()=>{H.plea='ng';return this.nEvidence(c,H)}],['Guilty',()=>{H.plea='g';H.len+=14;H.why.push('You pleaded guilty, which the court noted.');return this.nEvidence(c,H)}],
+   ['Not guilty',()=>{H.plea='ng';return this.nEvidence(c,H)}],['Guilty',()=>{H.plea='g';H.len+=14;H.cred+=6;H.adm=1;H.why.push('You pleaded guilty and accepted responsibility, which the court noted.');return this.nPros(c,H)}],/* a guilty plea goes straight to the prosecution and the sentence: no evidence review, no defence, no cross-examination */
    ['Ask for a lawyer',()=>this.nLawyers(c,H)])},
  nLawyers(c,H){const ch=LAWYERS.map((l,i)=>[l.n+' - '+l.t+' - '+(l.fee?mny(this.fee(l)):'free'),()=>{this.hire(c,i);return this.nOpen(c,H)}]);ch.push(['Back',()=>this.nOpen(c,H)]);return N('The judge allows a short recess to arrange counsel. Cash: '+mny(PD.money)+'\n'+LAWYERS.map(l=>l.n+': '+l.bio).join('\n'),...ch)},
  nEvidence(c,H){const l=this.lw(c);return N('EVIDENCE BEFORE THE COURT\n'+this.evText(c)+'\n\n'+(l?l.n+': "'+['I will do what I can.','I have reviewed the file. Some of this is weak.','I know where this case is thin.','Leave the evidence to me.'][l.exp-1]+'"':'You have no lawyer to explain what this means.'),
    ['Hear the prosecution',()=>this.nPros(c,H)])},
  nPros(c,H){const tot=c.charges.reduce((a,x)=>a+x.ev.reduce((b,y)=>b+y.s,0),0),n=c.charges.reduce((a,x)=>a+x.ev.length,0);
   return N('PROSECUTION: "Your Honour, the State has '+n+' item'+(n===1?'':'s')+' of evidence. '+(tot>120?'The case is overwhelming.':tot>60?'The case is solid.':tot>20?'The case rests on limited material.':'We acknowledge the evidence is thin.')+'"',
-   ['Hear the defence',()=>this.nDef(c,H)])},
+   H.plea==='g'?['Hear the sentence',()=>this.nVerdict(c,H)]:['Hear the defence',()=>this.nDef(c,H)])},
  nDef(c,H){const l=this.lw(c),x=l?l.exp:0,hasW=c.charges.some(y=>y.ev.some(e=>e.t==='witness')),hasC=c.charges.some(y=>y.ev.some(e=>e.t==='camera'||e.t==='vehicle')),ch=[];
   const pick=(txt,fn)=>[txt,()=>{fn();return this.nQ1(c,H)}];
   if(hasW)ch.push(pick('Challenge the witnesses',()=>{H.mw=x?[1,.8,.65,.5,.35][x]:.9;H.why.push('Witness reliability was questioned.')}));
