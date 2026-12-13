@@ -212,7 +212,7 @@ const Prison={on:false,srv:0,h:0,c:null,fit:0,rel:{},cell:0,ffd:0,ffDay:-1,s0:''
  escape(){if(!this.on)return;const s=this.slot();if(!SLOT[s][1]){toast('The yard is closed.');return}
   const p=.18+this.fit*.02+(this.tip?.1:0)+(s==='work'?.03:0);
   if(NPC.rn()<p){const rem=this.rem();Legal.S().owed=Math.round(rem*10)/10;this.on=false;Jail.on=false;Legal.cust=null;Jail.add('escape');const r=Jail.R()[Jail.R().length-1];if(r){r.seen=true}PD.heat=5;NPC.lastCrime=NPC.clock;NPC.told=1;this.hud();Int.exit();Jail.arrCd=0;toast('🏃 You are over the fence! Every officer is after you.')}
-  else{this.h+=2.4;toast('Caught climbing the fence! +'+Legal.fh(2.4)+' added to your sentence.');Cell.solitary(1,()=>{this.ffd+=1})}},
+  else{this.h+=2.4;toast('Caught climbing the fence! +'+Legal.fh(2.4)+' added to your sentence.');Cell.solitary(24,()=>{this.ffd+=1})}},
  ui(el,row,btn){const S=Legal.S();el('h3',null,'⛓ Jail');if(!this.on){el('p','sm','You are not serving a sentence.'+(S.owed?' Warning: '+Legal.fh(S.owed)+' remains from an escape and will be added to your next sentence.':''));el('p','sm','Total time served: '+Legal.fh(S.served));return}
   row('Current sentence',Legal.fh(this.h));row('Time served',Legal.fh(this.srv));row('Time remaining',Legal.fh(this.rem())+(this.rem()>=24?' ('+(this.rem()/24).toFixed(1)+' days)':''));row('Current location',this.inside()?bName(Pl.in)+' · '+SLOT[this.slot()][0]:'outside (escaped)');
   row('Release information',this.done?'Sentence complete. Report to prison reception.':'Release at '+dayT(absT()+this.rem()));
