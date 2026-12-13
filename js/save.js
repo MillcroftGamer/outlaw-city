@@ -43,7 +43,7 @@ const Save={KEY:'oc_save',GEN:1,mem:null,on:false,err:0,anch:null,base:null,iv:n
  baseline(){try{this.anch=this.anchors();const B=new Map();for(const[o,c]of this.anch){const b={};for(const k of this.keysOf(o,c[0])){if(typeof o[k]!=='function')b[k]=this.fp(o[k])}B.set(o,b)}this.base=B;this.cnt=[World.blds.length,NPC.all.length,World.sites.length]}catch(e){this.base=null;console.warn('save baseline',e)}},
  diffs(){const out={b:{},n:{},s:{}};if(!this.base)return out;for(const[o,c]of this.anch){const b=this.base.get(o);if(!b)continue;let ch=null;for(const k of this.keysOf(o,c[0])){const v=o[k];if(typeof v==='function')continue;if(this.fp(v)!==b[k]){(ch||(ch={}))[k]=v===undefined?{__del:1}:v}}if(ch)out[c[0]][c[1]]=ch}return out},
  /* ---- snapshot ---- */
- blocked(){try{if(!this.base||!World.tiles)return 'no world';if((Jail.on||Legal.cust)&&!Prison.on)return 'You cannot save while being arrested or in court custody.';if(Prison.on&&!Prison.bld())return 'You cannot save right now.'}catch(e){}return null},
+ blocked(){try{if(!this.base||!World.tiles)return 'no world';if(typeof Cell!=='undefined'&&Cell.on)return 'You cannot save while locked in a cell.';if((Jail.on||Legal.cust)&&!Prison.on)return 'You cannot save while being arrested or in court custody.';if(Prison.on&&!Prison.bld())return 'You cannot save right now.'}catch(e){}return null},
  snap(){const A=this.anch,env=Env,pl={x:Pl.x,y:Pl.y,face:Pl.face,light:!!Pl.light};
   if(Pl.in){if(Prison.on&&Prison.inside())pl.pr={x:Pl.x,y:Pl.y,w:Pl.in.leg==='pwork'?1:0};else{pl.x=Pl.ox;pl.y=Pl.oy}}
   else if(Pl.veh){pl.x=Pl.veh.x!=null?Pl.veh.x:Pl.x;pl.y=Pl.veh.y!=null?Pl.veh.y:Pl.y}
