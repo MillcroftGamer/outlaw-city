@@ -21,7 +21,8 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
  door(i){const b=World.blds[i];return b?bdoor(b):null},
  tgtB(i,l){const d=this.door(i);return d?[[d[0],d[1],l]]:[]},
  at(i,r){const b=World.blds[i];return !b||Story.atDoor(b,r||80)},
- tgtN(k,l){const p=Story.S.pos[k];return p&&Story.has(k)?[[p.x,p.y,l]]:[]},
+ /* the arrow for a person: where they are, or for a quest giver whose body is not in the world right now, where they always stand */
+ tgtN(k,l){const p=Story.S.pos[k];if(p)return[[p.x,p.y,l]];const m=/^sq(\d+)_giver$/.exec(k);if(m){const q=this.def(+m[1]),h=q&&this.home(q);if(h)return[[h.p.x,h.p.y,l]]}return[]},
  spotAt(i,j){const d=this.door(i);return d?Story.spotNear(d[0],d[1]+4,j|0):Story.spot(260,420)},
  /* the place where a quest giver stands (always the same for a given world) */
  home(q){const bi=this.bpick(q.hp,q.id*7+3);return bi>=0?{bi,p:this.spotAt(bi,0)}:null},
