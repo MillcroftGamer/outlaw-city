@@ -342,3 +342,5 @@ for(const q of SQD){const keys=['giver'].concat(Object.keys(q.T||{}).filter(k=>k
 /* passengers and extra people use keys without a handler of their own: give them a polite line */
 for(let n=0;n<3;n++)Story.T['sq16_p'+n]=function(){return wd('"Please hurry, I am late."',lv)};
 }
+/* side quest select: same water rescue as the mission select */
+{const oj=SQ.jump;SQ.jump=function(){const r=oj.apply(this,arguments);try{outOfWater();setTimeout(outOfWater,700)}catch(e){}return r}}

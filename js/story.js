@@ -115,3 +115,8 @@ Story.A1=[]; /* chapter 1 lives in js/story-ch1.js */
 Story.ML=Story.A1;
 /* run the missions while the game is being played */
 {const ou=Legal.update;Legal.update=function(dt){try{Story.update(dt)}catch(e){console.warn('story',e)}return ou.apply(this,arguments)}}
+/* after a mission jump (Settings > Story), if you were dropped in water, move you to the nearest dry ground */
+const outOfWater=()=>{if(Pl.in||Pl.veh||!World.hit(Pl.x-5,Pl.y-5,10,5))return;const cx=Pl.x/TS|0,cy=Pl.y/TS|0;
+ for(let r=1;r<=40;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const tx=cx+dx,ty=cy+dy;if(tx<2||ty<2||tx>=W-2||ty>=H-2)continue;const x=tx*TS+TS/2,y=ty*TS+TS/2;
+  if(!World.hit(x-5,y-5,10,5)&&!NPC.blocks(x,y)){Pl.x=x;Pl.y=y;Pl.vx=Pl.vy=0;try{Cam.snap=true}catch(e){}return}}};
+{const oj=Story.jump;Story.jump=function(){const r=oj.apply(this,arguments);try{outOfWater();setTimeout(outOfWater,700)}catch(e){}return r}}
