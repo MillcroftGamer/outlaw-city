@@ -52,7 +52,8 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
  repLabel(){const r=PD.rep;return (r<=-60?'Feared':r<=-25?'Notorious':r<25?'Unknown':r<60?'Respected':'Beloved')+' ('+(r>0?'+':'')+Math.round(r)+')'},
  nearShop(){let b=null,bd=1e9;for(const s of this.shops){const q=Math.hypot(s.dx-Pl.x,s.dy-Pl.y);if(q<bd){bd=q;b=s}}return b},
  runAway(d,dm){damage(dm,d);d.cool=this.clock+3;d.pace=1;if(d.type==='crim'){d.mug=1;d.ft=12}return null},
- pace(d){const c=d.type==='police'&&typeof Legal!=='undefined'?(Legal.S().caught|0):0;return(Pl.run?135:85)*1.025*(1+.025*c)/d.spd},
+ pace(d){if(d.type==='police')return POLICE_CHASE_SPEED/d.spd;
+  return d.pace?(Pl.run?135:PLAYER_WALK_SPEED)*1.025/d.spd:1.4},
  armed(){const it=ITEMS[heldId()];return !!(it&&it.type==='weapon')},
  confiscate(){PD.inv.forEach((s,i)=>{if(s&&ITEMS[s.id].type==='weapon')PD.inv[i]=null});PD.eq.weapon=null;invChanged()},
  init(){this.all=[];this.act=[];this.q=[];this.clock=0;this.tm=0;this.lastCrime=-99;this.lastRep=-99;this.told=0;this.sales=0;this.chats=0;
@@ -197,7 +198,7 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
     if(d.host){if(cl>d.cd){if(typeof Cmb!=='undefined')damage(Cmb.npcDmg(d),d);else damage(6);d.cd=cl+1.1}}
     else if(cl>d.cool&&!Pl.veh){d.cool=cl+14;if(d.type==='police'&&!d.mug&&!d.warn&&PD.heat>0&&typeof Legal!=='undefined'){const L=Legal.S();L.caught=(L.caught|0)+1;if(L.caught>=10){toast('🚔 Caught 10 times.');d.mug=0;d.warn=0;Dlg.lock=1;Dlg.open(d,N('Officer '+d.name+': "Ten times is enough. You are done running. Turn around and put your hands behind your back. You are under arrest."',['Comply',()=>{Dlg.lock=0;try{Jail.arrCd=0;Jail.add('resist');if(Legal.canArrest())Legal.arrest(d);else PD.heat=Math.max(PD.heat,2)}catch(e){}return null}]));return}}const n=d.mug?mugNode(d):d.warn?warnNode(d):arrestNode(d);d.mug=0;d.warn=0;Dlg.open(d,n)}
     return}
-   d.rp-=dt;if(d.rp<=0||!d.goal){d.rp=.8;this.goTo(d,Pl.x,Pl.y);d.goal=1}this.follow(d,dt,d.pace?this.pace(d):1.4)}},
+   d.rp-=dt;if(d.rp<=0||!d.goal){d.rp=.8;this.goTo(d,Pl.x,Pl.y);d.goal=1}this.follow(d,dt,this.pace(d))}},
  ai(d,dt,lite){const cl=this.clock;if(d.em&&(d.emt-=dt)<=0)d.em=null;
   if(d.mode==='down'){if((d.dt-=dt)<=0){d.hp=Math.max(25,d.hp*.5|0);d.mode='norm';d.goal=null}return}
   if(d.mode==='talk')return;

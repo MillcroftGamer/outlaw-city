@@ -18,7 +18,7 @@ const Raid={ph:null,t:0,b:null,cops:[],ds:[],bang:0,
   if(this.ph==='break'){this.t-=dt;const k=Math.floor((3.2-this.t)/1.0);if(k>this.bang){this.bang=k;this.sfx('break');toast('💥 BANG!')}if(this.t<=0){b.lock=0;toast('The door splinters open!');this.spawn()}return}
   if(this.ph==='inside'){const cl=NPC.clock;for(const c of this.cops){if(c.d.mode==='down'||c.d.hp<=0){c.o.px.mode='down';c.o.px.vx=c.o.px.vy=0;continue}const o=c.o,px=o.px,cx=o.x+6,cy=o.y+14,dx=Pl.x-cx,dy=Pl.y-cy,dist=Math.hypot(dx,dy);
     if(dist<18){px.vx=px.vy=0;px.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');if(cl>c.d.cool&&cl>c.cd&&!Dlg.d&&state==='play'){c.cd=cl+14;c.d.cool=cl+14;try{Dlg.open(c.d,arrestNode(c.d))}catch(e){}}continue}
-    const sp=78*dt,ux=dx/dist,uy=dy/dist;let best=null,bs=1e9;
+    const sp=POLICE_CHASE_SPEED*dt,ux=dx/dist,uy=dy/dist;let best=null,bs=1e9;
     for(const[ax,ay]of[[ux,uy],[ux,0],[0,uy],[uy,-ux],[-uy,ux],[-ux,-uy]]){const m=Math.hypot(ax,ay);if(m<.2)continue;const nx=cx+ax/m*sp,ny=cy+ay/m*sp;if(Int.hit(nx-5,ny-5,10,5))continue;const s=Math.hypot(Pl.x-nx,Pl.y-ny);if(s<bs){bs=s;best={nx,ny,ax,ay}}}
     if(best){const mv=Math.hypot(best.nx-cx,best.ny-cy);c.st=(bs>dist-.01)?c.st+dt:0;px.vx=best.ax;px.vy=best.ay;px.face=Math.abs(best.ax)>Math.abs(best.ay)?(best.ax>0?'r':'l'):(best.ay>0?'d':'u');px.anim=(px.anim||0)+dt*8;o.x=best.nx-6;o.y=best.ny-14;px.x=best.nx;px.y=best.ny;if(c.st>1.5){const f=Int.free(12,14);if(f){o.x=f[0];o.y=f[1];px.x=f[0]+6;px.y=f[1]+14}c.st=0}}}}},
  /* when you step outside, the officers who were after you wait at the door */

@@ -27,11 +27,11 @@ function update(dt){
  const sh=K.ShiftLeft||K.ShiftRight,ax=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),ay=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),len=Math.hypot(ax,ay),want=len>0;
  if(PD.st<=0&&!Pl.exh){Pl.exh=true;toast('Out of breath! Stop sprinting to recover')}else if(Pl.exh&&PD.st>=20)Pl.exh=false;
  Pl.run=want&&!!sh&&!Pl.exh&&!Pl.crouch&&!(typeof Cmb!=='undefined'&&Cmb.blk>0);if(Pl.sit&&want)standUp();
- const tg=want?(Pl.run?135:85)*(Pl.crouch?.55:1)*(typeof Cmb!=='undefined'?Cmb.spdMul():1)*Surv.spd():0,ac=(want?650:800)*dt;
+ const tg=want?(Pl.run?135:PLAYER_WALK_SPEED)*(Pl.crouch?.55:1)*(typeof Cmb!=='undefined'?Cmb.spdMul():1)*Surv.spd():0,ac=(want?650:800)*dt;
  Pl.vx=appr(Pl.vx,want?ax/len*tg:0,ac);Pl.vy=appr(Pl.vy,want?ay/len*tg:0,ac);
  if(Pl.vx&&!movePl(Pl.vx*dt,0))Pl.vx=0;if(Pl.vy&&!movePl(0,Pl.vy*dt))Pl.vy=0;
  const sp=Math.hypot(Pl.vx,Pl.vy);Pl.moving=sp>6;
- if(Pl.moving){Pl.anim+=dt*sp/85*(Pl.run?1.1:1);PD.stats.dist+=sp*dt/TS;Pl.idle=0}else Pl.idle+=dt;
+ if(Pl.moving){Pl.anim+=dt*sp/PLAYER_WALK_SPEED*(Pl.run?1.1:1);PD.stats.dist+=sp*dt/TS;Pl.idle=0}else Pl.idle+=dt;
  if(want)Pl.face=Math.abs(ax)>=Math.abs(ay)&&ax?(ax>0?'r':'l'):(ay>0?'d':'u');
  if(Pl.run&&sp>10){PD.st=Math.max(0,PD.st-20*Surv.drain()*dt);Pl.stDelay=.8}else{Pl.stDelay=Math.max(0,Pl.stDelay-dt);if(!Pl.stDelay)PD.st=Math.min(PD.smax,PD.st+(Pl.moving?12:22)*Surv.regen()*dt)}
  PD.stats.time+=dt;Pl.noHit+=dt;

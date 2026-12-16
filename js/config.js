@@ -1,5 +1,6 @@
 'use strict';
 /* ===== CONFIG / UTIL ===== */
+const PLAYER_WALK_SPEED=85,POLICE_CHASE_SPEED=PLAYER_WALK_SPEED*1.05;
 const TS=16,W=512,H=512,CH=32,HC=128,HW=64;
 const T={GRASS:0,WATER:1,ROAD:2,WALK:3,BRIDGE:4,FIELD:5,CONC:6,DIRT:7,FOREST:8};
 const RN=['City','Suburb','Forest','Farmland','Industrial','Rural town'];
