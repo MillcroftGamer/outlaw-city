@@ -49,7 +49,7 @@ const Veh={
   o.spd=0;const c=Math.cos(o.ang),s=Math.sin(o.ang),hz=Math.abs(c)>=Math.abs(s),L=t.len,cd=hz?[[0,10],[0,-18],[-L-6,-2],[L+6,-2]]:[[14,-6],[-14,-6],[0,10],[0,-L-12]];let px=o.x,py=o.y+10;
   for(const[dx,dy]of cd){const x=o.x+dx,y=o.y+dy;if(!World.hit(x-5,y-5,10,5)&&!Dyn.hit(x-5,y-5,10,5)){px=x;py=y;break}}
   const r=hz?{x:o.x-L,y:o.y-8,w:2*L,h:8}:{x:o.x-6,y:o.y-Math.round(L*1.3),w:12,h:Math.round(L*1.3)};this.park(o,r);
-  Pl.veh=null;o.drv=false;o.door=.35;Pl.x=px;Pl.y=py;Pl.vx=Pl.vy=0;Pl.face='d';if(typeof Aud!=='undefined')Aud.engineOff();toast('You step out.')},
+  Pl.veh=null;this.skidding=false;o.drv=false;o.door=.35;Pl.x=px;Pl.y=py;Pl.vx=Pl.vy=0;Pl.face='d';if(typeof Aud!=='undefined')Aud.engineOff();toast('You step out.')},
  refuel(o,p){const t=this.t(o),c=this.cost(o);if(o.fuel>=t.fuel-.5){toast('The tank is already full.');return}
   const fm=Eco.fuelMulHere();if(PD.money<c){const u=Math.floor(PD.money/(.6*fm));if(u<1){toast('Not enough money for fuel');return}Eco.spend(Math.ceil(u*.6*fm),'Fuel: '+t.n);o.fuel+=u;toast('You add '+u+' units of fuel with your last cash.');return}
   Eco.spend(c,'Fuel: '+t.n);o.fuel=t.fuel;toast('Tank filled for $'+c)},
@@ -82,7 +82,8 @@ const Veh={
   if(Math.abs(o.spd)>35)for(const d of NPC.act){if(d.mode==='down')continue;if(Math.hypot(d.x-o.x,d.y-(o.y-4))<11){NPC.hurt(d,Math.abs(o.spd)/4|0);d.vx=c*90;d.vy=s*90;o.spd*=.7}}
   o.fuel=Math.max(0,o.fuel-Math.abs(o.spd)*dt*.0018*(t.burn||1)*(1+.08*eng));if(o.fuel<=0&&!o.dry){o.dry=1;toast('Out of fuel! Find a pump or use a Fuel Can (R when you step out).')}if(o.fuel>0)o.dry=0;
   /* tyre marks + exhaust */
-  this.fxT=(this.fxT||0)-dt;if(this.fxT<=0){this.fxT=.07;const sk=Math.abs(o.spd)>55&&(brk||hb||(Math.abs(steer)&&Math.abs(o.spd)>t.top*.8&&!road));if(sk)this.skids.push({x:o.x-c*6,y:o.y-3-s*6,t:5});
+  this.fxT=(this.fxT||0)-dt;if(this.fxT<=0){this.fxT=.07;const sk=Math.abs(o.spd)>55&&(brk||hb||(Math.abs(steer)&&Math.abs(o.spd)>t.top*.8&&!road));if(sk){this.skids.push({x:o.x-c*6,y:o.y-3-s*6,t:5});if(!this.skidding&&Sfx.level('skid'))Aud.skid()}
+   this.skidding=!!sk;
    if(acc>0&&alive&&Math.abs(o.spd)<t.top*.85||dmf<.4)this.puff(o.x-c*(t.len-2),o.y-5,dmf<.4?'#555':'rgba(160,160,160,.7)')}
   Pl.x=o.x;Pl.y=o.y;Pl.moving=false;Pl.key=o.y;o.key=o.y;PD.stats.dist+=Math.abs(o.spd)*dt/TS;Pl.face=Math.abs(c)>=Math.abs(s)?(c>0?'r':'l'):(s>0?'d':'u');
   if(PD.hp<=0){Veh.exit2()}},

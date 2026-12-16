@@ -16,11 +16,21 @@ const Mus={ac:null,bus:null,rain:null,rg:null,step:0,bar:0,next:0,mood:'',iv:nul
    if(PD.heat>0)return'danger'}catch(e){}
   return Env.t>=20||Env.t<5.5?'night':'day'},
  on(){return Cfg.music!==false},
- init(){if(this.ac)return true;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;const a=this.ac=new A();if(a.destination&&a._m){a._m._mus=1}this.bus=a.createGain();this.bus.gain.value=0;this.bus.connect(a.destination);
+ init(){if(this.ac)return true;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;const a=this.ac=new A();this.bus=a.createGain();this.bus.gain.value=0;this.bus.connect(a.destination);
   /* rain: looped noise through a band filter */
   const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-  const s=a.createBufferSource();s.buffer=b;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;this.rg=a.createGain();this.rg.gain.value=0;s.connect(f);f.connect(this.rg);this.rg.connect(a.destination);s.start();
-  try{UIP.vol()}catch(e){}this.noise=b;this.next=a.currentTime+.2;this.iv=setInterval(()=>this.tick(),90);return true}catch(e){return false}},
+  this.noise=b;this.rg=this.rainSound(true).gain;
+  this.next=a.currentTime+.2;this.iv=setInterval(()=>this.tick(),90);return true}catch(e){return false}},
+ rainSound(loop){
+  const a=this.ac,s=a.createBufferSource(),f=a.createBiquadFilter(),gain=a.createGain();
+  s.buffer=this.noise;s.loop=loop;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;gain.gain.value=0;
+  s.connect(f);f.connect(gain);gain.connect(Sfx.output(a,'rain'));s.start();return {source:s,gain}
+ },
+ previewRain(){
+  if(!this.init())return;const a=this.ac;if(a.state==='suspended')a.resume();
+  const {source,gain}=this.rainSound(false),n=a.currentTime;
+  gain.gain.setTargetAtTime(.12,n,.05);gain.gain.setTargetAtTime(0,n+.95,.08);source.stop(n+1.45)
+ },
  /* one soft voice */
  tone(t,hz,dur,type,vol,att,lp){const a=this.ac,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type=type;o.frequency.value=hz;f.type='lowpass';f.frequency.value=lp||1800;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f);f.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dur+.05)},
@@ -30,7 +40,7 @@ const Mus={ac:null,bus:null,rain:null,rg:null,step:0,bar:0,next:0,mood:'',iv:nul
  /* schedule everything that falls in the next 0.4 seconds */
  tick(){const a=this.ac;if(!a)return;const on=this.on()&&!document.hidden&&state!=='dead';
   const tg=on?Math.max(0,Math.min(1,Cfg.musVol===undefined?.5:Cfg.musVol))*.5:0;this.bus.gain.setTargetAtTime(tg,a.currentTime,.4);
-  const rn=(typeof Env!=='undefined'&&Cfg.sfx!==false&&state==='play'?Math.min(1,Env.rain||0):0)*.12*(Cfg.sfxVol===undefined?1:Cfg.sfxVol);this.rg.gain.setTargetAtTime(rn,a.currentTime,.8);
+  const rn=(typeof Env!=='undefined'&&state==='play'?Math.min(1,Env.rain||0):0)*.12;this.rg.gain.setTargetAtTime(rn,a.currentTime,.8);
   if(!on){this.next=Math.max(this.next,a.currentTime+.1);return}
   if(a.currentTime>this.next+1)this.next=a.currentTime+.1;
   while(this.next<a.currentTime+.4){const m=this.P[this.mood||'day'],e=60/m.bpm/2;this.play(this.next,e);this.next+=e;this.step++}},

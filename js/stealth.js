@@ -61,6 +61,7 @@ const Stealth={on:false,crouch:false,_burst:0,hid:null,hidden:false,lit:false,en
    if(old>=12&&a<12&&(d.peak||0)>=45){d.calmT=2.5;d.peak=0;if(d.mode==='norm'){d.em='😌';d.emt=1.5}}else if(a<12&&old<12)d.peak=0;
    if(d.mode==='chase'&&!vis&&cl-(d.seenT||0)>9&&a<45){d.mode='norm';d.host=0;d.goal=null;d.mug=0;d.warn=0;d.em='🔍';d.emt=1.5;d.wt=2}
    const stt=this.state(d);if(stt&&(!top||stt.k>top.k))top=stt}
+  if(!Pl.veh&&top&&top.k===4&&(!this.top||this.top.k!==4)&&Sfx.level('spot'))Cmb.sfx('spot');
   this.top=top},
  hostileType(d){const T=d.type;if(T==='police'||T==='guard'||T==='crim')return true;if(typeof Fac!=='undefined'&&Fac.on&&d.fac&&Fac.rep(d.fac)<-20)return true;return false},
  /* how many hostile NPCs are currently aware (for missions) */

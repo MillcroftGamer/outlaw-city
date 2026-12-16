@@ -64,18 +64,30 @@ DR.busstop=function(g,o){const x=Math.round(o.x),y=Math.round(o.y);sh(g,x,y,12);
 AC.busstop=function(o){const st=Transport.near(o.x,o.y);return{n:'Bus Stop'+(st?' · '+st.n:''),a:[E_('Timetable / Take the bus',()=>{Dlg.d=null;Dlg.title='Bus stop';Dlg.go(Transport.menu(st));show('dlg')})]}};
 /* ===== VEHICLE AUDIO (WebAudio synthesis, honours the Sound effects setting) ===== */
 const Aud={eo:null,sirn:null,hc:0,ctx(){if(Cfg.sfx===false)return null;try{if(!Cmb.ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;Cmb.ac=new A()}const a=Cmb.ac;if(a.state==='suspended')a.resume();return a}catch(e){return null}},
- engineOn(o){const a=this.ctx();if(!a)return;this.engineOff();const t=Veh.t(o),g=a.createGain(),f=a.createBiquadFilter(),o1=a.createOscillator(),o2=a.createOscillator();f.type='lowpass';f.frequency.value=700;g.gain.value=0;
-  const cls=t.cls;o1.type=cls==='moto'?'sawtooth':cls==='bus'||cls==='truck'||cls==='constr'||cls==='tractor'?'square':'sawtooth';o2.type='triangle';o1.connect(f);o2.connect(f);f.connect(g);g.connect(a.destination);o1.start();o2.start();
-  const base=cls==='moto'?90:cls==='bus'||cls==='truck'?42:cls==='tractor'||cls==='constr'?34:cls==='van'?52:60,mul=cls==='moto'?2.2:cls==='tractor'?1.2:1.7;this.eo={a,g,f,o1,o2,base,mul,cls}},
+ engineOn(o){const a=this.ctx();if(!a)return;this.engineOff();this.eo=this.engineSound(a,Veh.t(o).cls)},
+ engineSound(a,cls){const g=a.createGain(),f=a.createBiquadFilter(),o1=a.createOscillator(),o2=a.createOscillator();f.type='lowpass';f.frequency.value=700;g.gain.value=0;
+  o1.type=cls==='moto'?'sawtooth':cls==='bus'||cls==='truck'||cls==='constr'||cls==='tractor'?'square':'sawtooth';o2.type='triangle';o1.connect(f);o2.connect(f);f.connect(g);g.connect(Sfx.output(a,'engine'));o1.start();o2.start();
+  const base=cls==='moto'?90:cls==='bus'||cls==='truck'?42:cls==='tractor'||cls==='constr'?34:cls==='van'?52:60,mul=cls==='moto'?2.2:cls==='tractor'?1.2:1.7;return {a,g,f,o1,o2,base,mul,cls}},
  engineOff(){const e=this.eo;if(!e)return;try{e.g.gain.setTargetAtTime(0,e.a.currentTime,.05);e.o1.stop(e.a.currentTime+.3);e.o2.stop(e.a.currentTime+.3)}catch(x){}this.eo=null},
  update(dt){let e=this.eo;if(e&&(!Pl.veh||Cfg.sfx===false)){this.engineOff();e=null}if(!e&&Pl.veh&&Cfg.sfx!==false){this.engineOn(Pl.veh);e=this.eo}if(e&&Pl.veh){const o=Pl.veh,t=Veh.t(o),r=Math.min(1,Math.abs(o.spd)/t.top),th=(K.KeyW||K.ArrowUp||K.KeyS||K.ArrowDown)?1:0,gear=Math.min(5,Math.floor(r*5.2)),gr=r*5.2-gear,rpm=.25+(o.fuel<=0||o.hp<=0?0:gr*.75+th*.1);
    const fr=e.base*(1+rpm*e.mul*2.2),n=e.a.currentTime;e.o1.frequency.setTargetAtTime(fr,n,.04);e.o2.frequency.setTargetAtTime(fr*.5,n,.04);e.f.frequency.setTargetAtTime(380+rpm*900,n,.05);e.g.gain.setTargetAtTime(o.fuel<=0||o.hp<=0||o.stall>0?0:.035+th*.025,n,.05)}
   /* sirens of nearby emergency vehicles */
   let sr=false;for(const c of Traf.l)if(c.sir&&Math.hypot(c.x-Pl.x,c.y-Pl.y)<320){sr=true;break}this.siren(sr)},
- siren(on){const a=this.ctx();if(!a){this.sirn=null;return}if(on&&!this.sirn){const o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();o.type='sine';o.frequency.value=800;l.frequency.value=.9;lg.gain.value=220;l.connect(lg);lg.connect(o.frequency);g.gain.value=.025;o.connect(g);g.connect(a.destination);o.start();l.start();this.sirn={o,l,g,a}}
-  else if(!on&&this.sirn){try{this.sirn.g.gain.setTargetAtTime(0,this.sirn.a.currentTime,.1);this.sirn.o.stop(this.sirn.a.currentTime+.5);this.sirn.l.stop(this.sirn.a.currentTime+.5)}catch(e){}this.sirn=null}},
- tone(f,d,ty,v,sl){const a=this.ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type=ty||'square';o.frequency.setValueAtTime(f,n);if(sl)o.frequency.exponentialRampToValueAtTime(sl,n+d);g.gain.setValueAtTime(v||.05,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+d+.02)},
- noise(d,v,fc){const a=this.ctx();if(!a)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||1200;g.gain.value=v||.15;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()},
- horn(o){if(this.hc>Date.now())return;this.hc=Date.now()+260;const t=o&&o.vt!=null?VT[o.vt]:null,cls=t?t.cls:'car',f=cls==='bus'||cls==='truck'?210:cls==='moto'?520:cls==='emerg'?440:360;this.tone(f,.28,'square',.05);this.tone(f*1.26,.28,'square',.04)},
- crash(im){this.noise(.25+Math.min(.3,im/400),Math.min(.3,.08+im/500),600+im*4);this.tone(90,.18,'sawtooth',.05,40)},
- skid(){this.noise(.18,.05,3000)},ding(){this.tone(880,.16,'sine',.04);setTimeout(()=>this.tone(660,.2,'sine',.04),160)}};
+ sirenSound(a){const o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();o.type='sine';o.frequency.value=800;l.frequency.value=.9;lg.gain.value=220;l.connect(lg);lg.connect(o.frequency);g.gain.value=.025;o.connect(g);g.connect(Sfx.output(a,'siren'));o.start();l.start();return {o,l,g,a}},
+ preview(k){
+  const a=this.ctx();if(!a)return;const n=a.currentTime;
+  if(k==='engine'){
+   const e=this.engineSound(a,'car');
+   for(const [o,f] of [[e.o1,120],[e.o2,60]]){o.frequency.setValueAtTime(f,n);o.frequency.linearRampToValueAtTime(f*1.8,n+.65);o.stop(n+1)}
+   e.g.gain.setTargetAtTime(.05,n,.04);e.g.gain.setTargetAtTime(0,n+.7,.05)
+  }else{
+   const s=this.sirenSound(a);s.g.gain.setTargetAtTime(0,n+1,.05);s.o.stop(n+1.3);s.l.stop(n+1.3)
+  }
+ },
+ siren(on){if(on&&Cfg.sfx!==false){if(!this.sirn){const a=this.ctx();if(a)this.sirn=this.sirenSound(a)}}
+  else if(this.sirn){try{this.sirn.g.gain.setTargetAtTime(0,this.sirn.a.currentTime,.1);this.sirn.o.stop(this.sirn.a.currentTime+.5);this.sirn.l.stop(this.sirn.a.currentTime+.5)}catch(e){}this.sirn=null}},
+ tone(key,f,d,ty,v,sl){const a=this.ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type=ty||'square';o.frequency.setValueAtTime(f,n);if(sl)o.frequency.exponentialRampToValueAtTime(sl,n+d);g.gain.setValueAtTime(v||.05,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(Sfx.output(a,key));o.start(n);o.stop(n+d+.02)},
+ noise(key,d,v,fc){const a=this.ctx();if(!a)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||1200;g.gain.value=v||.15;s.buffer=b;s.connect(f);f.connect(g);g.connect(Sfx.output(a,key));s.start()},
+ horn(o){if(this.hc>Date.now())return;this.hc=Date.now()+260;const t=o&&o.vt!=null?VT[o.vt]:null,cls=t?t.cls:'car',f=cls==='bus'||cls==='truck'?210:cls==='moto'?520:cls==='emerg'?440:360;this.tone('horn',f,.28,'square',.05);this.tone('horn',f*1.26,.28,'square',.04)},
+ crash(im){this.noise('crash',.25+Math.min(.3,im/400),Math.min(.3,.08+im/500),600+im*4);this.tone('crash',90,.18,'sawtooth',.05,40)},
+ skid(){this.noise('skid',.18,.05,3000)},ding(){this.tone('ding',880,.16,'sine',.04);setTimeout(()=>this.tone('ding',660,.2,'sine',.04),160)}};

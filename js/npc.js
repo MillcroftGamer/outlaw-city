@@ -192,7 +192,11 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
    else{if(!d.goal){this.goTo(d,d.tx,d.ty);d.goal=1}this.follow(d,dt,1.25)}
    if(d.ft<=0&&d.mode==='inv'){d.mode='norm';d.goal=null;d.wt=1}return}
   if(m==='chase'){const dx=Pl.x-d.x,dy=Pl.y-d.y,dist=Math.hypot(dx,dy);
-   if(d.warn&&!d.host&&!d.mug&&PD.heat<=0&&!this.armed())d.warn=0;
+   if(d.warn&&!this.armed()){
+    d.warn=0;
+    /* Only police can turn a cancelled warning into a wanted-level arrest. */
+    if(d.type!=='police'&&!d.host&&!d.mug)d.ft=0
+   }
    if((!d.host&&!d.warn&&!d.mug&&PD.heat<=0)||dist>450||d.ft<=0){d.pace=0;d.mode='norm';d.goal=null;d.wt=1;d.mug=0;d.warn=0;return}
    if(dist<22){this.move(d,0,0,0,dt);d.face=this.fdir(dx,dy);
     if(d.host){if(cl>d.cd){if(typeof Cmb!=='undefined')damage(Cmb.npcDmg(d),d);else damage(6);d.cd=cl+1.1}}

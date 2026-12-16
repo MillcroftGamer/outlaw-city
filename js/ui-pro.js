@@ -3,16 +3,48 @@
    Notifications, menus, settings, inventory/character/missions/map screens, prompts.
    Everything here reads the existing game systems; nothing is duplicated. */
 for(const[k,v]of Object.entries({look:'classic',vol:.8,sfxVol:1,musVol:.5,music:true,ui:1,bri:1,fx:2,cams:9,hints:true}))if(Cfg[k]===undefined)Cfg[k]=v;
+/* Each sound has one gain per context, after its own envelope and before the master.
+   Rain shares the music context but follows the sound effects controls. */
+const Sfx={
+ groups:{
+  'Vehicles':{engine:'Car engine',crash:'Car crash',horn:'Horn',siren:'Sirens',skid:'Tyre skid',ding:'Bus & taxi chime'},
+  'Rain & world':{rain:'Rain',alert:'Police alert',spot:'Spotted',break:'Breaking',smash:'Object smash'},
+  'Combat':{punch:'Punch',swing:'Swing',stab:'Stab',hit:'Hit',hurt:'Taking damage',block:'Block',parry:'Parry',dodge:'Dodge',throw:'Throw',shot:'Gunshot',shotgun:'Shotgun',reload:'Reload',empty:'Empty click',zap:'Zap',spray:'Spray'}
+ },
+ gains:[],
+ level(k){return Cfg.sfx===false?0:Cfg.sfxVol*Cfg.effectVol[k]},
+ output(a,k){
+  const existing=this.gains.find(e=>e.key===k&&e.node.context===a);
+  if(existing)return existing.node;
+  const node=a.createGain();node.gain.value=this.level(k);node.connect(a.destination);
+  this.gains.push({key:k,node});return node
+ },
+ apply(){for(const {key,node} of this.gains)node.gain.value=this.level(key)},
+ preview(k){
+  if(!Cfg.vol||!this.level(k)){toast(Cfg.sfx===false?'Turn on sound effects to test.':!Cfg.vol?'Turn up the master volume.':!Cfg.sfxVol?'Turn up the sound effects volume.':'Turn up this effect to test it.');return}
+  if(k==='rain')Mus.previewRain();
+  else if(k==='engine'||k==='siren')Aud.preview(k);
+  else if(k==='crash')Aud.crash(90);
+  else if(k==='horn')Aud.horn();
+  else if(k==='ding'||k==='skid')Aud[k]();
+  else Cmb.sfx(k)
+ }
+};
+/* These two cues were previously silent in play. Keep them opt-in. */
+Cfg.effectVol=Object.assign({skid:0,spot:0},Cfg.effectVol);
+for(const group of Object.values(Sfx.groups))for(const k of Object.keys(group)){
+ const v=Cfg.effectVol[k];if(!Number.isFinite(v)||v<0||v>1)Cfg.effectVol[k]=1
+}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const UIP={gains:[],pend:null,
  classic:false,
  apply(){this.classic=Cfg.look==='classic';try{const m=$('cssModern'),c=$('cssClassic');if(m&&c){m.media=this.classic?'not all':'all';c.media=this.classic?'all':'not all'}document.body.classList.toggle('classic',this.classic)}catch(e){}try{document.documentElement.style.setProperty('--ui',this.classic?1:Cfg.ui);cv.style.filter=Cfg.bri===1?'':'brightness('+Cfg.bri+')';$('tip').style.display=Cfg.hints?'':'none'}catch(e){}this.vol()},
- vol(){for(const g of this.gains){try{g.gain.value=Cfg.vol*(g._mus?1:(Cfg.sfxVol===undefined?1:Cfg.sfxVol))}catch(e){}}},
+ vol(){for(const g of this.gains)g.gain.value=Cfg.vol;Sfx.apply()},
  cf:false,closeConfirm(){if(!this.cf)return false;this.cf=false;$('confirm').classList.remove('on');return true},
  confirm(title,msg,yes,yl){$('cfT').textContent=title;$('cfM').textContent=msg;$('cfY').textContent=yl||'Yes';$('cfY').onclick=()=>{this.closeConfirm();yes()};$('cfN').onclick=()=>this.closeConfirm();this.cf=true;$('confirm').classList.add('on')}};
 /* ---- master volume: every AudioContext routes through one gain node ---- */
 (function(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
- class M extends A{constructor(...a){super(...a);try{const g=super.createGain();g.gain.value=Cfg.vol*(Cfg.sfxVol===undefined?1:Cfg.sfxVol);g.connect(super.destination);this._m=g;UIP.gains.push(g)}catch(e){}}get destination(){return this._m||super.destination}}
+ class M extends A{constructor(...a){super(...a);try{const g=super.createGain();g.gain.value=Cfg.vol;g.connect(super.destination);this._m=g;UIP.gains.push(g)}catch(e){}}get destination(){return this._m||super.destination}}
  window.AudioContext=M})();
 /* ---- notifications ---- */
 const Note={max:4,list:[],
@@ -48,9 +80,9 @@ UIP.pause=function(){const m=$('pmenu');m.innerHTML='';
 UIP.tab='Display';
 UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],tb=$('setTabs');tb.innerHTML='';
  for(const t of T){const b=document.createElement('button');b.textContent=t;if(t===this.tab)b.className='pri';b.onclick=()=>{this.tab=t;this.storyPick=0;this.settings()};tb.appendChild(b)}
- const B=$('setBody');B.innerHTML='';
- const row=(l,h,c)=>{const r=document.createElement('div');r.className='srow';const s=document.createElement('span');s.innerHTML=esc(l)+(h?'<small>'+esc(h)+'</small>':'');r.appendChild(s);const w=document.createElement('div');w.style.cssText='display:flex;align-items:center;gap:8px';[].concat(c).forEach(x=>w.appendChild(x));r.appendChild(w);B.appendChild(r)};
- const rng=(k,min,max,st,fmt,after)=>{const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=st;i.value=Cfg[k];const v=document.createElement('b');v.textContent=fmt(Cfg[k]);i.oninput=()=>{Cfg[k]=+i.value;v.textContent=fmt(Cfg[k]);saveCfg();UIP.apply();after&&after()};return[i,v]};
+ const B=$('setBody');B.innerHTML='';B.classList.toggle('audio',this.tab==='Audio');
+ const row=(l,h,c,parent=B)=>{const r=document.createElement('div');r.className='srow';const s=document.createElement('span');s.innerHTML=esc(l)+(h?'<small>'+esc(h)+'</small>':'');r.appendChild(s);const w=document.createElement('div');w.style.cssText='display:flex;align-items:center;gap:8px';[].concat(c).forEach(x=>w.appendChild(x));r.appendChild(w);parent.appendChild(r)};
+ const rng=(k,min,max,st,fmt,values=Cfg)=>{const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=st;i.value=values[k];const v=document.createElement('b');v.textContent=fmt(values[k]);i.oninput=()=>{values[k]=+i.value;v.textContent=fmt(values[k]);saveCfg();UIP.apply()};return[i,v]};
  const chk=(get,set)=>{const i=document.createElement('input');i.type='checkbox';i.checked=get();i.onchange=()=>{set(i.checked);saveCfg();UIP.apply()};return i};
  const sel=(opts,get,set)=>{const s=document.createElement('select');for(const[v,l]of opts){const o=document.createElement('option');o.value=v;o.textContent=l;s.appendChild(o)}s.value=get();s.onchange=()=>{set(s.value);saveCfg();UIP.apply()};return s};
  if(this.tab==='Display'){
@@ -66,11 +98,36 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],t
   row('Show hotkey hints','The key list under the minimap',chk(()=>Cfg.hints,v=>Cfg.hints=v));
   const fs=document.createElement('button');fs.className='bsm';fs.textContent=document.fullscreenElement?'Exit fullscreen':'Enter fullscreen';fs.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}setTimeout(()=>this.settings(),400)};row('Fullscreen','Screen size follows your window',fs)}
  else if(this.tab==='Audio'){
-  row('Master volume','Scales every sound',rng('vol',0,1,.05,v=>Math.round(v*100)+'%'));
-  row('Sound effects','Combat, vehicles and sirens',chk(()=>Cfg.sfx!==false,v=>{Cfg.sfx=v}));
-  row('Sound effects volume','Combat, vehicles, sirens and rain. 0% is silent',rng('sfxVol',0,1,.05,v=>Math.round(v*100)+'%'));
-  row('Music','Calm by day, darker at night, tense when wanted',chk(()=>Cfg.music!==false,v=>{Cfg.music=v}));
-  row('Music volume','0% turns the music off',rng('musVol',0,1,.05,v=>Math.round(v*100)+'%'))}
+  const volume=(key,label,values=Cfg)=>{
+   const pair=rng(key,0,1,.05,v=>Math.round(v*100)+'%',values);
+   pair[0].setAttribute('aria-label',label+' volume');return pair
+  };
+  const toggle=(key,label)=>{
+   const box=chk(()=>Cfg[key]!==false,v=>{Cfg[key]=v});
+   box.setAttribute('aria-label',label);return box
+  };
+  row('Master volume','',volume('vol','Master'));
+  row('Music','',[toggle('music','Music'),...volume('musVol','Music')]);
+  row('Sound effects','',[toggle('sfx','Sound effects'),...volume('sfxVol','Sound effects')]);
+  const groups=document.createElement('div');groups.className='tabs effectGroups';
+  groups.setAttribute('role','group');groups.setAttribute('aria-label','Individual sound effects');B.appendChild(groups);
+  const list=document.createElement('div');list.className='effectList';B.appendChild(list);
+  const selectGroup=name=>{
+   for(const button of groups.children){
+    const active=button.textContent===name;button.classList.toggle('pri',active);button.setAttribute('aria-pressed',active)
+   }
+   list.innerHTML='';
+   for(const [key,label] of Object.entries(Sfx.groups[name])){
+    const test=document.createElement('button');test.className='bsm';test.textContent='Test';
+    test.setAttribute('aria-label','Test '+label);test.onclick=()=>Sfx.preview(key);
+    row(label,'',[...volume(key,label,Cfg.effectVol),test],list)
+   }
+   list.scrollTop=0;B.scrollTop=0
+  };
+  for(const name of Object.keys(Sfx.groups)){
+   const button=document.createElement('button');button.textContent=name;button.onclick=()=>selectGroup(name);groups.appendChild(button)
+  }
+  selectGroup('Vehicles')}
  else if(this.tab==='Gameplay'){
   row('Driving controls','Arcade: W/S go forward and back. Classic: W gas, S brake and reverse.',sel([['arcade','Arcade'],['classic','Classic']],()=>Cfg.drv==='classic'?'classic':'arcade',v=>Cfg.drv=v));
   row('Side quest markers','Show map arrows for the active side quest (and the quest you are tracking)',chk(()=>Cfg.sqMarkers!==false,v=>{Cfg.sqMarkers=v;try{SQ.hud(true)}catch(e){}}));

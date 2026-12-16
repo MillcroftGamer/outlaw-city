@@ -135,7 +135,9 @@ const Fac={on:false,F:{},S:null,inf:[],q:[],dirty:true,tm:0,
   for(const o of NPC.act){if(o===d||o.fac!==d.fac||o.mode==='down'||o.mode==='talk')continue;if(Math.hypot(o.x-d.x,o.y-d.y)>210)continue;if(f.d.grp==='crime'||f.d.grp==='club'||f.d.grp==='law'||o.pers==='brave'||o.pers==='aggressive')NPC.hostile(o);else NPC.scare(o,Pl.x,Pl.y,'😠')}},
  prox(d){const dx=Pl.x-d.x,dy=Pl.y-d.y,dist=Math.hypot(dx,dy);if(dist>140||d.hunt&&d.mode!=='norm')return false;if(d.mode!=='norm'&&d.mode!=='watch')return false;
   const e=this.eff(d.fac),l=this.lv(e),cl=NPC.clock,f=this.F[d.fac],g=f.d.grp,dm=this.domAt(Pl.x,Pl.y),inT=dm&&dm.id===d.fac;
-  if(l===0&&(inT||dist<70)&&dist<110&&cl>(d.fcd||0)){d.fcd=cl+60;
+  if(l===0&&(inT||dist<70)&&dist<110&&cl>(d.fcd||0)){
+   if(g==='law'&&!NPC.armed())return false;
+   d.fcd=cl+60;
    if(g==='crime'||g==='club'){if(PD.money>=20&&d.type!=='police'){d.mode='chase';d.mug=1;d.host=0;d.ft=12;d.goal=null;d.em='💢';d.emt=1.5}else NPC.hostile(d);return true}
    if(g==='law'){d.mode='chase';d.warn=1;d.host=0;d.ft=12;d.goal=null;d.em='❗';d.emt=1.5;return true}
    NPC.scare(d,Pl.x,Pl.y,'😠');return true}
