@@ -2,17 +2,17 @@
 /* ===== UI PRO: design-system layer =====
    Notifications, menus, settings, inventory/character/missions/map screens, prompts.
    Everything here reads the existing game systems; nothing is duplicated. */
-for(const[k,v]of Object.entries({look:'classic',vol:.8,ui:1,bri:1,fx:2,cams:9,hints:true}))if(Cfg[k]===undefined)Cfg[k]=v;
+for(const[k,v]of Object.entries({look:'classic',vol:.8,sfxVol:1,musVol:.5,music:true,ui:1,bri:1,fx:2,cams:9,hints:true}))if(Cfg[k]===undefined)Cfg[k]=v;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const UIP={gains:[],pend:null,
  classic:false,
  apply(){this.classic=Cfg.look==='classic';try{const m=$('cssModern'),c=$('cssClassic');if(m&&c){m.media=this.classic?'not all':'all';c.media=this.classic?'all':'not all'}document.body.classList.toggle('classic',this.classic)}catch(e){}try{document.documentElement.style.setProperty('--ui',this.classic?1:Cfg.ui);cv.style.filter=Cfg.bri===1?'':'brightness('+Cfg.bri+')';$('tip').style.display=Cfg.hints?'':'none'}catch(e){}this.vol()},
- vol(){for(const g of this.gains){try{g.gain.value=Cfg.vol}catch(e){}}},
+ vol(){for(const g of this.gains){try{g.gain.value=Cfg.vol*(g._mus?1:(Cfg.sfxVol===undefined?1:Cfg.sfxVol))}catch(e){}}},
  cf:false,closeConfirm(){if(!this.cf)return false;this.cf=false;$('confirm').classList.remove('on');return true},
  confirm(title,msg,yes,yl){$('cfT').textContent=title;$('cfM').textContent=msg;$('cfY').textContent=yl||'Yes';$('cfY').onclick=()=>{this.closeConfirm();yes()};$('cfN').onclick=()=>this.closeConfirm();this.cf=true;$('confirm').classList.add('on')}};
 /* ---- master volume: every AudioContext routes through one gain node ---- */
 (function(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
- class M extends A{constructor(...a){super(...a);try{const g=super.createGain();g.gain.value=Cfg.vol;g.connect(super.destination);this._m=g;UIP.gains.push(g)}catch(e){}}get destination(){return this._m||super.destination}}
+ class M extends A{constructor(...a){super(...a);try{const g=super.createGain();g.gain.value=Cfg.vol*(Cfg.sfxVol===undefined?1:Cfg.sfxVol);g.connect(super.destination);this._m=g;UIP.gains.push(g)}catch(e){}}get destination(){return this._m||super.destination}}
  window.AudioContext=M})();
 /* ---- notifications ---- */
 const Note={max:4,list:[],
@@ -68,7 +68,9 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],t
  else if(this.tab==='Audio'){
   row('Master volume','Scales every sound',rng('vol',0,1,.05,v=>Math.round(v*100)+'%'));
   row('Sound effects','Combat, vehicles and sirens',chk(()=>Cfg.sfx!==false,v=>{Cfg.sfx=v}));
-  const p=document.createElement('p');p.className='sm';p.textContent='There is no music in the game yet, so there is no music slider.';B.appendChild(p)}
+  row('Sound effects volume','Combat, vehicles, sirens and rain. 0% is silent',rng('sfxVol',0,1,.05,v=>Math.round(v*100)+'%'));
+  row('Music','Calm by day, darker at night, tense when wanted',chk(()=>Cfg.music!==false,v=>{Cfg.music=v}));
+  row('Music volume','0% turns the music off',rng('musVol',0,1,.05,v=>Math.round(v*100)+'%'))}
  else if(this.tab==='Gameplay'){
   row('Driving controls','Arcade: W/S go forward and back. Classic: W gas, S brake and reverse.',sel([['arcade','Arcade'],['classic','Classic']],()=>Cfg.drv==='classic'?'classic':'arcade',v=>Cfg.drv=v));
   row('Side quest markers','Show map arrows for the active side quest (and the quest you are tracking)',chk(()=>Cfg.sqMarkers!==false,v=>{Cfg.sqMarkers=v;try{SQ.hud(true)}catch(e){}}));
