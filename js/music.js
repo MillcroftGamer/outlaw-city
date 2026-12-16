@@ -1,8 +1,7 @@
 'use strict';
 /* ===== MUSIC: generated live with Web Audio (no audio files) =====
    One quiet chord loop whose mood follows the game: menu, daytime, night, danger (wanted / fighting), and custody.
-   Rain adds a soft rain bed. Starts after your first click or key (browsers block sound before that).
-   Settings > Audio: Music on/off and Music volume. Master volume still applies. Nothing here is saved except those two settings. */
+   Rain has its own sound effects slider. Audio starts after the first click or key. */
 const Mus={ac:null,bus:null,rain:null,rg:null,step:0,bar:0,next:0,mood:'',iv:null,
  N:m=>440*Math.pow(2,(m-69)/12),
  /* chords as [root midi, third, fifth, seventh offsets are built from the quality] */
@@ -17,14 +16,42 @@ const Mus={ac:null,bus:null,rain:null,rg:null,step:0,bar:0,next:0,mood:'',iv:nul
   return Env.t>=20||Env.t<5.5?'night':'day'},
  on(){return Cfg.music!==false},
  init(){if(this.ac)return true;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;const a=this.ac=new A();this.bus=a.createGain();this.bus.gain.value=0;this.bus.connect(a.destination);
-  /* rain: looped noise through a band filter */
+  /* Keep the music's percussion noise separate from the rain. */
   const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-  this.noise=b;this.rg=this.rainSound(true).gain;
+  this.noise=b;this.rain=this.makeRain();this.rg=this.rainSound(true).gain;
   this.next=a.currentTime+.2;this.iv=setInterval(()=>this.tick(),90);return true}catch(e){return false}},
+ makeRain(){
+  /* Render once at 24 kHz so individual drops need no timers or live audio nodes. */
+  const rate=24000,len=rate*12,b=this.ac.createBuffer(2,len,rate),left=b.getChannelData(0),right=b.getChannelData(1);
+  for(const side of [left,right]){
+   /* Distant rain. Warm up both filters with the end of the loop. */
+   for(let i=0;i<len;i++)side[i]=Math.random()*2-1;
+   let fast=0,slow=0;
+   for(let i=-256;i<len;i++){
+    const x=side[i<0?len+i:i];fast+=.32*(x-fast);slow+=.055*(x-slow);
+    if(i>=0)side[i]=.42*(fast-slow)
+   }
+  }
+  /* Small splashes scattered across the stereo field, with occasional close drops. */
+  for(let j=0;j<12*110;j++){
+   const start=Math.floor(Math.random()*len),pan=Math.random(),near=Math.random()<.1;
+   const amp=(near?.52:.19)*(.5+.5*Math.random()),l=amp*Math.sqrt(1-pan),r=amp*Math.sqrt(pan);
+   const freq=2*Math.PI*(750+Math.random()*(near?1500:3400))/rate;
+   const c=.9*Math.cos(freq),s=.9*Math.sin(freq),decay=Math.exp(-1/(rate*(.006+.015*Math.random())));
+   let x=0,y=0,env=1;
+   for(let i=0;env>.002;i++){
+    const next=c*x-s*y+.3*(Math.random()*2-1);
+    y=s*x+c*y;x=next;
+    const k=(start+i)%len,drop=y*env*Math.min(1,i/16);
+    left[k]+=drop*l;right[k]+=drop*r;env*=decay
+   }
+  }
+  return b
+ },
  rainSound(loop){
-  const a=this.ac,s=a.createBufferSource(),f=a.createBiquadFilter(),gain=a.createGain();
-  s.buffer=this.noise;s.loop=loop;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;gain.gain.value=0;
-  s.connect(f);f.connect(gain);gain.connect(Sfx.output(a,'rain'));s.start();return {source:s,gain}
+  const a=this.ac,s=a.createBufferSource(),gain=a.createGain();
+  s.buffer=this.rain;s.loop=loop;gain.gain.value=0;
+  s.connect(gain);gain.connect(Sfx.output(a,'rain'));s.start();return {source:s,gain}
  },
  previewRain(){
   if(!this.init())return;const a=this.ac;if(a.state==='suspended')a.resume();
