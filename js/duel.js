@@ -2,7 +2,7 @@
 /* ===== DUEL: a turn-based fight =====
    Your turn: pick a move (Punch / Kick / Haymaker) and where to hit (Head / Body / Legs). Riskier moves hit harder but miss more.
    Their turn: they wind up, and you get a short window to dodge with SPACE. Too early or too late and it lands.
-   Duel.start({name,hp,dmg,win,lose,flee}) pauses the game while it runs. Your real HP is used and written back at the end (never below 10).
+   Duel.start({name,hp,dmg:[min,max],win,lose,flee}) pauses the game while it runs. Your real HP is used and written back at the end (never below 10).
    Nothing here is saved. */
 const Duel={on:false,iv:null,o:null,ph:'',eh:0,ehm:0,ph0:0,php:0,t:0,att:null,busy:0,mv:null,log:'',last:0,
  MV:[['Punch','1',.92,[7,10]],['Kick','2',.78,[11,15]],['Haymaker','3',.55,[19,25]]],
@@ -26,7 +26,7 @@ const Duel={on:false,iv:null,o:null,ph:'',eh:0,ehm:0,ph0:0,php:0,t:0,att:null,bu
   const st=document.getElementById('dst');
   if(ok){this.eh-=d;this.msg('Your '+m[0].toLowerCase()+' to the '+ar[0].toLowerCase()+' lands! -'+d,'#7be07b');if(st)st.textContent='🧍 💥 🤕'}else{this.msg('You swing at the '+ar[0].toLowerCase()+' and miss!','#e0b07b');if(st)st.textContent='🧍 💨 🧍'}
   this.mv=null;this.ph='wait';this.draw();setTimeout(()=>{if(!this.on)return;this.busy=0;this.eh<=0?this.end('win'):this.windup()},1000)},
- windup(){const w=['Head','Body','Legs'][(Math.random()*3)|0];this.att={area:w,dur:.9+Math.random()*.7,win:.38,dmg:7+((Math.random()*7)|0),dodged:0,early:0};this.t=0;this.ph='att';
+ windup(){const w=['Head','Body','Legs'][(Math.random()*3)|0];const dm=this.o.dmg||[7,13];this.att={area:w,dur:.9+Math.random()*.7,win:.38,dmg:dm[0]+((Math.random()*(dm[1]-dm[0]+1))|0),dodged:0,early:0};this.t=0;this.ph='att';
   const st=document.getElementById('dst');if(st)st.textContent='🧍 ⏳ 😠';this.msg(this.o.name+' winds up a swing at your '+w.toLowerCase()+'...','#e8c14a');const b=document.getElementById('dbar');if(b)b.style.display='block';this.draw()},
  /* SPACE during the last part of the wind-up dodges. Earlier than that, you flinch too soon and it lands. */
  dodge(){if(this.ph!=='att'||!this.att||this.att.dodged||this.att.early)return;const a=this.att;if(this.t>=a.dur-a.win&&this.t<=a.dur+.12){a.dodged=1;this.msg('You slip it! Perfect dodge!','#7be07b');const st=document.getElementById('dst');if(st)st.textContent='🧍 ↩ 💨'}else if(this.t<a.dur-a.win){a.early=1;this.msg('Too early, you flinch...','#e07b7b')}},
