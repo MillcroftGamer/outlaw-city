@@ -44,10 +44,10 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
  inCar(){const c=this.car();return !!c&&Pl.veh===c},
  dropCars(){const L=Own.list();for(const c of L.filter(q=>q.sq)){if(Pl.veh===c){try{Pl.veh.spd=0;Veh.exit()}catch(e){}if(Pl.veh===c){c.drv=false;Pl.veh=null}}try{Dyn.remove(c)}catch(e){}}PD.cars=L.filter(q=>!q.sq);const S=this.S;if(S&&S.m)delete S.m.cid},
  /* checkpoints: M.rc keeps the race. Returns true when every checkpoint is done in time. */
- raceTick(M,cps,limit,needVeh,label,home){const r=M.rc||(M.rc={i:0,t:0,go:0});const veh=!!Pl.veh;if(needVeh&&!this.inCar()){r.go=0;r.i=0;return false}if(!needVeh&&veh){r.go=0;r.i=0;return false}
-  if(!r.go){r.go=1;r.t=0;r.i=0;toast('🏁 '+(label||'GO')+'! '+cps.length+' checkpoints, '+limit+' seconds')}
-  r.t+=M.d||.25;const c=cps[r.i];if(c&&Math.hypot(plx()-c[0],ply()-c[1])<36){r.i++;toast('Checkpoint '+r.i+'/'+cps.length);if(r.i>=cps.length){M.time=Math.round(r.t);return true}}
-  if(r.t>limit){toast('⏱ Out of time. Restarting from the start line...');r.go=0;r.i=0;/* lost: the car and you go back to where Sly started you */if(home&&Pl.veh&&home.x!=null){const v=Pl.veh;v.x=home.x;v.y=home.y;v.ang=0;v.spd=0;Pl.x=home.x;Pl.y=home.y;Pl.vx=Pl.vy=0;try{Cam.snap=true}catch(e){}}}return false},
+ raceTick(M,cps,limit,needVeh,label,home,bonus){const r=M.rc||(M.rc={i:0,t:0,go:0});const veh=!!Pl.veh;if(needVeh&&!this.inCar()){r.go=0;r.i=0;return false}if(!needVeh&&veh){r.go=0;r.i=0;return false}
+  if(!r.go){r.go=1;r.t=0;r.i=0;r.b=0;toast('🏁 '+(label||'GO')+'! '+cps.length+' checkpoints, '+limit+' seconds')}
+  r.t+=M.d||.25;const c=cps[r.i];if(c&&Math.hypot(plx()-c[0],ply()-c[1])<36){r.i++;toast('Checkpoint '+r.i+'/'+cps.length);if(r.i>=cps.length){M.time=Math.round(r.t);return true}if(bonus){r.b=(r.b||0)+bonus;toast('⏱ +'+bonus+' seconds')}}
+  if(r.t>limit+(r.b||0)){toast('⏱ Out of time. Restarting from the start line...');r.go=0;r.i=0;/* lost: the car and you go back to where Sly started you */if(home&&Pl.veh&&home.x!=null){const v=Pl.veh;v.x=home.x;v.y=home.y;v.ang=0;v.spd=0;Pl.x=home.x;Pl.y=home.y;Pl.vx=Pl.vy=0;try{Cam.snap=true}catch(e){}}}return false},
  /* ---------- search spots inside buildings ---------- */
  useProp(p){const M=this.S.m,q=this.cur();if(!q||p.done)return;let r=null;try{r=q.use?q.use(p,M):null}catch(e){console.warn(e)}if(r===false)return;p.done=1;M.pf=(M.pf||0)+1;if(r&&r.t)panel(r.t,r.x,[['OK',()=>null]]);else toast(p.name+': done')},
  /* ---------- the quest flow ---------- */
