@@ -245,7 +245,9 @@ Q({id:14,n:'Stolen Goods',cat:'Crime',unlock:26,hint:'Finish Chapter 2 of the st
    a:['(You think about it.)',[['Wait for his answer',go=>PD.rep>=0?go('give'):go('no')]]],no:['"Why should I trust you?" He is shaking.',[['Back','n0']]],
    give:['He looks at the bag, then at you, then lets it go.\n"I have not eaten in two days. Tell her sorry."',[['Take the bag','done',()=>{M.got=1;M.how='talk';Story.give('sq_bag',1);SQ.mark('sq14_thief',0)}]]],
    b:['(You think about it.)',[['Pay $40',go=>spend(40,'Buying back the bag')?go('give'):go('poor')]]],poor:['"Forty? You do not have it either."',[['Back','n0']]],
-   c:['His face hardens. He drops the bag at his feet and raises his fists.',[['Fight him','done',()=>{M.fight=1;const d=Story.npcOf('sq14_thief');if(d){d.max=30;d.hp=30;try{NPC.hostile(d);d.ft=40;d.hurtT=NPC.clock+16;d.seenT=NPC.clock+20}catch(e){}}}]]]})}}});
+   c:['His face hardens. He drops the bag at his feet and raises his fists.',[['Fight him','done',()=>{M.fight=1;const go=n=>{if(typeof Duel==='undefined')return;if(state!=='play'&&n<20){setTimeout(()=>go(n+1),150);return}
+     Duel.start({name:'Rico',hp:34,win:()=>{M.got=1;M.how='fight';Story.give('sq_bag',1);SQ.mark('sq14_thief',0);toast('Rico drops the bag and stumbles away.')},
+      lose:()=>{M.fight=0;toast('Rico shoves you down and keeps the bag. Catch your breath and try again.')},flee:()=>{M.fight=0;toast('You back off. Rico is still holding the bag.')}})};setTimeout(()=>go(0),200)}]]]})}}});
 
 /* ================= 15. THE UNDERGROUND RACE ================= */
 Q({id:15,n:'The Underground Race',cat:'Racing',unlock:39,hint:'Finish Chapter 3 of the story',giver:'Sly Navarro',hp:b=>b.biz==='petrol'||b.biz==='repair',
