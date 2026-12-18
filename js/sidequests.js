@@ -11,7 +11,7 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
  cur(){return this.S&&this.S.act?this.def(this.S.act):null},
  stp(){const q=this.cur();return q?q.steps[this.S.step]:null},
  /* a quest unlocks when a main-story mission is done (or always, or in free roam) */
- unlocked(q){const S=Story.S;if(!S)return false;if(S.f&&S.f.freeRoam)return true;return !q.unlock||S.done.includes(q.unlock)},
+ unlocked(q){const S=Story.S;if(!S)return false;if(q.fac&&!(typeof Fac!=='undefined'&&Fac.F&&Fac.F[q.fac]&&Fac.F[q.fac].hq))return false;if(S.f&&S.f.freeRoam)return true;return !q.unlock||S.done.includes(q.unlock)},
  /* ---------- places ---------- */
  reserved(){const f=(Story.S&&Story.S.f)||{},a=[],c4=f.ch4||{},c5=f.ch5||{},c3=f.ch3||{};for(const v of[c4.hq,c5.hall,c5.site,c5.vane,c3.hq,f.shop15])if(v!=null&&v>=0)a.push(v);return a},
  /* a building chosen only by the world seed, so it is the same every time the game is loaded */
@@ -25,7 +25,7 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
  tgtN(k,l){const p=Story.S.pos[k];if(p)return[[p.x,p.y,l]];const m=/^sq(\d+)_giver$/.exec(k);if(m){const q=this.def(+m[1]),h=q&&this.home(q);if(h)return[[h.p.x,h.p.y,l]]}return[]},
  spotAt(i,j){const d=this.door(i);return d?Story.spotNear(d[0],d[1]+4,j|0):Story.spot(260,420)},
  /* the place where a quest giver stands (always the same for a given world) */
- home(q){const bi=this.bpick(q.hp,q.id*7+3);return bi>=0?{bi,p:this.spotAt(bi,0)}:null},
+ home(q){if(q.fac){try{const f=Fac.F[q.fac],hi=f&&World.blds.indexOf(f.hq);if(hi>=0)return{bi:hi,p:this.spotAt(hi,1+(q.id%3))}}catch(e){}return null}const bi=this.bpick(q.hp,q.id*7+3);return bi>=0?{bi,p:this.spotAt(bi,0)}:null},
  /* walkable or drivable points around a centre, used for race checkpoints and sprints */
  roadPts(cx,cy,n,rmin,rmax,salt,walk){const a=[],sd=Story.seedN();for(let k=0;k<500&&a.length<n;k++){const ang=hash(k,salt,sd)*6.283,r=rmin+hash(k,salt+1,sd)*(rmax-rmin),tx=Math.round((cx+Math.cos(ang)*r*TS)/TS),ty=Math.round((cy+Math.sin(ang)*r*TS)/TS);if(tx<3||ty<3||tx>=W-3||ty>=H-3)continue;let ok=false;try{ok=walk?NPC.ps(tx,ty)===1:Traf.road(tx,ty)}catch(e){}if(!ok)continue;const x=tx*TS+8,y=ty*TS+8;if(a.every(p=>Math.hypot(p[0]-x,p[1]-y)>5*TS))a.push([x,y])}
   a.sort((p,q)=>Math.atan2(p[1]-cy,p[0]-cx)-Math.atan2(q[1]-cy,q[0]-cx));return a},
@@ -51,17 +51,19 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
  /* ---------- search spots inside buildings ---------- */
  useProp(p){const M=this.S.m,q=this.cur();if(!q||p.done)return;let r=null;try{r=q.use?q.use(p,M):null}catch(e){console.warn(e)}if(r===false)return;p.done=1;M.pf=(M.pf||0)+1;if(r&&r.t)panel(r.t,r.x,[['OK',()=>null]]);else toast(p.name+': done')},
  /* ---------- the quest flow ---------- */
- start(id){const q=this.def(id),S=this.S;if(!q||S.act)return;S.act=id;S.step=0;S.m={reg:{},mk:{},t:0};try{q.start&&q.start(S.m)}catch(e){console.warn('side quest start',e)}if(!q.noFirst)this.mark('sq'+id+'_giver',1);toast('SIDE QUEST ACCEPTED: '+q.n);const st=q.steps[0];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
- adv(){const S=this.S,q=this.cur();S.step++;if(S.step>=q.steps.length){this.finish(q);return}const st=q.steps[S.step];if(st.on)try{st.on(S.m)}catch(e){console.warn(e)}toast('SIDE OBJECTIVE: '+this.txt(st));this.hud(true)},
+ start(id){const q=this.def(id),S=this.S;if(!q||S.act)return;S.act=id;S.step=0;S.m={reg:{},mk:{},t:0};try{q.start&&q.start(S.m)}catch(e){console.warn('side quest start',e)}if(!q.noFirst)this.mark('sq'+id+'_giver',1);toast((q.fac?'FACTION MISSION ACCEPTED: ':'SIDE QUEST ACCEPTED: ')+q.n);const st=q.steps[0];if(st&&st.on)try{st.on(S.m)}catch(e){}this.hud(true)},
+ adv(){const S=this.S,q=this.cur();S.step++;if(S.step>=q.steps.length){this.finish(q);return}const st=q.steps[S.step];if(st.on)try{st.on(S.m)}catch(e){console.warn(e)}toast((q.fac?'OBJECTIVE: ':'SIDE OBJECTIVE: ')+this.txt(st));this.hud(true)},
  txt(st){return typeof st.t==='function'?st.t(this.S.m):st.t},
  how(st){const h=st&&st.h;return typeof h==='function'?h(this.S.m):(h||'')},
  clean(id){const q=this.def(id);try{for(const k of Object.keys(Story.S.npc))if(k.startsWith('sq'+id+'_')&&!k.endsWith('_giver'))Story.drop(k);const gk='sq'+id+'_giver';Story.mk(gk,0)}catch(e){}this.dropCars();if(q&&q.items)for(const it of q.items)while(Story.take(it)){}if(this.tmp)this.tmp.pts=null},
- finish(q){const S=this.S,r=Object.assign({},q.reward,S.m.rw||{}),t=[];if(r.$){Eco.q(r.$,'Side quest: '+q.n);t.push('$'+r.$)}if(r.rep){PD.rep=Math.max(-100,Math.min(100,PD.rep+r.rep));t.push((r.rep>0?'+':'')+r.rep+' reputation')}
+ finish(q){const S=this.S,r=Object.assign({},q.reward,S.m.rw||{}),t=[];if(q.fac&&r.$){try{const k=[0,.8,1,1.2,1.4][Fac.lv(Fac.rep(q.fac))];r.$=Math.round(r.$*k)}catch(e){}}if(r.$){Eco.q(r.$,'Side quest: '+q.n);t.push('$'+r.$)}if(r.rep){PD.rep=Math.max(-100,Math.min(100,PD.rep+r.rep));t.push((r.rep>0?'+':'')+r.rep+' reputation')}
   for(const[id,n]of(r.items||[])){if(Story.give(id,n))t.push(ITEMS[id].n+(n>1?' ×'+n:''))}
+  /* faction standing: [[faction,change],...] */try{for(const[fid,dl]of(r.f||[])){Fac.add(fid,dl,'Faction mission: '+q.n);t.push(Fac.F[fid].d.sym+' '+(dl>0?'+':'')+dl)}Fac.flush()}catch(e){}
   try{q.fin&&q.fin(S.m)}catch(e){console.warn(e)}
   const rm=S.m;S.done.push(q.id);S.act=null;S.step=0;S.m={reg:{},mk:{}};this.clean(q.id);
-  try{const gk='sq'+q.id+'_giver',d=Story.npcOf(gk);Story.drop(gk);if(d)d.story=null}catch(e){}
-  this.hud(true);toast('✔ SIDE QUEST COMPLETE: '+q.n);panel('SIDE QUEST COMPLETE: '+q.n,(typeof q.end==='function'?q.end(rm):q.end)+(t.length?'\n\nReward: '+t.join(', '):'')+'\n\n('+S.done.length+' / '+SQD.length+' side quests completed)')},
+  try{const gk='sq'+q.id+'_giver',d=Story.npcOf(gk);if(!q.fac){Story.drop(gk);if(d)d.story=null}else if(d)Story.mk(gk,0)}catch(e){}
+  const nsq=SQD.filter(x=>!x.fac&&S.done.includes(x.id)).length,nfq=SQD.filter(x=>x.fac&&S.done.includes(x.id)).length;
+  this.hud(true);toast((q.fac?'✔ FACTION MISSION COMPLETE: ':'✔ SIDE QUEST COMPLETE: ')+q.n);panel((q.fac?'FACTION MISSION COMPLETE: ':'SIDE QUEST COMPLETE: ')+q.n,(typeof q.end==='function'?q.end(rm):q.end)+(t.length?'\n\nReward: '+t.join(', '):'')+'\n\n('+(q.fac?nfq+' / '+SQD.filter(x=>x.fac).length+' faction missions':nsq+' / '+SQD.filter(x=>!x.fac).length+' side quests')+' completed)')},
  /* testing aid (Settings > Story > Side quest select): start any quest at once, even a locked or finished one, and stand next to the person who gives it */
  jump(id){const q=this.def(id),S=this.S;if(!q)return;if(S.act)this.abandon();S.done=S.done.filter(x=>x!==id);if(!S.seen.includes(id))S.seen.push(id);if(Pl.in){try{Int.exit()}catch(e){}}const h=this.home(q);if(h){Pl.x=h.p.x+60;Pl.y=h.p.y;Pl.vx=Pl.vy=0;try{Cam.snap=true}catch(e){}Story.npcAt('sq'+id+'_giver',q.giver,null,h.p,0)}this.start(id)},
  abandon(){const S=this.S,q=this.cur();if(!q)return;S.act=null;S.step=0;S.m={reg:{},mk:{}};this.clean(q.id);this.hud(true);toast('Side quest abandoned: '+q.n+'. You can start it again from the person who gave it to you.')},
@@ -72,12 +74,12 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
   if(st){let ok=false;try{ok=st.ok(M)}catch(e){console.warn('side quest step',e)}if(ok){this.adv();return}}
   this.sync();this.hud()},
  /* "a new side quest is available" once per quest */
- news(){const S=this.S;for(const q of SQD)if(!S.seen.includes(q.id)&&this.unlocked(q)){S.seen.push(q.id);const h=this.home(q);toast('✦ New side quest available: '+q.n+(h?' (talk to '+q.giver+' near '+bName(World.blds[h.bi])+')':''))}},
+ news(){const S=this.S;for(const q of SQD)if(!S.seen.includes(q.id)&&this.unlocked(q)){S.seen.push(q.id);const h=this.home(q);toast((q.fac?'✦ New faction mission available: ':'✦ New side quest available: ')+q.n+(h?' (talk to '+q.giver+(q.fac?' at ':' near ')+bName(World.blds[h.bi])+')':''))}},
  /* the quest givers stand where they always stand; a missing person is put back when you are close */
- givers(){const S=this.S,px=plx(),py=ply();for(const q of SQD){if(S.act!==q.id&&(S.done.includes(q.id)||!this.unlocked(q)))continue;const key='sq'+q.id+'_giver',h=this.home(q);if(!h)continue;let d=Story.npcOf(key);
+ givers(){const S=this.S,px=plx(),py=ply();for(const q of SQD){if(S.act!==q.id&&((S.done.includes(q.id)&&!q.fac)||!this.unlocked(q)))continue;const key='sq'+q.id+'_giver',h=this.home(q);if(!h)continue;let d=Story.npcOf(key);
    if(!d){if(Math.hypot(h.p.x-px,h.p.y-py)<520){const crowd=Object.keys(Story.S.pos).some(k=>k!==key&&Story.S.pos[k]&&Math.hypot(Story.S.pos[k].x-h.p.x,Story.S.pos[k].y-h.p.y)<44);if(!crowd)Story.npcAt(key,q.giver,null,h.p,0)}}
    else{const p=Story.S.pos[key];if(!p||Math.hypot(p.x-h.p.x,p.y-h.p.y)>6)Story.S.pos[key]={x:h.p.x,y:h.p.y};d.story=key}
-   if(Story.npcOf(key))Story.mk(key,S.act===q.id?((S.m.mk||{})[key]?1:0):(!S.act?1:0))}},
+   if(Story.npcOf(key))Story.mk(key,S.act===q.id?((S.m.mk||{})[key]?1:0):(S.done.includes(q.id)?0:!S.act?1:0))}},
  /* glowing spots in the world for the current step (photo spots, chores, pick-ups...) */
  sync(){const st=this.stp(),want=(st&&st.pts?(()=>{try{return st.pts(this.S.m)||[]}catch(e){return[]}})():[]);const have=Dyn.list.filter(o=>o.sqp);
   for(const o of have)if(!want.some(w=>w.id===o.id)){Dyn.remove(o)}
@@ -88,21 +90,27 @@ const SQ={S:null,tmp:{},acc:0,_h:null,
   if(!S.act&&S.f.track){const q=this.def(S.f.track);if(q&&!S.done.includes(q.id)&&this.unlocked(q)){const h=this.home(q);if(h)return[[h.p.x,h.p.y,'✦ '+q.giver]]}}return[]},
  hud(force){const e=document.getElementById('sqtrk');if(!e)return;let h='';const q=this.cur(),S=this.S;
   if(q&&S){const st=this.stp();let pg='';try{pg=st&&st.pg?st.pg(S.m):''}catch(e2){}let ds='';const tg=this.targets()[0];if(tg){const n=Math.hypot(tg[0]-plx(),tg[1]-ply())/TS|0;ds='<span class="qd">'+n+' tiles away</span>'}
-   h='<div class="qh">SIDE QUEST · '+esc(q.cat)+'</div><b>'+esc(q.n)+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+esc(pg)+')</i>':'')+'</div>'+ds+(this.how(st)?'<details class="qhow"><summary>How to finish this</summary><div>'+esc(this.how(st))+'</div></details>':'')}
+   h='<div class="qh">'+(q.fac?'FACTION MISSION':'SIDE QUEST')+' · '+esc(q.cat)+'</div><b>'+esc(q.n)+'</b><div>'+(st?esc(this.txt(st)):'')+(pg?' <i>('+esc(pg)+')</i>':'')+'</div>'+ds+(this.how(st)?'<details class="qhow"><summary>How to finish this</summary><div>'+esc(this.how(st))+'</div></details>':'')}
   if(h!==this._h||force){this._h=h;e.innerHTML=h;e.style.display=h?'block':'none'}
   if(h){const qt=document.getElementById('qtrk');if(qt&&qt.style.display!=='none'&&getComputedStyle(qt).position==='absolute')e.style.top=(qt.offsetTop+qt.offsetHeight+8)+'px';else e.style.top=''}},
  where(q){const h=this.home(q);if(!h)return'somewhere in the city';const[x,y]=bdoor(World.blds[h.bi]),d=Math.hypot(x-plx(),y-ply())/TS|0;return bName(World.blds[h.bi])+' · about '+d+' tiles away'},
- html(){const S=this.S;if(!S)return'';const cur=this.cur();let h='<h3>Side quests <span class="sm" style="font-weight:400">('+S.done.length+' / '+SQD.length+' completed)</span></h3><p class="sm" style="text-align:left;max-width:none">Optional. They never block the story. Talk to a person with a ❗ to start one. Only one side quest can be active at a time.</p>';
-  if(cur){const st=this.stp();h+='<div class="card mc" style="border-left:3px solid #4cc2c4"><b>✦ '+esc(cur.n)+' <span class="sm">· '+esc(cur.cat)+'</span></b><span class="sm" style="text-align:left;max-width:none">'+esc(cur.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div>'+(this.how(st)?'<span class="sm" style="text-align:left;max-width:none"><b>How to finish:</b> '+esc(this.how(st))+'</span>':'')+'<button class="pill" data-sqa="1" style="cursor:pointer;background:none;color:inherit">Abandon this quest</button></div>'}
-  const av=SQD.filter(q=>!S.done.includes(q.id)&&(!cur||cur.id!==q.id)&&this.unlocked(q)),lk=SQD.filter(q=>!S.done.includes(q.id)&&!this.unlocked(q)),dn=SQD.filter(q=>S.done.includes(q.id));
-  if(av.length)h+='<h3>Available ('+av.length+')</h3><div class="cg">'+av.map(q=>'<div class="card mc"><b>'+esc(q.n)+' <span class="sm">· '+esc(q.cat)+'</span></b><span class="sm" style="text-align:left;max-width:none">'+esc(q.d)+'</span><div class="row"><span>Find</span><b>'+esc(q.giver)+'</b></div><span class="sm" style="text-align:left;max-width:none">'+esc(this.where(q))+'</span><div class="row"><span>Reward</span><b>'+esc(q.rw||'')+'</b></div><button class="pill" data-sqt="'+q.id+'" style="cursor:pointer;background:none;color:inherit">'+(S.f.track===q.id?'✔ Tracked on the map: click to stop':'Track on the map')+'</button></div>').join('')+'</div>';
-  if(lk.length)h+='<h3>Locked ('+lk.length+')</h3><div>'+lk.map(q=>'<span class="pill lk" title="'+esc(q.hint||'')+'">🔒 '+esc(q.n)+' · '+esc(q.hint||'')+'</span>').join(' ')+'</div>';
-  if(dn.length)h+='<h3>Completed ('+dn.length+')</h3><div>'+dn.map(q=>'<span class="pill">✔ '+esc(q.n)+'</span>').join(' ')+'</div>';return h},
- bind(B){B.querySelectorAll('[data-sqt]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sqt;SQ.S.f.track=SQ.S.f.track===id?null:id;UIP.missions()});B.querySelectorAll('[data-sqa]').forEach(b=>b.onclick=()=>UIP.confirm('Abandon this side quest?','You can start it again later from the person who gave it to you.',()=>{SQ.abandon();UIP.missions()},'Abandon'))},
+ html(){const S=this.S;if(!S)return'';const cur=this.cur(),A=SQD.filter(q=>!q.fac),F=SQD.filter(q=>q.fac),sm='class="sm" style="text-align:left;max-width:none"';
+  const card=q=>'<div class="card mc"><b>'+esc(q.n)+' <span class="sm">· '+esc(q.cat)+'</span></b><span '+sm+'>'+esc(q.d)+'</span><div class="row"><span>Find</span><b>'+esc(q.giver)+'</b></div><span '+sm+'>'+esc(this.where(q))+'</span><div class="row"><span>Reward</span><b>'+esc(q.rw||'')+'</b></div><button class="pill" data-sqt="'+q.id+'" style="cursor:pointer;background:none;color:inherit">'+(S.f.track===q.id?'✔ Tracked on the map: click to stop':'Track on the map')+'</button></div>';
+  const part=(L,title,intro)=>{let h='<h3>'+title+' <span class="sm" style="font-weight:400">('+L.filter(q=>S.done.includes(q.id)).length+' / '+L.length+' completed)</span></h3><p '+sm+'>'+intro+'</p>';
+   const av=L.filter(q=>!S.done.includes(q.id)&&(!cur||cur.id!==q.id)&&this.unlocked(q)),lk=L.filter(q=>!S.done.includes(q.id)&&!this.unlocked(q)),dn=L.filter(q=>S.done.includes(q.id));
+   if(av.length)h+='<h3>Available ('+av.length+')</h3><div class="cg">'+av.map(card).join('')+'</div>';
+   if(lk.length)h+='<h3>Locked ('+lk.length+')</h3><div>'+lk.map(q=>'<span class="pill lk" title="'+esc(q.hint||'')+'">🔒 '+esc(q.n)+' · '+esc(q.hint||'')+'</span>').join(' ')+'</div>';
+   if(dn.length)h+='<h3>Completed ('+dn.length+')</h3><div>'+dn.map(q=>'<span class="pill">✔ '+esc(q.n)+'</span>').join(' ')+'</div>';return h};
+  let h='';
+  if(cur){const st=this.stp();h+='<h3>Active '+(cur.fac?'faction mission':'side quest')+'</h3><div class="card mc" style="border-left:3px solid #4cc2c4"><b>✦ '+esc(cur.n)+' <span class="sm">· '+esc(cur.cat)+'</span></b><span '+sm+'>'+esc(cur.d)+'</span><div class="row"><span>Objective</span><b>'+esc(st?this.txt(st):'')+'</b></div>'+(this.how(st)?'<span '+sm+'><b>How to finish:</b> '+esc(this.how(st))+'</span>':'')+'<button class="pill" data-sqa="1" style="cursor:pointer;background:none;color:inherit">Abandon this '+(cur.fac?'mission':'quest')+'</button></div>'}
+  h+=part(A,'Side quests','Optional. They never block the story. Talk to a person with a ❗ to start one. Only one side quest or faction mission can be active at a time.');
+  if(F.length)h+=part(F,'Faction missions','Optional jobs from the factions. Talk to the contact standing outside the faction headquarters. Your standing with a faction changes how they treat you, and some choices change how the factions treat each other.');
+  return h},
+ bind(B){B.querySelectorAll('[data-sqt]').forEach(b=>b.onclick=()=>{const id=+b.dataset.sqt;SQ.S.f.track=SQ.S.f.track===id?null:id;UIP.missions()});B.querySelectorAll('[data-sqa]').forEach(b=>b.onclick=()=>UIP.confirm('Abandon this mission?','You can start it again later from the person who gave it to you.',()=>{SQ.abandon();UIP.missions()},'Abandon'))},
  /* ---------- talking ---------- */
  talkTo(key){const id=parseInt(key.slice(2)),q=this.def(id);if(!q)return null;const nm=key.split('_')[1],S=this.S;if(!S)return null;
   const c={M:S.m,q,S,act:S.act===id,done:S.done.includes(id)};
-  if(nm==='giver'){if(c.done)return wd('"Thank you again. You really helped."',lv);if(!c.act){if(S.act)return wd('"Looks like you are busy with another favour. Come back when you are finished."',lv);if(!this.unlocked(q))return wd('"Not now. Maybe later."',lv);
+  if(nm==='giver'){if(c.done){if(q.after){let r=null;try{r=q.after(c,S.f['o'+q.id])}catch(e){}if(r)return r}return wd('"Thank you again. You really helped."',lv)}if(q.fac&&!c.act){try{if(Fac.lv(Fac.rep(q.fac))===0)return wd(q.refuse||'"We do not deal with you. Walk away."',lv)}catch(e){}}if(!c.act){if(S.act)return wd('"Looks like you are busy with another favour. Come back when you are finished."',lv);if(!this.unlocked(q))return wd('"Not now. Maybe later."',lv);
     return Story.convo({n0:[q.offer,[['I will help','done',()=>SQ.start(id)],['Not right now','no']]],no:['"No pressure. The offer stands."',[['Leave','done']]]},'n0',null)}}
   if(!c.act&&nm!=='giver')return wd('"Hello."',lv);const f=q.T&&q.T[nm];if(!f)return wd('"Hello."',lv);let r=null;try{r=f(c)}catch(e){console.warn(e)}return r||wd('"Hello."',lv)}};
 
