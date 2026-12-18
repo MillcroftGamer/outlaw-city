@@ -215,3 +215,5 @@ body.driving #vitals #sv,body.driving #vitals #stw,body.driving #hb,body.driving
 #misb button.pill:hover{border-color:#f4b942;color:#fff}
 #misb .pill.lk{display:block;width:100%;box-sizing:border-box;color:#9aa7b8;border-style:dashed}
 #misb p.sm{margin:0}
+#misb .mtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#misb .mtabs .bsm{flex:1 1 0;min-width:120px;text-align:center}
