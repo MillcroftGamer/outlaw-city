@@ -195,3 +195,23 @@ body.driving #vitals #sv,body.driving #vitals #stw,body.driving #hb,body.driving
 .audio .srow input[type=range]{width:min(200px,30vw);cursor:pointer}
 .audio .effectGroups{padding:12px 0 6px}
 .audio .effectList .srow{padding-block:6px}
+/* ---- Missions screen: one tidy column ---- */
+#misb{width:min(660px,94vw);margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding-right:8px;box-sizing:border-box}
+#misb h3{align-self:stretch;margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid #3a475c;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#f4b942}
+#misb h3:first-child{margin-top:0}
+#misb h3 .sm{text-transform:none;letter-spacing:0;color:#9aa7b8}
+#misb .cg{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
+#misb .card{width:100%;box-sizing:border-box;padding:10px 12px;gap:5px}
+#misb .card>b:first-child{font-size:14px;color:#fff}
+#misb .card>b .sm{font-weight:400;color:#9aa7b8}
+#misb .sm{max-width:none;text-align:left;line-height:1.45;margin:0}
+#misb .card .row{display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;width:100%;padding:2px 0;background:none;border:none;font-size:13px}
+#misb .card .row>span:first-child{flex:0 0 74px;color:#9aa7b8}
+#misb .card .row>b{flex:1;max-width:none;text-align:left;font-weight:700}
+#misb .card .bar{margin:2px 0 4px}
+#misb>div:not(.cg){display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+#misb .pill{margin:0;padding:3px 10px;font-size:12px;border:1px solid #55657d;border-radius:0;background:#18202c;color:#dfe6f0;width:auto;font-family:inherit}
+#misb button.pill{cursor:pointer;border:2px solid #55657d;align-self:flex-start}
+#misb button.pill:hover{border-color:#f4b942;color:#fff}
+#misb .pill.lk{display:block;width:100%;box-sizing:border-box;color:#9aa7b8;border-style:dashed}
+#misb p.sm{margin:0}
