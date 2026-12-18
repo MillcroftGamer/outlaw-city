@@ -37,5 +37,5 @@ addEventListener('keydown',e=>{if(!Climb.on)return;e.preventDefault();e.stopImme
 addEventListener('keyup',e=>{if(Climb.on)e.stopImmediatePropagation()},true);
 /* the fence: the old dice roll is replaced by the minigame. Winning runs the old "you made it" branch, losing runs the old "you were caught" branch (extra time + solitary). */
 {const oe=Prison.escape;Prison.escape=function(){if(!this.on||Climb.on)return;const s=this.slot();if(!SLOT[s][1]){toast('The yard is closed.');return}
-  const w=Math.min(.62,.24+this.fit*.02+(this.tip?.1:0)+(s==='work'?.03:0)),self=this,run=v=>{const o=NPC.rn;NPC.rn=()=>v;try{oe.call(self)}finally{NPC.rn=o}};
+  const w=.5*Math.min(.62,.24+this.fit*.02+(this.tip?.1:0)+(s==='work'?.03:0)),/* green zone halved: twice as hard */self=this,run=v=>{const o=NPC.rn;NPC.rn=()=>v;try{oe.call(self)}finally{NPC.rn=o}};
   Climb.start({w,win:()=>run(0),fail:()=>run(1)})}}
