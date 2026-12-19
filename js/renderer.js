@@ -10,11 +10,11 @@ const DR={
  bush(g,o){const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x-6,y-2,12,3);g.fillStyle='#3a8a35';g.fillRect(x-5,y-6,10,6);g.fillStyle='#55b04a';g.fillRect(x-3,y-8,6,3)},
  crate(g,o){const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-7,y-2,14,3);g.fillStyle=o.done?'#6e4d26':'#a8763a';g.fillRect(x-6,y-10,12,10);g.fillStyle=o.done?'#4e3519':'#7d5426';g.fillRect(x-6,y-10,12,2);g.fillRect(x-6,y-5,12,1);g.fillRect(x-1,y-10,2,10)},
  barrel(g,o){const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-6,y-2,12,3);g.fillStyle=o.done?'#5a3a22':'#7a4a2a';g.fillRect(x-5,y-12,10,12);g.fillStyle='#3a3d44';g.fillRect(x-5,y-9,10,1);g.fillRect(x-5,y-4,10,1);g.fillStyle='#9a6a40';g.fillRect(x-4,y-12,8,2)},
- pl(g){if(Pl.veh)return;const x=Math.round(Pl.x+(Pl.hurt>0?Math.sin(Pl.hurt*50)*1.5:0)),y=Math.round(Pl.y),ph=Pl.moving?Math.sin(Pl.anim*11):0,s=Math.round(ph*(Pl.run?3:2)),f=Pl.face,bob=(Pl.moving?(Math.abs(ph)>.8?1:0):(Math.sin(Pl.idle*2.2)>.6?1:0))+(Pl.run&&Math.abs(ph)>.5?1:0);
+ pl(g){if(Pl.veh)return;const UN=(typeof Prison!=='undefined'&&Prison.on)||(typeof Cell!=='undefined'&&Cell.on),x=Math.round(Pl.x+(Pl.hurt>0?Math.sin(Pl.hurt*50)*1.5:0)),y=Math.round(Pl.y),ph=Pl.moving?Math.sin(Pl.anim*11):0,s=Math.round(ph*(Pl.run?3:2)),f=Pl.face,bob=(Pl.moving?(Math.abs(ph)>.8?1:0):(Math.sin(Pl.idle*2.2)>.6?1:0))+(Pl.run&&Math.abs(ph)>.5?1:0);
   g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y-2,10,3);
-  g.fillStyle='#2b3a67';g.fillRect(x-3,y-5,2,5-(s>0?s:0));g.fillRect(x+1,y-5,2,5-(s<0?-s:0));g.fillStyle='#1a1a1a';g.fillRect(x-3,y-1,2,1);g.fillRect(x+1,y-1,2,1);
-  g.fillStyle='#c8402f';g.fillRect(x-4,y-11-bob,8,7);g.fillStyle='#a63223';g.fillRect(x-4,y-5-bob,8,1);
-  if(f==='l'||f==='r'){g.fillStyle='#a63223';g.fillRect(x-1+s,y-10-bob,3,5)}else{g.fillStyle='#a63223';g.fillRect(x-6,y-10+s-bob,2,5);g.fillRect(x+4,y-10-s-bob,2,5);g.fillStyle='#f0c08a';g.fillRect(x-6,y-6+s-bob,2,1);g.fillRect(x+4,y-6-s-bob,2,1)}
+  g.fillStyle=UN?'#d86a10':'#2b3a67';g.fillRect(x-3,y-5,2,5-(s>0?s:0));g.fillRect(x+1,y-5,2,5-(s<0?-s:0));g.fillStyle='#1a1a1a';g.fillRect(x-3,y-1,2,1);g.fillRect(x+1,y-1,2,1);
+  g.fillStyle=UN?'#e07a20':'#c8402f';g.fillRect(x-4,y-11-bob,8,7);g.fillStyle=UN?'#c4621a':'#a63223';g.fillRect(x-4,y-5-bob,8,1);
+  if(f==='l'||f==='r'){g.fillStyle=UN?'#c4621a':'#a63223';g.fillRect(x-1+s,y-10-bob,3,5)}else{g.fillStyle=UN?'#c4621a':'#a63223';g.fillRect(x-6,y-10+s-bob,2,5);g.fillRect(x+4,y-10-s-bob,2,5);g.fillStyle='#f0c08a';g.fillRect(x-6,y-6+s-bob,2,1);g.fillRect(x+4,y-6-s-bob,2,1)}
   g.fillStyle='#f0c08a';g.fillRect(x-3,y-17-bob,6,6);g.fillStyle='#3a2616';
   if(f==='u')g.fillRect(x-3,y-17-bob,6,5);else{g.fillRect(x-3,y-17-bob,6,2);if(f==='l')g.fillRect(x+1,y-17-bob,2,4);if(f==='r')g.fillRect(x-3,y-17-bob,2,4);
    g.fillStyle='#111';if(f==='d'){g.fillRect(x-2,y-14-bob,1,1);g.fillRect(x+1,y-14-bob,1,1)}else g.fillRect(f==='l'?x-2:x+1,y-14-bob,1,1)}drawFx(g,x,y,f,s,bob)},

@@ -224,3 +224,12 @@ const Prison={on:false,srv:0,h:0,c:null,fit:0,rel:{},cell:0,ffd:0,ffDay:-1,s0:''
 Legal.enterB=function(b,x,y){if(Pl.in){Pl.x=Pl.ox;Pl.y=Pl.oy;Pl.in=null}Pl.veh=null;Int.enter(b);if(x!=null){Pl.x=x;Pl.y=y}Cam.snap=true};
 Legal.toCourt=function(c){this.hide(false);state='play';show('play');const b=this.courtB();if(b)this.enterB(b,240,104);setTimeout(()=>this.hearing(c),300)};
 (function(){const ox=Int.exit;Int.exit=function(){if(Prison.on&&Pl.in&&Pl.in.leg==='pwork'){Prison.leaveWork();return}if(Prison.on&&Pl.in&&Pl.in.leg==='prison'){toast('The doors are locked. You are serving a sentence.');return}return ox.call(this)}})();
+
+/* ===== fighting inside prison: inmates and cooks fight you in a turn-based duel, hitting a guard is assault ===== */
+{let pcd=0;
+ const near=()=>{let best=null,bd=28;for(const o of(Int.o||[])){if(o.k!=='ppl'||!['inmate','guard','cook'].includes(o.role))continue;const d=Math.hypot(o.x+6-Pl.x,o.y+7-(Pl.y-6));if(d<bd){bd=d;best=o}}return best};
+ Prison.punch=function(){if(!this.on||!this.inside()||(typeof Duel!=='undefined'&&Duel.on)||Date.now()<pcd)return;const o=near();if(!o)return;pcd=Date.now()+1500;
+  if(o.role==='guard'){toast('🚨 ASSAULT ON AN OFFICER!');this.h+=1;try{Cell.solitary(24,()=>{this.ffd+=1})}catch(e){}return}
+  if(typeof Duel==='undefined')return;
+  Duel.start({name:o.name,hp:o.role==='cook'?30:38,dmg:[6,11],win:()=>toast(o.name+' backs down. The other inmates give you room.'),lose:()=>toast(o.name+' beats you down and walks off.'),flee:()=>toast('You back off from '+o.name+'.')})};
+ const oa=Cmb.attack;Cmb.attack=function(){const ready=state==='play'&&!(Pl.atk>0)&&!Pl.veh;const r=oa.apply(this,arguments);if(ready&&Pl.atk>0){try{Prison.punch()}catch(e){console.warn('prison punch',e)}}return r}}
