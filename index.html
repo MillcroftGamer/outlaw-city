@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Outlaw City</title>
 <link rel="canonical" href="https://millcroftgamer.github.io/outlaw-city/"><meta property="og:url" content="https://millcroftgamer.github.io/outlaw-city/">
 <script>(function(){var h=location.hostname;if(h&&h!=='localhost'&&h!=='127.0.0.1'&&h!=='millcroftgamer.github.io')location.replace('https://millcroftgamer.github.io/outlaw-city/'+location.search+location.hash);})();</script>
-<link rel="stylesheet" href="css/style.css?v=0.7.3" id="cssModern" media="not all"><link rel="stylesheet" href="css/classic.css?v=0.7.3" id="cssClassic"></head><body>
+<link rel="stylesheet" href="css/style.css?v=0.7.6" id="cssModern" media="not all"><link rel="stylesheet" href="css/classic.css?v=0.7.6" id="cssClassic"></head><body>
 <canvas id="c"></canvas>
 <div id="hud">
 <div id="topL"><div id="locc"><div id="loc"></div><div id="clk"></div></div><div id="trk"><div id="qtrk"></div><div id="sqtrk"></div><div id="job"></div><div id="fmt"></div><div id="simhud"></div></div><div id="fps"></div></div>
@@ -11,7 +11,7 @@
 <div id="mg"><div id="mgt"></div><div id="mgbar"><div id="mgz"></div><div id="mgp"></div></div><div class="sm">Press E in the green zone</div></div>
 <div id="vig"></div></div>
 <div id="notes"></div><div id="msg"></div>
-<div class="scr on" id="menu"><div id="mbg"><i class="sky"></i><i class="sk l1"></i><i class="sk l2"></i><i class="sk l3"></i><i class="rd"></i><i class="car c1"></i><i class="car c2"></i></div><div class="mwrap"><div class="bver">Beta 0.7.3</div><div class="logo"><span>OUTLAW</span> CITY</div><div class="mbtns"><button id="bCont" class="pri">⏵ Load Game</button><div id="contInfo" class="ver"></div><button id="bPlay" class="pri">▶ New Game</button><button id="bSet">⚙ Settings</button><button id="bCtl">🎮 Controls</button><button id="bCred">★ Credits</button><div class="srow"><button id="bImp" class="bsm">⬆ Import save</button><button id="bExp" class="bsm">⬇ Export save</button></div><p class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account will lose them.</p></div><p class="ver">Beta</p></div><div id="mkeys" class="kb"></div></div>
+<div class="scr on" id="menu"><div id="mbg"><i class="sky"></i><i class="sk l1"></i><i class="sk l2"></i><i class="sk l3"></i><i class="rd"></i><i class="car c1"></i><i class="car c2"></i></div><div class="mwrap"><div class="bver">Beta 0.7.6</div><div class="logo"><span>OUTLAW</span> CITY</div><div class="mbtns"><button id="bCont" class="pri">⏵ Load Game</button><div id="contInfo" class="ver"></div><button id="bPlay" class="pri">▶ New Game</button><button id="bSet">⚙ Settings</button><button id="bCtl">🎮 Controls</button><button id="bCred">★ Credits</button><div class="srow"><button id="bImp" class="bsm">⬆ Import save</button><button id="bExp" class="bsm">⬇ Export save</button></div><p class="snote">Saves are kept in this browser on this computer only. Switching computer, browser or Google account will lose them.</p></div><p class="ver">Beta</p></div><div id="mkeys" class="kb"></div></div>
 <div class="scr" id="load"><div class="spin"></div><h2>Generating world…</h2><p class="sm">Roads, buildings, people and weather are being built.</p></div>
 <div class="scr" id="settings"><div class="panel wide"><h2>Settings</h2><div class="tabs" id="setTabs"></div><div id="setBody"></div><div class="foot"><button id="bBack" class="pri">← Back</button></div></div>
 </div>
@@ -27,64 +27,64 @@
 <div class="scr" id="mis"><div class="panel xwide"><h2>Missions</h2><div id="misb"></div><div class="foot"><button id="bMisC">Close</button></div></div></div>
 <div class="scr" id="bigmap"><div class="panel xwide mapp"><div class="phead"><h2>Map</h2><div class="mtools"><button class="bsm" id="mZin">＋</button><button class="bsm" id="mZout">－</button><button class="bsm" id="mReset">⌖ Me</button></div></div><div class="mapwrap"><canvas id="bm" width="640" height="640"></canvas><div id="mleg"></div></div><p class="sm">Drag to pan · scroll or ＋/－ to zoom · click a legend entry to show or hide it</p><div class="foot"><button id="bMapC">Close (M)</button></div></div></div>
 <div class="scr" id="confirm"><div class="panel narrow"><h2 id="cfT">Are you sure?</h2><p class="sm" id="cfM"></p><div class="pmenu"><button id="cfY" class="pri">Yes</button><button id="cfN">No</button></div></div></div>
-<script src="js/config.js?v=0.7.3"></script>
-<script src="js/assets.js?v=0.7.3"></script>
-<script src="js/world.js?v=0.7.3"></script>
-<script src="js/player.js?v=0.7.3"></script>
-<script src="js/renderer.js?v=0.7.3"></script>
-<script src="js/lighting.js?v=0.7.3"></script>
-<script src="js/hud.js?v=0.7.3"></script>
-<script src="js/ui.js?v=0.7.3"></script>
-<script src="js/npc.js?v=0.7.3"></script>
-<script src="js/interaction-and-shops.js?v=0.7.3"></script>
-<script src="js/interior-objects.js?v=0.7.3"></script>
-<script src="js/interiors.js?v=0.7.3"></script>
-<script src="js/vehicles.js?v=0.7.3"></script>
-<script src="js/events.js?v=0.7.3"></script>
-<script src="js/exploration.js?v=0.7.3"></script>
-<script src="js/economy.js?v=0.7.3"></script>
-<script src="js/business.js?v=0.7.3"></script>
-<script src="js/jobs.js?v=0.7.3"></script>
-<script src="js/jobs-tasks-a.js?v=0.7.3"></script>
-<script src="js/jobs-tasks-b.js?v=0.7.3"></script>
-<script src="js/jobs-tasks-c.js?v=0.7.3"></script>
-<script src="js/eco-ui.js?v=0.7.3"></script>
-<script src="js/jobs-world.js?v=0.7.3"></script>
-<script src="js/vehicle-sprites.js?v=0.7.3"></script>
-<script src="js/vehicle-own.js?v=0.7.3"></script>
-<script src="js/transport.js?v=0.7.3"></script>
-<script src="js/vehicle-hud.js?v=0.7.3"></script>
-<script src="js/vehicle-missions.js?v=0.7.3"></script>
-<script src="js/housing.js?v=0.7.3"></script>
-<script src="js/factions.js?v=0.7.3"></script>
-<script src="js/factions-missions.js?v=0.7.3"></script>
-<script src="js/factions-ui.js?v=0.7.3"></script>
-<script src="js/combat.js?v=0.7.3"></script>
-<script src="js/stealth.js?v=0.7.3"></script>
-<script src="js/jail.js?v=0.7.3"></script>
-<script src="js/court.js?v=0.7.3"></script>
-<script src="js/prison.js?v=0.7.3"></script>
-<script src="js/survival.js?v=0.7.3"></script>
-<script src="js/world-sim.js?v=0.7.3"></script>
-<script src="js/stealth-missions.js?v=0.7.3"></script>
-<script src="js/guns.js?v=0.7.3"></script>
-<script src="js/raid.js?v=0.7.3"></script>
-<script src="js/story.js?v=0.7.3"></script>
-<script src="js/story-ch1.js?v=0.7.3"></script>
-<script src="js/story-ch2.js?v=0.7.3"></script>
-<script src="js/story-ch3.js?v=0.7.3"></script>
-<script src="js/story-ch4.js?v=0.7.3"></script>
-<script src="js/story-ch5.js?v=0.7.3"></script>
-<script src="js/sidequests.js?v=0.7.3"></script>
-<script src="js/sidequests-q.js?v=0.7.3"></script>
-<script src="js/factionq.js?v=0.7.3"></script>
-<script src="js/cell.js?v=0.7.3"></script>
-<script src="js/climb.js?v=0.7.3"></script>
-<script src="js/scenes.js?v=0.7.3"></script>
-<script src="js/duel.js?v=0.7.3"></script>
-<script src="js/music.js?v=0.7.3"></script>
-<script src="js/docks.js?v=0.7.3"></script>
-<script src="js/save.js?v=0.7.3"></script>
-<script src="js/ui-pro.js?v=0.7.3"></script>
-<script src="js/main.js?v=0.7.3"></script>
+<script src="js/config.js?v=0.7.6"></script>
+<script src="js/assets.js?v=0.7.6"></script>
+<script src="js/world.js?v=0.7.6"></script>
+<script src="js/player.js?v=0.7.6"></script>
+<script src="js/renderer.js?v=0.7.6"></script>
+<script src="js/lighting.js?v=0.7.6"></script>
+<script src="js/hud.js?v=0.7.6"></script>
+<script src="js/ui.js?v=0.7.6"></script>
+<script src="js/npc.js?v=0.7.6"></script>
+<script src="js/interaction-and-shops.js?v=0.7.6"></script>
+<script src="js/interior-objects.js?v=0.7.6"></script>
+<script src="js/interiors.js?v=0.7.6"></script>
+<script src="js/vehicles.js?v=0.7.6"></script>
+<script src="js/events.js?v=0.7.6"></script>
+<script src="js/exploration.js?v=0.7.6"></script>
+<script src="js/economy.js?v=0.7.6"></script>
+<script src="js/business.js?v=0.7.6"></script>
+<script src="js/jobs.js?v=0.7.6"></script>
+<script src="js/jobs-tasks-a.js?v=0.7.6"></script>
+<script src="js/jobs-tasks-b.js?v=0.7.6"></script>
+<script src="js/jobs-tasks-c.js?v=0.7.6"></script>
+<script src="js/eco-ui.js?v=0.7.6"></script>
+<script src="js/jobs-world.js?v=0.7.6"></script>
+<script src="js/vehicle-sprites.js?v=0.7.6"></script>
+<script src="js/vehicle-own.js?v=0.7.6"></script>
+<script src="js/transport.js?v=0.7.6"></script>
+<script src="js/vehicle-hud.js?v=0.7.6"></script>
+<script src="js/vehicle-missions.js?v=0.7.6"></script>
+<script src="js/housing.js?v=0.7.6"></script>
+<script src="js/factions.js?v=0.7.6"></script>
+<script src="js/factions-missions.js?v=0.7.6"></script>
+<script src="js/factions-ui.js?v=0.7.6"></script>
+<script src="js/combat.js?v=0.7.6"></script>
+<script src="js/stealth.js?v=0.7.6"></script>
+<script src="js/jail.js?v=0.7.6"></script>
+<script src="js/court.js?v=0.7.6"></script>
+<script src="js/prison.js?v=0.7.6"></script>
+<script src="js/survival.js?v=0.7.6"></script>
+<script src="js/world-sim.js?v=0.7.6"></script>
+<script src="js/stealth-missions.js?v=0.7.6"></script>
+<script src="js/guns.js?v=0.7.6"></script>
+<script src="js/raid.js?v=0.7.6"></script>
+<script src="js/story.js?v=0.7.6"></script>
+<script src="js/story-ch1.js?v=0.7.6"></script>
+<script src="js/story-ch2.js?v=0.7.6"></script>
+<script src="js/story-ch3.js?v=0.7.6"></script>
+<script src="js/story-ch4.js?v=0.7.6"></script>
+<script src="js/story-ch5.js?v=0.7.6"></script>
+<script src="js/sidequests.js?v=0.7.6"></script>
+<script src="js/sidequests-q.js?v=0.7.6"></script>
+<script src="js/factionq.js?v=0.7.6"></script>
+<script src="js/cell.js?v=0.7.6"></script>
+<script src="js/climb.js?v=0.7.6"></script>
+<script src="js/scenes.js?v=0.7.6"></script>
+<script src="js/duel.js?v=0.7.6"></script>
+<script src="js/music.js?v=0.7.6"></script>
+<script src="js/docks.js?v=0.7.6"></script>
+<script src="js/save.js?v=0.7.6"></script>
+<script src="js/ui-pro.js?v=0.7.6"></script>
+<script src="js/main.js?v=0.7.6"></script>
 </body></html>
