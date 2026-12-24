@@ -41,7 +41,7 @@ const Veh={
   if(o.k==='car'&&!o.own&&!o.co&&typeof Law!=='undefined')Law.theft(o);
   Pl.veh=o;o.drv=true;o.door=.35;o.stall=0;if(o.sol){o.sol.off=true;if(o.own)Dyn.sol=Dyn.sol.filter(q=>q!==o.sol)}Pl.x=o.x;Pl.y=o.y;Pl.vx=Pl.vy=0;Pl.sit=null;
   if(typeof Aud!=='undefined')Aud.engineOn(o);
-  toast(Cfg.drv==='classic'?'W gas · S brake/reverse · A/D steer · Space handbrake · H horn · E exit':'WASD drive (the car heads where you press) · Space brake · H horn · E exit')},
+  toast(Cfg.drv==='classic'?'W gas · S brake/reverse · A/D steer · Space handbrake · H horn · E exit':'WASD drive (the car heads where you press) · hold S to reverse · Space brake · H horn · E exit')},
  /* park a vehicle where it stands (static world car, or owned vehicle kept in the dynamic list so it never vanishes) */
  park(o,r){const t=this.t(o);if(o.own){if(o.sol)Dyn.sol=Dyn.sol.filter(q=>q!==o.sol);o.sol=r;Dyn.sol.push(r);if(!Dyn.list.includes(o)){o.key=o.y;Dyn.list.push(o)}}
   else{World.addSol(r);o.sol=r;World.addDraw(o,o.x-t.len-12,o.y-42,2*t.len+24,46)}o.key=o.y},
@@ -64,14 +64,17 @@ const Veh={
    if(alive&&up)acc=ac0;if(dn){if(o.spd>12)brk=1;else if(alive)acc=-ac0*.6}
    steer=(rt?1:0)-(lf?1:0);if(steer)o.ang+=steer*tr*dt*(o.spd<-3?-1:1)*(Math.abs(o.spd)<4?Math.abs(o.spd)/4:1);
   }else{
-   const ddx=(rt?1:0)-(lf?1:0),ddy=(dn?1:0)-(up?1:0);
-   if(alive&&(ddx||ddy)){let df=Math.atan2(ddy,ddx)-o.ang;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)>1.9&&o.spd>45)brk=1;else acc=ac0*(Math.abs(df)>1.2?.5:1);steer=Math.sign(df);o.ang+=Math.sign(df)*Math.min(Math.abs(df),tr*dt)}
+   const ddx=(rt?1:0)-(lf?1:0),ddy=(dn?1:0)-(up?1:0),dfS=Math.atan2(Math.sin(Math.PI/2-o.ang),Math.cos(Math.PI/2-o.ang));
+   if(dn&&!up&&Math.abs(dfS)>1.9){/* S while the car points away from south: back up instead of doing a U-turn (A/D steer while reversing) */
+    if(o.spd>12)brk=1;else if(alive)acc=-ac0*.6;
+    steer=(rt?1:0)-(lf?1:0);if(steer)o.ang+=steer*tr*dt*(o.spd<-3?-1:1)*(Math.abs(o.spd)<4?Math.abs(o.spd)/4:1)}
+   else if(alive&&(ddx||ddy)){let df=Math.atan2(ddy,ddx)-o.ang;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)>1.9&&o.spd>45)brk=1;else acc=ac0*(Math.abs(df)>1.2?.5:1);steer=Math.sign(df);o.ang+=Math.sign(df)*Math.min(Math.abs(df),tr*dt)}
   }
   /* damaged vehicles pull to one side and can stall */
   if(dmf<.35&&Math.abs(o.spd)>20){o.ang+=Math.sin(Env.t*900+o.x*.01)*.9*(.35-dmf)/.35*dt;if(Math.random()<(.35-dmf)*.25*dt&&!(o.stall>0)){o.stall=1.2+Math.random();toast('The engine stalls!')}}
   const hb=!!K.Space;o.brkl=brk||hb||(classic&&dn&&o.spd>12);o.ind=steer;o.acc=acc;
   o.spd+=acc*dt;const bf=260*(t.brk||1)*(1+.12*bkU)*wet;if(brk)o.spd-=Math.min(Math.max(0,o.spd),bf*dt);if(hb)o.spd-=Math.sign(o.spd)*Math.min(Math.abs(o.spd),bf*1.15*dt);else if(!acc&&!brk)o.spd-=Math.sign(o.spd)*Math.min(Math.abs(o.spd),55*dt);o.spd-=o.spd*.3*dt;
-  if(o.spd>mx)o.spd=Math.max(mx,o.spd-120*dt);if(o.spd<-mx*.35)o.spd=-mx*.35;
+  if(o.spd>mx)o.spd=Math.max(mx,o.spd-120*dt);if(o.spd<-mx/3)o.spd=-mx/3;/* reverse tops out at a third of the car's top speed in its current condition */
   const c=Math.cos(o.ang),s=Math.sin(o.ang),cw=t.cw||12,ch=t.ch||8;let hitf=false;
   const nx=o.x+c*o.spd*dt;if(World.hit(nx-cw/2,o.y-9,cw,ch))hitf=true;else o.x=nx;
   const ny=o.y+s*o.spd*dt;if(World.hit(o.x-cw/2,ny-9,cw,ch))hitf=true;else o.y=ny;
