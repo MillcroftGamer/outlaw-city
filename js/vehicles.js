@@ -82,7 +82,7 @@ const Veh={
   /* crashing into traffic */
   if(typeof Traf!=='undefined')for(const q of Traf.l){const hz=q.dir%2===0,rx=hz?q.x-11:q.x-6,ry=hz?q.y-8:q.y-16,rw=hz?22:12,rh=hz?8:16;if(o.x-cw/2<rx+rw&&o.x+cw/2>rx&&o.y-9<ry+rh&&o.y-9+ch>ry){hitf=true;q.spd=0;q.bl=Math.max(q.bl,1);if(typeof Law!=='undefined')Law.crash(o,q);o.x-=c*Math.sign(o.spd||1)*1.5;o.y-=s*Math.sign(o.spd||1)*1.5}}
   if(hitf){const im=Math.abs(o.spd);if(im>45){const dmg=(im-35)*.3*(100/Math.max(60,t.hp))**.35;o.hp=Math.max(0,o.hp-dmg);if(im>110&&t.cls!=='bus'&&t.cls!=='truck')damage(4);toast(o.hp<=0?'The vehicle is wrecked!':'Crash!');Veh.spark(o.x+c*8,o.y-6,im>90?10:5);if(typeof Aud!=='undefined')Aud.crash(im)}o.spd=-o.spd*.25}
-  if(Math.abs(o.spd)>35)for(const d of NPC.act){if(d.mode==='down')continue;if(Math.hypot(d.x-o.x,d.y-(o.y-4))<11){NPC.hurt(d,Math.abs(o.spd)/4|0);d.vx=c*90;d.vy=s*90;o.spd*=.7}}
+  if(Math.abs(o.spd)>(o.spd<0?14:35))for(const d of NPC.act){/* reversing tops out near 37, so backing over someone counts from a lower speed */if(d.mode==='down')continue;if(Math.hypot(d.x-o.x,d.y-(o.y-4))<11){const sg=o.spd<0?-1:1;NPC.hurt(d,Math.max(4,Math.abs(o.spd)/4|0));d.vx=c*90*sg;d.vy=s*90*sg;o.spd*=.7}}
   o.fuel=Math.max(0,o.fuel-Math.abs(o.spd)*dt*.0018*(t.burn||1)*(1+.08*eng));if(o.fuel<=0&&!o.dry){o.dry=1;toast('Out of fuel! Find a pump or use a Fuel Can (R when you step out).')}if(o.fuel>0)o.dry=0;
   /* tyre marks + exhaust */
   this.fxT=(this.fxT||0)-dt;if(this.fxT<=0){this.fxT=.07;const sk=Math.abs(o.spd)>55&&(brk||hb||(Math.abs(steer)&&Math.abs(o.spd)>t.top*.8&&!road));if(sk){this.skids.push({x:o.x-c*6,y:o.y-3-s*6,t:5});if(!this.skidding&&Sfx.level('skid'))Aud.skid()}
