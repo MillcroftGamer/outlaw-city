@@ -11,23 +11,24 @@ const Climb={on:false,n:0,need:3,busy:0,t:0,zs:.3,zw:.3,o:null,iv:null,last:0,
  cur(){const p=(this.t*this.v())%2;return p<1?p:2-p},
  step(){const now=Date.now();this.t+=Math.min(.05,(now-this.last)/1000);this.last=now;this.draw()},
  press(){if(!this.on||this.busy)return;const p=this.cur(),ok=p>=this.zs&&p<=this.zs+this.zw;
-  if(ok){this.n++;if(this.n>=this.need){this.busy=1;this.msg('You haul yourself over the top!','#7be07b');this.draw();setTimeout(()=>this.finish(true),1000)}else{this.msg('Solid grip! ('+this.n+' of '+this.need+')','#7be07b');this.zone()}}
-  else{this.busy=1;this.msg('Your hand slips! A guard shouts: "HEY! GET DOWN!"','#e07b7b');this.draw();setTimeout(()=>this.finish(false),1100)}},
- cancel(){if(!this.on||this.busy)return;this.close();toast('You climb back down before anyone notices.')},
+  if(ok){this.n++;if(this.n>=this.need){this.busy=1;this.msg(this.x('win','You haul yourself over the top!'),'#7be07b');this.draw();setTimeout(()=>this.finish(true),1000)}else{this.msg(this.x('grip','Solid grip!')+' ('+this.n+' of '+this.need+')','#7be07b');this.zone()}}
+  else{this.busy=1;this.msg(this.x('fail','Your hand slips! A guard shouts: "HEY! GET DOWN!"'),'#e07b7b');this.draw();setTimeout(()=>this.finish(false),1100)}},
+ x(k,d){const o=this.o&&this.o.x;return o&&o[k]!=null?o[k]:d},
+ cancel(){if(!this.on||this.busy)return;this.close();toast(this.x('cancel','You climb back down before anyone notices.'))},
  finish(win){const o=this.o;this.close();if(o)try{win?o.win():o.fail()}catch(e){console.warn('climb',e)}},
  close(){this.on=false;if(this.iv)clearInterval(this.iv);this.iv=null;const e=document.getElementById('climb');if(e)e.remove()},
  msg(t,c){const m=document.getElementById('climbm');if(m){m.textContent=t;m.style.color=c||'#fff'}},
  build(){const e=document.createElement('div');e.id='climb';e.style.cssText='position:fixed;inset:0;background:rgba(6,8,12,.78);z-index:60;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#fff;user-select:none';
   e.innerHTML='<div style="background:#12161e;border:3px solid #8a9098;padding:16px 20px;width:min(520px,94vw);box-sizing:border-box;text-align:center">'+
-   '<div style="font-weight:bold;font-size:16px;letter-spacing:1px">🧗 CLIMB THE FENCE</div>'+
-   '<div style="font-size:12px;color:#9fb0c8;margin:4px 0 10px">Press <b>SPACE</b> (or click GRIP) while the marker is in the <b style="color:#7be07b">green</b>. Get all '+this.need+' grips to escape. One slip and the guards catch you.</div>'+
+   '<div style="font-weight:bold;font-size:16px;letter-spacing:1px">'+this.x('title','🧗 CLIMB THE FENCE')+'</div>'+
+   '<div style="font-size:12px;color:#9fb0c8;margin:4px 0 10px">'+this.x('help','Press <b>SPACE</b> (or click GRIP) while the marker is in the <b style="color:#7be07b">green</b>. Get all '+this.need+' grips to escape. One slip and the guards catch you.')+'</div>'+
    '<div style="display:flex;gap:14px;align-items:stretch">'+
-   '<div id="climbf" style="position:relative;width:96px;height:150px;border:2px solid #55657d;background:repeating-linear-gradient(90deg,#5a6068 0 2px,transparent 2px 12px),repeating-linear-gradient(0deg,#5a6068 0 2px,transparent 2px 12px),#1a2030;overflow:hidden"><div id="climbp" style="position:absolute;left:36px;font-size:26px;line-height:1;transition:bottom .25s">🧗</div><div style="position:absolute;top:0;left:0;right:0;height:6px;background:#8a9098"></div></div>'+
+   '<div id="climbf" style="position:relative;width:96px;height:150px;border:2px solid #55657d;background:repeating-linear-gradient(90deg,#5a6068 0 2px,transparent 2px 12px),repeating-linear-gradient(0deg,#5a6068 0 2px,transparent 2px 12px),#1a2030;overflow:hidden"><div id="climbp" style="position:absolute;left:36px;font-size:26px;line-height:1;transition:bottom .25s">'+this.x('icon','🧗')+'</div><div style="position:absolute;top:0;left:0;right:0;height:6px;background:#8a9098"></div></div>'+
    '<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div id="climbr" style="font-size:20px;letter-spacing:6px;margin-bottom:10px"></div>'+
    '<div style="position:relative;height:30px;background:#222;border:2px solid #55657d"><div id="climbz" style="position:absolute;top:0;bottom:0;background:#3fa33f;border-left:2px solid #7be07b;border-right:2px solid #7be07b"></div><div id="climbk" style="position:absolute;top:-3px;bottom:-3px;width:5px;background:#fff;box-shadow:0 0 6px #fff"></div></div>'+
-   '<button id="climbb" style="margin-top:10px;padding:8px;font:bold 13px monospace;cursor:pointer">GRIP (SPACE)</button></div></div>'+
+   '<button id="climbb" style="margin-top:10px;padding:8px;font:bold 13px monospace;cursor:pointer">'+this.x('btn','GRIP (SPACE)')+'</button></div></div>'+
    '<div id="climbm" style="margin-top:10px;min-height:16px;font-size:13px">Get ready...</div>'+
-   '<div style="margin-top:6px;font-size:10px;color:#7f8ea3">Esc: let go and climb back down</div></div>';
+   '<div style="margin-top:6px;font-size:10px;color:#7f8ea3">'+this.x('esc','Esc: let go and climb back down')+'</div></div>';
   document.body.appendChild(e);document.getElementById('climbb').onclick=()=>Climb.press()},
  draw(){if(!this.on)return;const z=document.getElementById('climbz'),k=document.getElementById('climbk'),r=document.getElementById('climbr'),p=document.getElementById('climbp');if(!z)return;
   z.style.left=(this.zs*100)+'%';z.style.width=(this.zw*100)+'%';k.style.left='calc('+(this.cur()*100)+'% - 2px)';
