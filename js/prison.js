@@ -181,8 +181,10 @@ const Prison={on:false,srv:0,h:0,c:null,fit:0,rel:{},cell:0,ffd:0,ffDay:-1,s0:''
   this.job=null;if(this.inWork()){this.goto('cafe');toast('A guard escorts you out of the work area.')}},
  bed(o){if(!this.on)return;if(o.cell!==this.cell){toast('That is not your bunk.');return}
   if(this.locked()){const to=6.0,hh=(to-Env.t+24)%24;Legal.skip(hh,'😴 Sleeping',()=>{PD.hp=PD.max;PD.st=PD.smax;Surv.rested(70);Legal.hide();toast('You wake at 06:00.')});return}
-  const cap=6-this.ffd;if(cap<.5){toast('You cannot nap any more today.');return}if(PD.st>=PD.smax*.9&&PD.hp>=PD.max*.9){toast('You are not tired.');return}
-  Legal.skip(1,'😴 Resting',()=>{this.ffd+=1;Surv.rested(8);PD.st=Math.min(PD.smax,PD.st+35);PD.hp=Math.min(PD.max,PD.hp+10);Legal.hide();toast('You rest for an hour.')})},
+  const cap=6-this.ffd;if(cap<.5){toast('You cannot nap any more today.');return}if(PD.en>=85&&PD.st>=PD.smax*.9&&PD.hp>=PD.max*.9){toast('You are not tired.');return}
+  /* the more worn out you are, the longer you rest (up to 4 hours, within the daily activity limit) */
+  const hrs=Math.max(1,Math.min(cap,4,Math.ceil((90-PD.en)/12)));
+  Legal.skip(hrs,'😴 Resting',()=>{this.ffd+=hrs;Surv.rested(12*hrs);PD.st=Math.min(PD.smax,PD.st+35*hrs);PD.hp=Math.min(PD.max,PD.hp+10*hrs);Legal.hide();toast('You rest for '+(hrs===1?'an hour':hrs+' hours')+'. Energy '+Math.round(PD.en)+'/100.')})},
  meal(){if(!this.on)return;const s=this.slot();if(!['breakfast','lunch','dinner'].includes(s)){toast('The kitchen is not serving right now.');return}const k=Ev.day+':'+s;if(this.mealK===k){toast(this.tray?'You already have a tray. Find a table and eat.':'You already ate.');return}
   this.mealK=k;this.tray=k;toast('You take a tray. Find a table and sit down to eat.')},
  eat(){if(!this.on||!this.tray){toast('You have no tray.');return}this.tray=null;Legal.skip(.5,'🍽 Meal',()=>{PD.hp=Math.min(PD.max,PD.hp+25);PD.st=Math.min(PD.smax,PD.st+30);Surv.feed(45,30);Legal.hide();toast('Prison food. +25 HP, +30 stamina, +45 hunger, +30 thirst.')})},
