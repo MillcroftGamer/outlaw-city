@@ -16,7 +16,7 @@ const Brk={
   ch.push(['Leave it',()=>null]);
   panel('🔒 Locked '+t.n,'The doors are locked.'+(crow?' You have a Crowbar.':' A Crowbar (hardware store) makes it quick.')+' Picking the lock is quiet but one slip sets off the alarm.',ch)},
  pick(o,crow){if(typeof Climb==='undefined'||Climb.on)return;
-  Climb.start({w:crow?.34:.28,x:{title:'🔓 PICK THE LOCK',help:'Press <b>SPACE</b> (or click PICK) while the marker is in the <b style="color:#7be07b">green</b>. Set all 3 pins to open it. One slip sets off the alarm.',icon:'🔑',btn:'PICK (SPACE)',esc:'Esc: give up',win:'Click! The lock opens.',grip:'Pin set!',fail:'Slip! The alarm goes off!',cancel:'You give up on the lock.'},
+  Climb.start({w:crow?.34:.28,freeze:1,x:{title:'🔓 PICK THE LOCK',help:'Press <b>SPACE</b> (or click PICK) while the marker is in the <b style="color:#7be07b">green</b>. Set all 3 pins to open it. One slip sets off the alarm.',icon:'🔑',btn:'PICK (SPACE)',esc:'Esc: give up',win:'Click! The lock opens.',grip:'Pin set!',fail:'Slip! The alarm goes off!',cancel:'You give up on the lock.'},
    win:()=>this.open(o),fail:()=>this.alarm(o)})},
  /* a stopped truck or motorbike in traffic: pull the driver out and take it */
  stopped(c){if(!c||Math.abs(c.spd||0)>3||c.emg||c.sir)return false;const t=VT[c.vt!=null?c.vt:c.v%6];return !!t&&(t.cls==='moto'||t.cls==='truck'||t.cls==='van'||t.cls==='constr'||t.cls==='tractor'||t.n==='Pickup Truck')},

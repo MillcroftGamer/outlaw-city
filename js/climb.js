@@ -4,7 +4,7 @@
    the fence; the first miss and the guards catch you (extra sentence + solitary, as before). Fitness, a tip from an inmate and
    working make the green wider. Esc lets go and climbs back down (nothing happens). Nothing here is saved. */
 const Climb={on:false,n:0,need:3,busy:0,t:0,zs:.3,zw:.3,o:null,iv:null,last:0,
- start(o){if(this.on)return;this.on=true;this.o=o;this.n=0;this.busy=0;try{for(const k in K)K[k]=false}catch(e){}this.zone();this.t=0;this.last=Date.now();this.build();this.draw();this.iv=setInterval(()=>this.step(),16)},
+ start(o){if(this.on)return;this.on=true;this.o=o;/* o.freeze: the world stops while you play (lock picking), so nobody can catch you mid-game */if(o.freeze&&state==='play'){this.fz=1;state='scene'}else this.fz=0;this.n=0;this.busy=0;try{for(const k in K)K[k]=false}catch(e){}this.zone();this.t=0;this.last=Date.now();this.build();this.draw();this.iv=setInterval(()=>this.step(),16)},
  zone(){this.zw=this.o.w;this.zs=.08+Math.random()*(.84-this.zw);this.t=0},
  /* the marker gets faster with every grip */
  v(){return[1.0,1.3,1.7][this.n]||1.7},
@@ -16,7 +16,7 @@ const Climb={on:false,n:0,need:3,busy:0,t:0,zs:.3,zw:.3,o:null,iv:null,last:0,
  x(k,d){const o=this.o&&this.o.x;return o&&o[k]!=null?o[k]:d},
  cancel(){if(!this.on||this.busy)return;this.close();toast(this.x('cancel','You climb back down before anyone notices.'))},
  finish(win){const o=this.o;this.close();if(o)try{win?o.win():o.fail()}catch(e){console.warn('climb',e)}},
- close(){this.on=false;if(this.iv)clearInterval(this.iv);this.iv=null;const e=document.getElementById('climb');if(e)e.remove()},
+ close(){this.on=false;if(this.fz){this.fz=0;if(state==='scene'){state='play';try{show('play')}catch(e){}}}if(this.iv)clearInterval(this.iv);this.iv=null;const e=document.getElementById('climb');if(e)e.remove()},
  msg(t,c){const m=document.getElementById('climbm');if(m){m.textContent=t;m.style.color=c||'#fff'}},
  build(){const e=document.createElement('div');e.id='climb';e.style.cssText='position:fixed;inset:0;background:rgba(6,8,12,.78);z-index:60;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#fff;user-select:none';
   e.innerHTML='<div style="background:#12161e;border:3px solid #8a9098;padding:16px 20px;width:min(520px,94vw);box-sizing:border-box;text-align:center">'+
