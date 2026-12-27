@@ -1,11 +1,11 @@
 'use strict';
 /* ===== BREAKING IN: parked trucks and motorbikes are locked; stopped ones in traffic can be taken =====
-   Parked vans, pickups, trucks, tractors, construction vehicles, motorbikes and scooters (not owned, not company vehicles) are usually locked.
+   Parked cars, vans, pickups, trucks, tractors, construction vehicles, motorbikes and scooters (not owned, not company vehicles) are usually locked.
    E on one opens "Break in": pick the lock (timing game, 3 pins), force it with a Crowbar, or smash the window (hurts, loud).
    A truck or motorbike that is stopped in traffic can be taken too: E pulls the driver out. Taking either counts as car theft, as before. */
 const Brk={
  rough(o){try{Veh.init(o);const t=Veh.t(o);return t.cls==='moto'||t.cls==='truck'||t.cls==='van'||t.cls==='constr'||t.cls==='tractor'||t.n==='Pickup Truck'}catch(e){return false}},
- locked(o){if(!o||o.own||o.co||o.k!=='car'||o.lk===0||o.hp<=0)return false;if(!this.rough(o))return false;if(o.lk==null)o.lk=hash(o.x|0,o.y|0,905)<.85?1:0;return o.lk===1},
+ locked(o){if(!o||o.own||o.co||o.k!=='car'||o.lk===0||o.hp<=0)return false;try{Veh.init(o)}catch(e){}if(o.lk==null)o.lk=hash(o.x|0,o.y|0,905)<.85?1:0;return o.lk===1},
  witnessed(){try{if(typeof Law!=='undefined'&&Law.witnesses(140)){NPC.report(Pl.x,Pl.y);toast('Someone saw you!')}}catch(e){}},
  open(o){o.lk=0;toast('🔓 The '+Veh.t(o).n+' is open.')},
  alarm(o){PD.heat=Math.max(PD.heat,1);toast('🚨 The alarm goes off!');this.witnessed()},
