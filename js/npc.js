@@ -253,6 +253,6 @@ DR.npc=function(g,d,t){const x=Math.round(d.x),y=Math.round(d.y),T=d.type;
  g.fillStyle='#111';if(f==='d'){g.fillRect(x-2,yb-14-bob,1,1);g.fillRect(x+1,yb-14-bob,1,1)}else if(f!=='u')g.fillRect(f==='l'?x-2:x+1,yb-14-bob,1,1);
  if(T==='crim'&&f==='d'){g.fillStyle='#333';g.fillRect(x-3,yb-13-bob,6,2)}
  let ty=yb-22;if(d.hp<d.max){g.fillStyle='#300';g.fillRect(x-5,ty,10,2);g.fillStyle='#e33';g.fillRect(x-5,ty,10*d.hp/d.max,2);ty-=3}
- g.textAlign='center';if(d.near){g.font='5px monospace';g.fillStyle='#000';g.fillText(d.name,x+.5,ty+.5);g.fillStyle='#fff';g.fillText(d.name,x,ty)}
+ g.textAlign='center';if(d.near&&!d.vendor){g.font='5px monospace';g.fillStyle='#000';g.fillText(d.name,x+.5,ty+.5);g.fillStyle='#fff';g.fillText(d.name,x,ty)}
  if(d.fac&&typeof Fac!=='undefined'&&Fac.on){const fc=FD.find(q=>q.id===d.fac);if(fc){g.fillStyle=fc.col;g.fillRect(x-4,yb-9-bob,2,3);g.fillRect(x+2,yb-9-bob,2,3);if(d.leader){g.fillRect(x-1,yb-24-bob,3,2)}}}
  if(d.em){const by=ty-6;g.fillStyle='#fff';g.fillRect(x-6,by-8,12,10);g.fillRect(x-1,by+2,2,2);g.font='7px sans-serif';g.fillStyle='#000';g.fillText(d.em,x,by)}g.textAlign='left'};
