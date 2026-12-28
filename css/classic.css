@@ -151,3 +151,9 @@ kbd{border:1px solid #888;padding:0 4px;color:#f4b942;margin:0 4px}
 #misb p.sm{margin:0}
 #misb .mtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 #misb .mtabs .bsm{flex:1 1 0;min-width:120px;text-align:center}
+/* ---- ATM ---- */
+.atmbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.atmin{font:inherit;font-size:14px;width:140px;padding:6px 8px;background:#0d1219;color:#fff;border:2px solid #55657d}
+.atmproc{width:240px;height:10px;border:2px solid #55657d;background:#0d1219;overflow:hidden;margin:6px auto}
+.atmproc i{display:block;height:100%;width:100%;background:#7be07b;transform-origin:left;animation:atmgo .9s linear both}
+@keyframes atmgo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
