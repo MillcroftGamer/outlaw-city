@@ -274,7 +274,7 @@ const Talk={recent:[],conv:[],tm:0,
   if(chat){const orig=chat[1];chat[1]=()=>this.start(d,orig)}else if(n.c.length>1&&(d.vendor||d.elec))n.c.splice(n.c.length-1,0,['Chat',()=>this.start(d)])},
 
  /* ----- NPC to NPC ----- */
- free(d){return d.on&&d.mode==='norm'&&!d.fixed&&!d.story&&!d.vendor&&!d.elec&&!d.park&&!d.tkc&&NPC.clock>=(d.tkcd||0)},
+ free(d){return d.on&&!Traf.road(d.x/TS|0,d.y/TS|0)&&d.mode==='norm'&&!d.fixed&&!d.story&&!d.vendor&&!d.elec&&!d.park&&!d.tkc&&NPC.clock>=(d.tkcd||0)},
  script(a,b){const rel=a.fam.includes(b)||a.fr.includes(b),col=a.col.includes(b)||a.work&&a.work===b.work,x=[];
   if(a.type==='crim'&&b.type==='crim')return this.pick(TK_NN.crim);
   if(PD.heat>0||NPC.clock-NPC.lastCrime<60)x.push('police','police');

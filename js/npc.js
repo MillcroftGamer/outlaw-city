@@ -85,7 +85,7 @@ const NPC={all:[],act:[],q:[],clock:0,tm:0,lastCrime:-99,lastRep:-99,told:0,sale
   const hf=[],hi=[],push=(f,i)=>{let k=hf.length;hf.push(f);hi.push(i);while(k>0){const p=(k-1)>>1;if(hf[p]<=f)break;hf[k]=hf[p];hi[k]=hi[p];k=p}hf[k]=f;hi[k]=i},pop=()=>{const r=hi[0],f=hf.pop(),i=hi.pop(),n=hf.length;if(n){let k=0;for(;;){let c=2*k+1;if(c>=n)break;if(c+1<n&&hf[c+1]<hf[c])c++;if(hf[c]>=f)break;hf[k]=hf[c];hi[k]=hi[c];k=c}hf[k]=f;hi[k]=i}return r};
   G[s0]=0;S[s0]=st;Pq[s0]=-1;push(hd(s0),s0);let n=0,best=s0,bh=hd(s0),found=false;
   while(hf.length&&n<2200){const c=pop();if(Dd[c]===st)continue;Dd[c]=st;if(c===goal){found=true;break}n++;const cx=c%W,cy=c/W|0,h=hd(c);if(h<bh){bh=h;best=c}
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(this.ps(nx,ny)!==1)continue;if(dx&&dy&&(this.ps(cx+dx,cy)!==1||this.ps(cx,cy+dy)!==1))continue;const ni=ny*W+nx,ng=G[c]+(dx&&dy?1.41:1)*TC[World.tiles[ni]];if(S[ni]!==st||ng<G[ni]){S[ni]=st;G[ni]=ng;Pq[ni]=c;push(ng+hd(ni)*1.4,ni)}}}
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(this.ps(nx,ny)!==1)continue;if(dx&&dy&&(this.ps(cx+dx,cy)!==1||this.ps(cx,cy+dy)!==1))continue;const ni=ny*W+nx,ng=G[c]+(dx&&dy?1.41:1)*(this.tcost?this.tcost(ni,TC):TC[World.tiles[ni]]);if(S[ni]!==st||ng<G[ni]){S[ni]=st;G[ni]=ng;Pq[ni]=c;push(ng+hd(ni)*1.4,ni)}}}
   const end=found?goal:best;if(end===s0)return null;const p=[];for(let c=end;c!==s0&&c>=0;c=Pq[c])p.push(c);p.reverse();return p},
  goTo(d,x,y){d.gx=x;d.gy=y;d.path=null;d.pi=0;d.pr=0;this.req(d)},
  req(d){if(!d.pq){d.pq=true;this.q.push(d)}},
