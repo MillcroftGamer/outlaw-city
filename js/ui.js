@@ -1,11 +1,11 @@
 'use strict';
 /* ===== UI / STATE ===== */
 let state='menu',from='menu';
-const SCR=['menu','load','settings','ctl','cred','pause','inv','bigmap','stat','shop','dlg','eco','fac','mis'];
+const SCR=['menu','load','settings','ctl','cred','pause','inv','bigmap','stat','shop','dlg','eco','fac','mis','col'];
 const ATMENU=()=>state==='menu'||state==='load'||state==='cred'||((state==='settings'||state==='ctl')&&from==='menu');
 const PAUSED=()=>['pause','eco','fac','mis'].includes(state)||((state==='settings'||state==='ctl')&&from==='pause');
 function show(n){state=n;for(const k in K)K[k]=false;SCR.forEach(i=>$(i).classList.toggle('on',i===n));
- $('hud').style.display=['play','pause','inv','bigmap','stat','shop','dlg','eco','fac','mis'].includes(n)||((n==='settings'||n==='ctl')&&from==='pause')?'block':'none';if(n!=='play')$('pr').style.display='none';
+ $('hud').style.display=['play','pause','inv','bigmap','stat','shop','dlg','eco','fac','mis','col'].includes(n)||((n==='settings'||n==='ctl')&&from==='pause')?'block':'none';if(n!=='play')$('pr').style.display='none';
  if(n==='inv'){isel=-1;drawInv()}if(n==='stat')drawStat();if(n==='eco')Eco.ui.draw();if(n==='fac')FUI.draw();if(n==='shop')drawShop();if(n==='pause')$('seedT').textContent='World seed: '+World.seed}
 function genWorld(seed){World.gen(seed);Pl.x=World.spawn.x;Pl.y=World.spawn.y;PD.reset();NPC.init();Ev.reset();Disc.gen();if(typeof LB!=='undefined')LB.gen();Eco.gen();Biz.reset();Jobs.gen();Jobs.atms();Fac.gen();Housing.gen();if(typeof Own!=='undefined'){Own.init();Transport.gen()}if(typeof Jail!=='undefined'){Jail.init();Legal.init();Object.assign(Prison,{on:false,srv:0,h:0,c:null,fit:0,rel:{},ffd:0,done:false,tip:0,acts:0,s0:''});Prison.hud()}Pl.in=null;Pl.veh=null;Pl.sit=null;if(typeof Cmb!=='undefined'){Cmb.init();Stealth.init()}Object.assign(Pl,{vx:0,vy:0,light:false,atk:0,hurt:0,use:0,act:0,icd:0,shot:null,exh:false});if(typeof Story!=='undefined')Story.reset();if(typeof Save!=='undefined')Save.baseline()}
 function startGame(){show('load');setTimeout(()=>{genWorld(Cfg.seed.trim()||String(Math.random()).slice(2,10));addItem('medkit',2);addItem('food',2);addItem('bat',1);addItem('cash',30);holdSlot(0);PD.eq.weapon='bat';invChanged();Eco.baseline();Cam.snap=true;if(typeof Story!=='undefined')Story.begin();show('play');toast('Welcome to '+World.sites[World.region[(Pl.y/TS|0)*W+(Pl.x/TS|0)]].n+'. Explore!')},40)}
@@ -14,7 +14,7 @@ $('bPlay').onclick=startGame;$('bSet').onclick=()=>openSettings('menu');$('bSet2
 $('bRes').onclick=()=>show('play');$('bQuit').onclick=()=>show('menu');$('bInvC').onclick=()=>show('play');$('bMapC').onclick=()=>show('play');$('bStatC').onclick=()=>show('play');$('bFacC').onclick=()=>show('play');$('bEcoC').onclick=()=>show('play');$('bShopC').onclick=()=>show('play');
 addEventListener('keydown',e=>{if((e.target.tagName==='INPUT'||e.target.tagName==='SELECT')&&e.code!=='Escape')return;const c=e.code;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(c))e.preventDefault();
- if(c==='Escape'){if(state==='dlg'){Dlg.close();return}if(UIP.closeConfirm())return;if(state==='play')show('pause');else if(['pause','inv','bigmap','stat','shop','eco','fac','mis'].includes(state))show('play');else if(['settings','ctl','cred'].includes(state))show(from);return}
+ if(c==='Escape'){if(state==='dlg'){Dlg.close();return}if(UIP.closeConfirm())return;if(state==='play')show('pause');else if(['pause','inv','bigmap','stat','shop','eco','fac','mis','col'].includes(state))show('play');else if(['settings','ctl','cred'].includes(state))show(from);return}
  if(state==='play'||state==='inv'||state==='bigmap'){if(c==='KeyI'||c==='Tab'){show(state==='inv'?'play':'inv');return}if(c==='KeyM'){show(state==='bigmap'?'play':'bigmap');return}}
  if(state==='dlg'&&/^Digit[1-9]$/.test(c)){Dlg.pick(+c[5]-1);return}
  if(c==='KeyJ'&&(state==='play'||state==='eco')){if(state==='eco')show('play');else Eco.ui.open('jobs');return}
