@@ -300,7 +300,7 @@ Object.assign(Surv,{flt:'all',
   const s=PD.inv[isel];if(!s)return;const it=ITEMS[s.id],c=itCat(it),fx=this.fx(it),ia=$('iact');
   $('idet').textContent=it.i+' '+it.n+' ×'+s.n+' ['+SV_CAT[c]+'] – '+it.d+(fx?'  '+fx:'')+(typeof Cmb!=='undefined'?Cmb.info(s.id,s):'');
   const mk=(t,fn)=>{const b=document.createElement('button');b.className='bsm';b.textContent=t;b.onclick=fn;ia.insertBefore(b,ia.firstChild)};
-  for(const b of ia.children)if(b.textContent==='Use')b.textContent=c==='drink'?'Drink':c==='medical'?'Use':'Eat';
+  for(const b of ia.children)if(b.textContent==='Use'&&!it.gad)b.textContent=c==='drink'?'Drink':c==='medical'?'Use':'Eat';
   if(s.id==='cbottle')mk('Fill',()=>Surv.fillAt());else if(s.id==='rod')mk('Fish',()=>{show('play');Surv.fishStart()});else if(s.id==='manual')mk('Read',()=>{Surv.read(isel);drawInv()});
   else if(it.place)mk('Place',()=>{show('play');Surv.place(PD.inv.indexOf(s))});
   else if(c==='material'||c==='craft')mk('Craft...',()=>Surv.openCraft())}});

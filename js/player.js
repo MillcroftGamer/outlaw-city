@@ -79,7 +79,7 @@ function drawInv(){const g=$('grid');g.innerHTML='';
  if(!s){$('idet').textContent='Click a slot to inspect it. Drag items to move or stack them.';return}
  const it=ITEMS[s.id],mk=(t,f)=>{const b=document.createElement('button');b.className='bsm';b.textContent=t;b.onclick=f;ia.appendChild(b)};
  $('idet').textContent=it.i+' '+it.n+' ×'+s.n+' ['+it.type+'] – '+it.d+(typeof Cmb!=='undefined'?Cmb.info(s.id,s):'');
- if(it.type==='food'||s.id==='flash')mk('Use',()=>useSlot(isel));
+ if(it.type==='food'||s.id==='flash'||it.gad)mk('Use',()=>useSlot(isel));
  if(it.type==='weapon'||it.type==='tool'){const on=PD.eq[it.type]===s.id;mk(on?'Unequip':'Equip',()=>{if(on)unequipCat(it.type);else{equipSlot(isel);isel=-1;drawInv()}})}
  if(isel<9)mk(PD.sel===isel?'Put away':'Hold',()=>selectHB(isel));
  mk('Drop 1',()=>dropSlot(isel,false));if(s.n>1)mk('Drop all',()=>dropSlot(isel,true))}
