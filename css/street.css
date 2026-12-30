@@ -1,0 +1,13 @@
+/* street reputation (its own file so both interface styles load it) */
+.srgrid{width:min(800px,86vw);margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;text-align:left}
+.srcard{border:2px solid #444a56;background:#0005;padding:8px}
+.srcard.here{border-color:#f4b942}
+.srcard>b,.srcard>strong,.srcard>small{display:block}
+.srcard>small{opacity:.75}
+.srb{display:grid;grid-template-columns:96px 1fr 26px;gap:6px;align-items:center;font-size:.85em}
+.srb div{height:6px;background:#0008}
+.srb i{display:block;height:100%}
+.srb b{text-align:right}
+.srlog{max-width:800px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;text-align:left;padding:4px 2px;border-bottom:1px solid #ffffff1c;font-size:.9em}
+.srlog em{font-style:normal;white-space:nowrap}
+.srrest{max-width:800px;margin:4px auto;font-size:.8em;opacity:.65;text-align:left}
