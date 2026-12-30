@@ -16,8 +16,8 @@ const Ev={day:0,pt:9,tm:8,ev:[],flash:0,lt:10,rs:false,th:0,
  update(dt){this.pt=Env.t;
   this.tm-=dt;if(this.tm<=0){this.tm=14+NPC.rn()*18;this.spawn()}
   for(const e of this.ev.slice()){e.life-=dt;const d=Math.hypot(e.x-Pl.x,e.y-Pl.y);if(e.life<=0||d>1500)this.end(e);else if(e.t==='market'&&Env.rain>.6){this.end(e);toast('The market packs up because of the rain.')}}
-  if(Env.rain>.65&&!this.rs){this.rs=true;toast('A storm is rolling in. The roads are slick and the market is closing.')}else if(Env.rain<.2)this.rs=false;
-  if(Env.rain>.7){this.lt-=dt;if(this.lt<=0){this.lt=7+NPC.rn()*16;this.flash=.4;this.th=1.2+NPC.rn()}}
+  if(Env.rain>.65&&Env.tgt==='storm'&&!this.rs){this.rs=true;toast('A storm is rolling in. The roads are slick and the market is closing.')}else if(Env.rain<.2)this.rs=false;
+  const TH=typeof Weather!=='undefined'?Weather.thunder():Env.rain>.7?1:0;if(TH){this.lt-=dt;if(!(this.lt>0)){this.lt=(7+NPC.rn()*14)/TH;this.flash=.4;this.th=1.2+NPC.rn();if(typeof WxAudio!=='undefined'){const near=NPC.rn();WxAudio.thunder(.35+near*.45,.3+(1-near)*1.6,near<.3)}}}
   if(this.th>0){this.th-=dt;if(this.th<=0&&NPC.rn()<.5)toast('Thunder rumbles in the distance...')}
   this.flash=Math.max(0,this.flash-dt)},
  spot(pred,r0,r1){r0=r0||220;r1=r1||560;for(let i=0;i<40;i++){const a=NPC.rn()*6.283,r=r0+NPC.rn()*(r1-r0),tx=(Pl.x+Math.cos(a)*r)/TS|0,ty=(Pl.y+Math.sin(a)*r)/TS|0;if(!pred(World.tileAt(tx,ty)))continue;const X=tx*TS+8,Y=ty*TS+12;if(!World.hit(X-16,Y-12,32,16))return[X,Y]}return null},

@@ -86,7 +86,7 @@ const Vend={list:[],open:null,lockUntil:0,cust:0,sold:{},RESTOCK:12,HOURS:[7,23]
   /* first spread them over the different kinds of place, then fill up */
   for(const w of[0,1,2,3]){let k=0;for(const c of C)if(c.w===w&&k<5&&add(c))k++}for(const c of C)add(c)},
  /* ---- customers now and then ---- */
- update(dt){this.staff(dt);this.cust-=dt;if(this.cust>0)return;this.cust=9+Math.random()*10;if(!this.isOpen()||Env.rain>.65)return;
+ update(dt){this.staff(dt);this.cust-=dt;if(this.cust>0)return;this.cust=(9+Math.random()*10)*(typeof Weather!=='undefined'?Weather.foot():1);if(!this.isOpen()||Env.rain>.65)return;
   const v=this.list.find(o=>Math.hypot(o.x-plx(),o.y-ply())<420);if(!v)return;const d=NPC.act.find(d=>d.mode==='norm'&&d.type==='civ'&&!d.fixed&&Math.hypot(d.x-v.x,d.y-v.y)<170);if(!d)return;
   try{NPC.toward(d,v.x+(Math.random()<.5?-6:6),v.y+14,v.type==='food'?'🍔':'🛍',20,30)}catch(e){}this.sold[v.vid]=Date.now()+2500}};
 INTER.add('vendor');HB.vendor=[20,6];

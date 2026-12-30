@@ -8,7 +8,7 @@ for(const[k,v]of Object.entries({look:'classic',vol:.8,sfxVol:1,musVol:.5,music:
 const Sfx={
  groups:{
   'Vehicles':{engine:'Car engine',crash:'Car crash',horn:'Horn',siren:'Sirens',skid:'Tyre skid',ding:'Bus & taxi chime'},
-  'Rain & world':{rain:'Rain',alert:'Police alert',spot:'Spotted',break:'Breaking',smash:'Object smash'},
+  'Rain & world':{rain:'Rain',wind:'Wind',thunder:'Thunder',ambience:'Outdoor ambience',alert:'Police alert',spot:'Spotted',break:'Breaking',smash:'Object smash'},
   'Combat':{punch:'Punch',swing:'Swing',stab:'Stab',hit:'Hit',hurt:'Taking damage',block:'Block',parry:'Parry',dodge:'Dodge',throw:'Throw',shot:'Gunshot',shotgun:'Shotgun',reload:'Reload',empty:'Empty click',zap:'Zap',spray:'Spray'}
  },
  gains:[],
@@ -22,7 +22,8 @@ const Sfx={
  apply(){for(const {key,node} of this.gains)node.gain.value=this.level(key)},
  preview(k){
   if(!Cfg.vol||!this.level(k)){toast(Cfg.sfx===false?'Turn on sound effects to test.':!Cfg.vol?'Turn up the master volume.':!Cfg.sfxVol?'Turn up the sound effects volume.':'Turn up this effect to test it.');return}
-  if(k==='rain')Mus.previewRain();
+  if(k==='wind'||k==='thunder'||k==='ambience')WxAudio.preview(k);
+  else if(k==='rain')Mus.previewRain();
   else if(k==='engine'||k==='siren')Aud.preview(k);
   else if(k==='crash')Aud.crash(90);
   else if(k==='horn')Aud.horn();
@@ -152,7 +153,8 @@ UIP.settings=function(){const T=['Display','Audio','Gameplay','World','Story'],t
    else{const fq=this.sqPick===2,cq=this.sqPick===3,h2=document.createElement('h3');h2.textContent=fq?'Faction missions (click one to start it)':cq?'Character missions (click one to start it)':'Side quests (click one to start it)';h2.style.margin='8px 0 2px';B.appendChild(h2);const bk=document.createElement('button');bk.className='bsm';bk.textContent='← Back';bk.onclick=()=>{UIP.sqPick=0;UIP.settings()};B.appendChild(bk);
     for(const q of SQD.filter(x=>fq?!!x.fac:cq?!!x.chr:!x.fac&&!x.chr)){const b3=document.createElement('button');const st=SQ.S.act===q.id?'★ ':SQ.S.done.includes(q.id)?'✔ ':!SQ.unlocked(q)?'🔒 ':'';b3.className='bsm'+(SQ.S.act===q.id?' pri':'');b3.style.cssText='width:min(420px,100%);text-align:left';b3.textContent=st+q.id+'. '+q.n+' · '+q.cat;b3.onclick=()=>{const go=()=>{SQ.jump(q.id);UIP.sqPick=0;show('play')},d=SQ.S.done.includes(q.id),a=SQ.S.act===q.id;if(d||a)UIP.confirm(d?'Restart a finished mission?':'Restart this mission?',d?'"'+q.n+'" is already completed. Restarting it marks it as not completed and starts it again from the beginning. If you only clicked by accident, press No.':'"'+q.n+'" is in progress. Restarting loses your progress in it. If you only clicked by accident, press No.',go,'Restart');else go()};B.appendChild(b3)}}}}
  else{
-  row('Weather','Overrides the automatic weather',sel([['auto','Automatic'],['clear','Clear'],['cloudy','Cloudy'],['rain','Rain'],['fog','Fog'],['storm','Storm']],()=>Env.wx,v=>{Env.wx=v}));
+  row('Weather','Overrides the automatic weather',sel([['auto','Automatic']].concat(Object.entries(WX).map(([k,v])=>[k,v.n])),()=>Env.wx==='auto'?'auto':Weather.kind(),v=>{Env.wx=v}));
+  row('Season','Changes every '+WX_DAYS+' days on Automatic',sel([['auto','Automatic']].concat(WX_SEASONS.map(s=>[s,s])),()=>Weather.S().season,v=>{Weather.S().season=v}));
   row('Automatic time','Let the day pass on its own',chk(()=>Env.auto,v=>{Env.auto=v;this.settings()}));
   const t=document.createElement('input');t.type='range';t.min=0;t.max=23.9;t.step=.1;t.value=Env.t;const tv=document.createElement('b');tv.textContent=Env.label().slice(0,5);t.oninput=()=>{Env.t=+t.value;Env.auto=false;tv.textContent=Env.label().slice(0,5)};row('Time of day','Moving this turns off automatic time',[t,tv])}};
 $('bBack').onclick=()=>show(from);

@@ -118,6 +118,7 @@ const Render={chunks:new Map(),fr:0,
   if(this.chunks.size>20)for(const k of [...this.chunks.keys()])if(!vis.has(k))this.chunks.delete(k);
   const tx0=Math.max(0,Cam.x/TS|0),tx1=Math.min(W-1,(Cam.x+vw)/TS|0),ty0=Math.max(0,Cam.y/TS|0),ty1=Math.min(H-1,(Cam.y+vh)/TS|0);
   for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)if(World.tiles[y*W+x]===T.WATER){const h=hash(x,y,3),X=x*TS,Y=y*TS;g.fillStyle=WAL[(((.12+.12*Math.sin(t*2+x*.7+y*.3))/.24*15)+.5)|0];g.fillRect(X+((t*6+h*16)%16|0),Y+(h*50|0)%12+2,4,1);if(h<.5){g.fillStyle='rgba(20,60,120,.25)';g.fillRect(X+((h*30+t*3)%12|0),Y+(h*70|0)%13+1,6,1)}if(Math.sin(t*3+h*60)>.93){g.fillStyle='#fff';g.fillRect(X+(h*13|0)+2,Y+(h*29|0)%14,1,1)}g.fillStyle='rgba(180,215,255,.08)';g.fillRect(X,Y+(Math.sin(t+x*.4)*3+8|0),TS,2)}
+  if(typeof Weather!=='undefined')Weather.ground(g,t,tx0,tx1,ty0,ty1);
   const fr=++this.fr,list=[Pl,...NPC.visible(Cam.x-16,Cam.y-4,vw+32,vh+50),...Dyn.visible(Cam.x-16,Cam.y-4,vw+32,vh+50),...Traf.visible(Cam.x-16,Cam.y-4,vw+32,vh+50)],m=48;
   for(let cy=Math.max(0,(Cam.y-m)/HC|0);cy<=Math.min(HW-1,(Cam.y+vh+m)/HC|0);cy++)for(let cx=Math.max(0,(Cam.x-m)/HC|0);cx<=Math.min(HW-1,(Cam.x+vw+m)/HC|0);cx++){const a=World.draw.get(cy*HW+cx);if(a)for(const o of a)if(o.f!==fr){o.f=fr;list.push(o)}}
   if(Pl.veh&&Pl.veh.f!==fr){Pl.veh.f=fr;list.push(Pl.veh)}list.sort((a,b)=>a.key-b.key);for(const o of list)DR[o.k](g,o,t);this.list=list;Jobs.drawMarkers(g,t,vw,vh)}};

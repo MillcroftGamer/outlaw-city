@@ -34,7 +34,7 @@ const Deals={MULTI:3,PCT:5,lock:0,
   const R=(a,b)=>hash(sid+(seed%9973),a,b),now=absT(),day=Math.floor(now/24);
   const style=R(0,1100),often=style<.25?1.6:style<.75?1:.35;
   /* clothing shops hold weekend sales, named for the season */
-  if(k==='clothing'&&day%7>=5){const wk=Math.floor(day/7);if(R(wk,1101)<.55*Math.min(1.4,often+.4)){const p=R(wk,1102)<.6?20:30,season=['Spring','Summer','Autumn','Winter'][Math.floor(day/30)%4];return this.live(t,{kind:'pct',all:1,p,title:season+' weekend sale',start:(wk*7+5)*24,end:(wk*7+7)*24,sid})}}
+  if(k==='clothing'&&day%7>=5){const wk=Math.floor(day/7);if(R(wk,1101)<.55*Math.min(1.4,often+.4)){const p=R(wk,1102)<.6?20:30,season=typeof Weather!=='undefined'?Weather.season(day):'Spring';return this.live(t,{kind:'pct',all:1,p,title:season+' weekend sale',start:(wk*7+5)*24,end:(wk*7+7)*24,sid})}}
   const off=Math.floor(R(1,1103)*72),n=Math.floor((now-off)/72),base=n*72+off;
   if(R(n,1104)>=ch*often)return null;
   const start=base+Math.floor(R(n,1105)*16),end=Math.min(base+72,start+18+Math.floor(R(n,1106)*36));

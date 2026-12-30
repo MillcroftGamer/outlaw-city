@@ -67,7 +67,7 @@ const Mus={ac:null,bus:null,rain:null,rg:null,step:0,bar:0,next:0,mood:'',iv:nul
  /* schedule everything that falls in the next 0.4 seconds */
  tick(){const a=this.ac;if(!a)return;const on=this.on()&&!document.hidden&&state!=='dead';
   const tg=on?Math.max(0,Math.min(1,Cfg.musVol===undefined?.5:Cfg.musVol))*.5:0;this.bus.gain.setTargetAtTime(tg,a.currentTime,.4);
-  const rn=(typeof Env!=='undefined'&&state==='play'?Math.min(1,Env.rain||0):0)*.12;this.rg.gain.setTargetAtTime(rn,a.currentTime,.8);
+  const rn=(typeof Env!=='undefined'&&state==='play'?Math.min(1,Env.rain||0):0)*.12*(typeof Pl!=='undefined'&&Pl.in?.35:1);this.rg.gain.setTargetAtTime(rn,a.currentTime,.8);
   if(!on){this.next=Math.max(this.next,a.currentTime+.1);return}
   if(a.currentTime>this.next+1)this.next=a.currentTime+.1;
   while(this.next<a.currentTime+.4){const m=this.P[this.mood||'day'],e=60/m.bpm/2;this.play(this.next,e);this.next+=e;this.step++}},

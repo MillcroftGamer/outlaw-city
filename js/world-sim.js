@@ -72,7 +72,7 @@ const Sim={clock:0,t4:0,log:[],last:{},lastTs:-99,blocks:[],dk:[],jz:[],race:nul
  /* ----- events menu ----- */
  ui(el,row,btn){const names={};
   el('h3',null,'📡 Events & world');
-  row('Conditions','Weather: '+(Env.tgt==='clear'?(Env.t>=7&&Env.t<19?'sunny':'clear'):Env.tgt)+' · Traffic: '+this.level()+' · Day '+(Ev.day+1));
+  row('Conditions','Weather: '+Weather.name()+', '+Weather.temp()+'°C · Traffic: '+this.level()+' · Day '+(Ev.day+1));
   const act=Ev.ev.filter(e=>!e.hid||e.seen);
   el('h3',null,'Active events nearby ('+act.length+')');
   if(!act.length)el('p','sm','Nothing special is going on nearby right now. Explore, and check back later.');

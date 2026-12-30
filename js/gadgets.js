@@ -13,7 +13,7 @@ const Gad={phones:false,spk:false,watch:false,t:0,tip:0,steps:0,last:null,
   else if(id==='smartwatch'){this.watch=!this.watch;toast(this.watch?'⌚ Watch display on.':'⌚ Watch display off.');this.widget()}
   else if(id==='tablet')this.tablet();
   else if(id==='laptop')this.laptop()},
- tablet(){const menu=()=>N('What would you like?',['City news',()=>N(Ev.report(),['Back',menu])],['Weather',()=>N('Right now: '+(Env.tgt||'clear')+'. '+(Env.rain>.3?'Roads are wet, and your car will pick up mud.':'Roads are dry.'),['Back',menu])],
+ tablet(){const menu=()=>N('What would you like?',['City news',()=>N(Ev.report(),['Back',menu])],['Weather',()=>N(Weather.report()+'\n'+(Weather.S().wet>.3?'Roads are wet, and your car will pick up mud.':'Roads are dry.'),['Back',menu])],
     ['Bus lines',()=>N(typeof Bus!=='undefined'&&Bus.routes.length?Bus.routes.map(r=>'Route '+r.n+' '+r.name+': '+r.stops[0].n+' to '+r.stops[r.stops.length-1].n).join('\n'):'No bus information.',['Back',menu])],
     ['Read an e-book (1 hour, +8 energy)',()=>{const g=this.day();if(absT()-g.read<4)return N('You have only just put your book down. Come back to it later.',['Back',menu]);if(Pl.veh)return N('Not while driving.',['Back',menu]);g.read=absT();Dlg.close(true);Legal.skip(1,'📲 Reading',()=>{if(typeof Surv!=='undefined')Surv.rested(8);Legal.hide();toast('A good chapter. +8 energy.')});return 0}],['Close',()=>null]);
   Dlg.d=null;Dlg.title='📲 Tablet';Dlg.go(menu());show('dlg')},
