@@ -327,7 +327,7 @@ IO.fact=(g,o,t)=>{const a=o.a,d=a.d,x=Math.round(a.x),y=Math.round(a.y),sat=a.ro
   for(const a of Food.actors)if(a.seat&&a.seat.tb===o&&a.task==='eat'){const y=a.seat.face==='d'?o.y+3:o.y+o.h-4;Q(g,'#fff',a.seat.x,y-2,8,4);Q(g,'#d89a4a',a.seat.x+2,y-1,4,2)}}}
 Object.assign(IO,{
  fmenu:(g,o)=>{const V=FV[Int.b.food];if(!V)return;Q(g,'#14181f',o.x,o.y,o.w,o.h);Q(g,V.col,o.x+1,o.y+1,o.w-2,5);for(let i=0;i<4;i++){Q(g,'#e8e4dc',o.x+3,o.y+8+i*3,16-(i&1)*4,1);Q(g,'#ffd86a',o.x+o.w-7,o.y+8+i*3,4,1)}},
- fdecor:(g,o)=>{Q(g,'#3a2a20',o.x,o.y,o.w,o.h);Q(g,'rgba(255,255,255,.85)',o.x+2,o.y+2,o.w-4,o.h-4);fEmoji(g,FV[o.v].ic,o.x+o.w/2,o.y+15,12)},
+ fdecor:(g,o)=>{Q(g,'#3a2a20',o.x,o.y,o.w,o.h);Q(g,'rgba(255,255,255,.85)',o.x+2,o.y+2,o.w-4,o.h-4);Q(g,FV[o.v].col,o.x+6,o.y+6,o.w-12,o.h-12)},
  foven:(g,o,t)=>{BX(g,o,'#a8503a','#6a2a1a');Q(g,'#14181f',o.x+3,o.y+4,o.w-6,7);Q(g,t*5%2<1?'#f60':'#fa0',o.x+5,o.y+7,o.w-10,3)},
  fcase:(g,o)=>{BX(g,o,'#9fd3f0','#5a7a8a');['#d8a050','#c87838','#e8b8c8','#a86a3a','#e8d8a0'].forEach((c,i)=>Q(g,c,o.x+3+i*8,o.y+3,6,4))},
  fjuke:(g,o,t)=>{BX(g,o,'#b8302a','#6a1a14');Q(g,['#ffd86a','#5ad0ff','#7be07b'][(t*2|0)%3],o.x+2,o.y+2,o.w-4,6);Q(g,'#222',o.x+3,o.y+10,o.w-6,6)},
@@ -346,11 +346,13 @@ IA.fact=o=>({n:{chef:'Chef',waiter:'Waiter',guest:'Customer'}[o.a.role],a:[E_('T
   if(sat)fSeated(g,x,y,()=>op.apply(this,arguments));else op.apply(this,arguments);
   const eat=m&&m.served&&m.wait<=0&&m.items[0],a=Food.anim;if((eat||a)&&!Pl.veh){const it=eat?ITEMS[eat.id]:null,phase=eat?m.t/.75:(1.3-a.t)*2.2%1,up=Math.sin(phase*Math.PI);
    fEmoji(g,it?it.i:a.i,x+6-up*4,y-(sat?5:7)-up*7,7)}}}
-/* ---- outside: a sign on the roof edge with the name, lit green when open ---- */
-{const ob=DR.b;DR.b=function(g,o,t){ob.apply(this,arguments);const V=o.food&&Food.kind(o);if(!V)return;const cx=o.x*TS+o.w*TS/2,y=(o.y+o.h-2)*TS-9;
-  g.font='bold 7px monospace';let s=o.hn||V.n;while(s.length>4&&g.measureText(s).width>o.w*TS-22)s=s.slice(0,-1);const w=g.measureText(s).width+20;
-  g.fillStyle='#14181f';g.fillRect(cx-w/2,y-7,w,12);g.fillStyle=V.col;g.fillRect(cx-w/2,y+4,w,2);g.fillStyle='#fff';g.textAlign='center';g.fillText(s,cx+4,y+2);g.font='8px sans-serif';g.fillText(V.ic,cx-w/2+7,y+2);
-  g.fillStyle=NPC.open(o)?'#5cff8a':'#ff5a5a';g.fillRect(cx+w/2-4,y-5,2,2);g.textAlign='left'}}
+/* ---- outside: a sign on the roof edge with the name, lit green when open. Long names take two lines ---- */
+function roofSign(g,o,name,col){g.font='bold 7px monospace';const max=Math.max(40,o.w*TS-12),lines=[''];
+  for(const word of name.split(' ')){const i=lines.length-1,t=lines[i]?lines[i]+' '+word:word;if(lines[i]&&g.measureText(t).width>max)lines.push(word);else lines[i]=t}
+  const w=Math.max(...lines.map(l=>g.measureText(l).width))+12,h=5+lines.length*7,cx=o.x*TS+o.w*TS/2,y=(o.y+o.h-2)*TS+3-h;
+  g.fillStyle='#14181f';g.fillRect(cx-w/2,y,w,h);g.fillStyle=col;g.fillRect(cx-w/2,y+h-1,w,2);g.fillStyle='#fff';g.textAlign='center';lines.forEach((l,i)=>g.fillText(l,cx,y+9+i*7));g.textAlign='left';return{x:cx+w/2,y}}
+/* the old little SHOP/DINER sign would poke out from behind the new one, so it is not drawn on these */
+{const ob=DR.b;DR.b=function(g,o,t){const V=o.food&&Food.kind(o),s=o.s;if(V||o.work)o.s=0;try{ob.apply(this,arguments)}finally{if(s!==undefined)o.s=s}if(!V)return;const p=roofSign(g,o,o.hn||V.n,V.col);g.fillStyle=NPC.open(o)?'#5cff8a':'#ff5a5a';g.fillRect(p.x-4,p.y+2,2,2)}}
 /* the courier walking up to you */
 {const om=Jobs.drawMarkers;Jobs.drawMarkers=function(g,t){if(!Pl.in)for(const no in Food.courier){const c=Food.courier[no];c.d.x=c.x;c.d.y=c.y;DR.npc(g,c.d,t);if(c.say)fBubble(g,c.x,c.y-24,c.say[0])}return om.apply(this,arguments)}}
 /* ---- phone, map, screen ---- */

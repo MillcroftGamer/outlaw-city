@@ -310,8 +310,7 @@ IA.cact=o=>({n:o.a.role==='boss'?Jobs.employer(Int.b).name+' · Manager':'Collea
 {const ot=topNode;topNode=function(d){const n=ot.apply(this,arguments);const b=Pl.in;if(n&&n.c&&b&&b.kp===d&&b.jobs&&!b.ab)n.c.splice(Math.max(0,n.c.length-1),0,['About working here',()=>Career.bossNode(b)]);
   else if(n&&n.c&&d&&d.type==='civ'&&!d.story)n.c.splice(Math.max(0,n.c.length-1),0,['What do you do for work?',()=>{const ids=Object.keys(CAR),id=ids[(d.id*7)%ids.length],w=Career.where(id);return N('"'+pickA(['I work as a '+JB[id].n.toLowerCase()+'.','I am a '+JB[id].n.toLowerCase()+', for my sins.','These days? '+JB[id].n+'.'])+(w?' '+bName(w)+' takes people on, if you are looking.':'')+'"',['Good to know',()=>null])}]);return n}}
 /* ---- outside: a sign on the roof edge ---- */
-{const ob=DR.b;DR.b=function(g,o,t){ob.apply(this,arguments);if(!o.work)return;const w_=WPL.find(w=>w.n===o.hn);if(!w_)return;const cx=o.x*TS+o.w*TS/2,y=(o.y+o.h-2)*TS-9;g.font='bold 7px monospace';let s=o.hn;while(s.length>4&&g.measureText(s).width>o.w*TS-22)s=s.slice(0,-1);const w=g.measureText(s).width+20;
-  g.fillStyle='#14181f';g.fillRect(cx-w/2,y-7,w,12);g.fillStyle=w_.col;g.fillRect(cx-w/2,y+4,w,2);g.fillStyle='#fff';g.textAlign='center';g.fillText(s,cx+4,y+2);g.font='8px sans-serif';g.fillText(w_.ic,cx-w/2+7,y+2);g.textAlign='left'}}
+{const ob=DR.b;DR.b=function(g,o,t){ob.apply(this,arguments);if(!o.work)return;const w=WPL.find(w=>w.n===o.hn);if(w)roofSign(g,o,o.hn,w.col)}}
 UIP.LEG.splice(3,0,['work','Workplaces','#b0e050']);
 {const om=UIP.mapOpen;UIP.mapOpen=function(){om.apply(this,arguments);for(const b of World.blds)if(b.work)UIP.M.st.push({k:'work',x:b.dx/TS,y:b.dy/TS,n:bName(b)})}}
 /* ================= the Jobs screen ================= */

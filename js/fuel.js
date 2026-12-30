@@ -123,7 +123,7 @@ DR.fuelstation=function(g,o,t){const x=Math.round(o.x),y=Math.round(o.y),col=o.c
  else{kiosk(x-50,18);posts(x-26,x+40);Q(g,'#3a4048',x-32,y-50,82,8);Q(g,col,x-32,y-43,82,3);Q(g,'#fff',x-30,y-47,78,1)}
  /* sign with the name and today's petrol price */
  const sx=o.lay===2?x+12:o.lay===1?x-18:x-14;g.font='bold 6px monospace';g.textAlign='center';const w=Math.max(46,Math.ceil(g.measureText(o.name).width)+8);
- Q(g,'#111',sx-w/2,y-66,w,17);Q(g,col,sx-w/2,y-66,w,8);g.fillStyle='#fff';g.fillText(o.name,sx,y-60);g.fillStyle='#ffd23f';g.fillText('$'+Fuel.price(o.info,'petrol').toFixed(2)+' ⛽',sx,y-52);g.textAlign='left';
+ Q(g,'#111',sx-w/2,y-66,w,17);Q(g,col,sx-w/2,y-66,w,8);g.fillStyle='#fff';g.fillText(o.name,sx,y-60);g.fillStyle='#ffd23f';g.fillText('$'+Fuel.price(o.info,'petrol').toFixed(2),sx,y-52);g.textAlign='left';
  const n=Fuel.npc.find(n=>n.s===o.info);if(n){const c=n.c,ty=Fuel.ty(c);Veh.spr(g,x-10,y+9,1,0,ty,c.col||CARC[c.v%CARC.length],1,t,c);Q(g,'#222',x-12,y-4,1,6);Q(g,'#222',x-12,y+2,6,1)}};
 /* traffic carries fuel too: it starts part full, drains slowly and never strands */
 {const od=Transport.dress;Transport.dress=function(c){const r=od.apply(this,arguments);c.fr=.2+Math.random()*.8;return r}}
