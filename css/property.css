@@ -1,0 +1,11 @@
+/* property screen (loaded for every look) */
+#propb{max-height:64vh;overflow-y:auto;text-align:left;margin:8px 0;min-width:min(600px,86vw)}
+#propb .prbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center;width:100%}
+#propb .prbar button{width:auto;margin:0;padding:6px 10px;font-size:12px;flex:1}
+#propb .prbar button.on{outline:2px solid #ffd23f}
+#propb .prbar button:disabled{opacity:.45}
+#propb .prnm{font-size:13px;font-weight:700}
+#propb .prsel{display:inline-block;font-size:12px;margin:4px 10px 4px 0}
+#propb .prplan{display:block;margin:6px auto;max-width:100%;height:auto;cursor:pointer;image-rendering:pixelated;border:2px solid #56627a}
+#propb .achstats>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px}
+#propb .achstats>div b{text-align:right}

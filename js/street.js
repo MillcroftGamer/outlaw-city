@@ -231,7 +231,6 @@ const srDoing=(label,fn)=>{const o=SR.ctx;SR.ctx=label;try{return fn()}finally{S
 /* the lost wallet in the world, and on the map while you are carrying it */
 DR.lostw=function(g,o,t){if(o.done)return;const x=Math.round(o.x),y=Math.round(o.y),Q=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};Q('rgba(0,0,0,.3)',-4,0,9,2);Q('#111',-5,-6,10,7);Q('#7a4a24',-4,-5,8,5);Q('#5a3418',-4,-3,8,1);Q('#e0b840',1,-3,2,2);if(Math.sin(t*3)>.6)Q('#fff',3,-7,1,1)};
 AC.lostw=o=>({n:'Something on the ground',a:[E_('Pick up wallet',()=>SR.takeWallet(o))]});
-UIP.LEG.push(['wallet','Wallet owner','#d9a066']);
 {const o=UIP.mapDyn;UIP.mapDyn=function(){const r=o.apply(this,arguments),w=SR.S().wallet,d=w&&NPC.all[w.owner];if(d){const p=d.on?d:(d.x?d:d.home&&{x:d.home.dx,y:d.home.dy});if(p)r.push({k:'wallet',x:p.x/TS,y:p.y/TS,n:'Wallet owner: '+d.name})}return r}}
 {const o=FUI.draw;FUI.draw=function(){const st=this.tab==='street';o.apply(this,arguments);try{const T=$('fact'),b=document.createElement('button');b.className='bsm';b.textContent=(st?'● ':'')+'🏙 Street';b.onclick=()=>this.go('street');T.appendChild(b);if(st){const R=$('facb');R.innerHTML='';SR.draw(R)}}catch(e){console.warn('street',e)}}}
 {const o=NPC.update;NPC.update=function(dt){const r=o.apply(this,arguments);try{if(state==='play')SR.tick(dt)}catch(e){console.warn('street',e)}return r}}
