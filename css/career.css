@@ -1,0 +1,2 @@
+/* jobs screen: career sub-tabs */
+.catabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:600px;margin:4px 0}
