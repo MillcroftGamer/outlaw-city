@@ -185,6 +185,7 @@ drawInv=function(){_drawInv();try{try{const f=Docks.sum();if(f.bn)$('icap').text
  const eq=$('eqp');const sl=[['Weapon','weapon'],['Tool','tool']];eq.innerHTML=sl.map(([l,k])=>{const it=ITEMS[PD.eq[k]];return'<div class="eqs"><small>'+l+'</small><span class="big">'+(it?it.i:'—')+'</span>'+(it?it.n:'None')+'</div>'}).join('')+'<div class="eqs"><small>In hand</small><span class="big">'+(ITEMS[heldId()]?ITEMS[heldId()].i:'✋')+'</span>'+(ITEMS[heldId()]?ITEMS[heldId()].n:'Empty')+'</div>';
  const s=PD.inv[isel],d=$('idet');if(s){const it=ITEMS[s.id];d.innerHTML='<span style="font-size:30px">'+it.i+'</span> <b style="font-size:16px">'+esc(it.n)+'</b> ×'+s.n+'<br><span class="pill">'+it.type+'</span>'+(it.p?'<span class="pill">worth $'+it.p+'</span>':'')+'<br>'+esc(it.d||'')+(typeof Cmb!=='undefined'?esc(Cmb.info(s.id,s)||''):'');
   const ia=$('iact'),mk=(t,fn)=>{const b=document.createElement('button');b.className='bsm';b.textContent=t;b.onclick=fn;ia.appendChild(b)};
+  if(it.type==='cloth'&&CLO[s.id]){const k=CLO[s.id].slot,on=Wardrobe.S().worn[k]===s.id;mk(on?'Take off':'Wear',()=>{Wardrobe.wear(Object.assign({},Wardrobe.S().worn,{[k]:on?'':s.id}));drawInv()})}
   if(it.p&&!(it.type==='weapon'&&PD.eq.weapon===s.id))mk('Sell…',()=>UIP.sellItem())}
  const ia=$('iact');
  const sb=document.createElement('button');sb.className='bsm';sb.textContent='Sort backpack';sb.onclick=()=>UIP.sortInv();ia.appendChild(sb)}catch(e){}};

@@ -264,7 +264,7 @@ AC.slide=o=>({n:'Slide',a:[E_('Go down',()=>Parks.playOn(o))]});
 /* a sitting pose, used for benches and the playground; a bench someone is on cannot be taken */
 {const ob=AC.bench;AC.bench=o=>{const b=ob(o);b.a[0]=['E','Sit',()=>{if(Pl.sit){standUp();return}if(o.taken){toast('Someone is sitting there.');return}sitAt(o.x,o.y-2,'d',o.x,o.y+9);Pl.sit.pose=1}];return b}}
 const sitting=(g,x,y,legs,draw)=>{g.save();g.beginPath();g.rect(x-14,y-34,28,30);g.clip();g.translate(0,2);draw();g.restore();Q(g,legs,x-4,y-4,3,3);Q(g,legs,x+1,y-4,3,3);Q(g,'#1a1a1a',x-4,y-1,3,2);Q(g,'#1a1a1a',x+1,y-1,3,2)};
-{const op=DR.pl;DR.pl=function(g,o,t){if(!Pl.sit||!Pl.sit.pose||Pl.veh||Pl.in)return op.apply(this,arguments);sitting(g,Math.round(Pl.x),Math.round(Pl.y),'#2b3a67',()=>op.call(this,g,o,t))}}
+{const op=DR.pl;DR.pl=function(g,o,t){if(!Pl.sit||!Pl.sit.pose||Pl.veh||Pl.in)return op.apply(this,arguments);sitting(g,Math.round(Pl.x),Math.round(Pl.y),Wardrobe.colour('legs'),()=>op.call(this,g,o,t))}}
 {const on=DR.npc;DR.npc=function(g,d,t){if(!d.park||d.mode==='down')return on.apply(this,arguments);
   if(d.prole==='sit'&&d.mode==='norm'&&Math.hypot(d.vx,d.vy)<1)return sitting(g,Math.round(d.x),Math.round(d.y),d.pc,()=>on.call(this,g,d,t));
   if(d.prole==='dog'){/* the dog trots a little way behind, on a lead */

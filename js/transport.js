@@ -76,15 +76,15 @@ const Transport={clk:0,ints:new Map(),stops:[],cool:0,cop:null,ride:null,
   R('rgba(0,0,0,.3)',bx+4,232,206,6);
   const doorOpen=(t>1&&t<1.6)||(t>T-1.2&&t<T-.3);
   if(r.taxi){R('#f2c230',bx+10,by+34,180,36);R('#f2c230',bx+52,by+8,96,28);R('#9fd3f0',bx+60,by+14,36,20);R('#9fd3f0',bx+104,by+14,36,20);R('#222',bx+86,by-2,28,10);R('#fff',bx+92,by,16,5);R('#222',bx+10,by+52,180,5);R('#fff6c0',bx+186,by+42,6,9);R('#d33',bx+8,by+42,5,9)
-    if(r.done&&t<T-1.2||t>1.35&&t<=1.7){R('#e8b890',bx+70,by+18,14,14);R('#c8402f',bx+68,by+28,18,7)}wheel(bx+48,by+72);wheel(bx+154,by+72)}
+    if(r.done&&t<T-1.2||t>1.35&&t<=1.7){R('#e8b890',bx+70,by+18,14,14);R(Wardrobe.colour('top'),bx+68,by+28,18,7)}wheel(bx+48,by+72);wheel(bx+154,by+72)}
   else{R('#2f9a5a',bx,by,200,70);R('#e8f0ea',bx,by+44,200,8);R('#1f6a3e',bx,by+62,200,8);R('#2f9a5a',bx+4,by-6,190,6);
    for(let i=0;i<5;i++)R('#9fd3f0',bx+10+i*30,by+10,24,26);R(doorOpen?'#10141c':'#bfe6f8',bx+166,by+10,26,52);R('#1f6a3e',bx+178,by+10,2,52);
    R('#10141c',bx+56,by-2,88,10);g.fillStyle='#ffd23f';g.font='7px monospace';g.textAlign='center';g.fillText(r.b.n.slice(0,20).toUpperCase(),bx+100,by+6);g.textAlign='left';
    /* you in a window, and another passenger */
-   if(t>1.45&&t<T-.9){R('#e8b890',bx+76,by+18,11,11);R('#3a2616',bx+76,by+16,11,4);R('#c8402f',bx+73,by+28,17,8)}R('#c68642',bx+136,by+20,10,10);R('#4a6ab0',bx+133,by+29,16,7);
+   if(t>1.45&&t<T-.9){R('#e8b890',bx+76,by+18,11,11);R('#3a2616',bx+76,by+16,11,4);R(Wardrobe.colour('top'),bx+73,by+28,17,8)}R('#c68642',bx+136,by+20,10,10);R('#4a6ab0',bx+133,by+29,16,7);
    R('#fff6c0',bx+196,by+48,5,9);R('#d33',bx,by+48,4,9);wheel(bx+40,by+70);wheel(bx+160,by+70)}
   /* walking on and off */
-  const man=(x,y)=>{const s=Math.sin(t*18)*3;R('#2b3a67',x-4,y-10,3,10-Math.max(0,s));R('#2b3a67',x+2,y-10,3,10-Math.max(0,-s));R('#c8402f',x-6,y-24,12,14);R('#f0c08a',x-4,y-34,9,10);R('#3a2616',x-4,y-34,9,4)};
+  const man=(x,y)=>{const s=Math.sin(t*18)*3;R(Wardrobe.colour('legs'),x-4,y-10,3,10-Math.max(0,s));R(Wardrobe.colour('legs'),x+2,y-10,3,10-Math.max(0,-s));R(Wardrobe.colour(Wardrobe.S().worn.jacket?'jacket':'top'),x-6,y-24,12,14);R('#f0c08a',x-4,y-34,9,10);R('#3a2616',x-4,y-34,9,4)};
   if(t>.3&&t<1.45){const k=ease((t-.3)/1.1),door=r.taxi?170:269;man(330+(door-330)*k,232)}
   if(t>T-1.05){const k=ease((t-(T-1.05))/.9),door=r.taxi?170:269;man(door+(345-door)*k,232)}
   if(typeof Env!=='undefined'&&Env.rain>.3)for(let i=0;i<90;i++)R('rgba(190,210,255,.5)',((i*71-t*120)%480+480)%480,(i*37+t*320)%250,1,7);

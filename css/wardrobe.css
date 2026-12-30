@@ -1,0 +1,24 @@
+/* wardrobe screen (its own file so both interface styles load it) */
+#wardb{text-align:center}
+.wrpv{display:flex;justify-content:center;gap:18px}
+.wrpv canvas{image-rendering:pixelated;display:block;height:120px;width:auto}
+.wrpv small{opacity:.65}
+.wrbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.wrtools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:6px 0}
+.wrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;max-height:34vh;overflow-y:auto;text-align:left;padding:2px}
+.wrtools label{display:flex;align-items:center;gap:5px;width:auto}
+.wrtools input[type=checkbox]{width:auto;margin:0}
+.wrgrid>*{box-sizing:border-box;min-width:0}
+.wrgrid>.wrcard{width:100%;min-width:0;max-width:100%;margin:0}
+.wrcard,.wrslot{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 8px;border:2px solid #ffffff22;background:#0004;color:inherit;font:inherit;cursor:pointer}
+.wrslot{cursor:default;grid-column:span 2;align-items:flex-start}
+.wrslot>div{flex:1;min-width:0}
+.wrslot small{display:block;opacity:.7;margin:3px 0}
+.wrslot .wrbar{justify-content:flex-start}
+.wrcard.on,.wrslot.on{border-color:#ffd23f}
+.wrcard canvas,.wrslot canvas{image-rendering:pixelated;flex:none}
+.wrcard b,.wrcard em,.wrcard small,.wrcard i{display:block;font-style:normal}
+.wrcard small{opacity:.7;font-size:11px}
+.wrw{color:#5fd18a}.wrnew{color:#ff9a40;font-weight:700}
+.wrnone{font-size:30px;width:60px;text-align:center;opacity:.6}
+@media(max-width:640px){.wrslot{grid-column:span 1}}

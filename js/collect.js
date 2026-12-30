@@ -200,7 +200,7 @@ const Collect={tab:'all',list:[],spot:{},area:{},byId:{},_t:0,
    const titles=COL_REW.filter(w=>w.title&&S.rew[w.id]).map(w=>[w.title,w.title]),fits=COL_REW.filter(w=>w.fit&&S.rew[w.id]).map(w=>[w.fit,COL_FITS[w.fit].n]);
    el('h3',null,'Wear your rewards');
    if(titles.length)pick('Title',[['','No title']].concat(titles),S.title,v=>S.title=v);
-   if(fits.length)pick('Outfit',[['','Everyday clothes']].concat(fits),S.fit,v=>S.fit=v);
+   if(fits.length)pick('Outfit',[['','Everyday clothes']].concat(fits),Wardrobe.wornFit(),v=>{S.fit=v;Wardrobe.wearFit(v)});
    if(!titles.length&&!fits.length)el('p','sm','Complete a set to unlock titles and outfits.');return}
   const cat=COL_CATS.find(c=>c.id===this.tab),w=COL_REW.find(w=>w.id===this.tab);el('p','sm',cat.d+'<br>Set reward: '+this.rewText(w)+(S.rew[w.id]?' (claimed)':''));
   const G=el('div','colgrid');for(const q of COL_ALL.filter(q=>q.cat===this.tab)){const f=!!S.got[q.id],r=RAR[q.r],d=el('div','colcard'+(f?'':' no'),null,G);d.style.borderColor=f?r.c:'';
