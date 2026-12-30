@@ -15,13 +15,13 @@ const Eco={on:false,hist:[],earned:0,spent:0,cat:{},ctx:null,dayIn:0,dayOut:0,lh
  siteCond(id){let s=this.sites[id];if(!s){const t=World.sites[id].t,r=hash(id,77,5);s=this.sites[id]={w:[1.1,1.0,1.16,1.1,.95,1.12][t]*(.94+r*.14),tf:[1.3,1,.5,.5,.8,.6][t],boom:0};s.w0=s.w}return s},
  /* ---------- stock + prices ---------- */
  tgt(id){const p=ITEMS[id].p;return p>200?2:p>100?3:p>30?5:p>10?8:10},
- stk(b){if(!b.stk||!b.tg){b.tg={};b.stk={};const B=BIZ[b.biz];if(B)for(const id of B.s){b.tg[id]=this.tgt(id);b.stk[id]=Math.round(b.tg[id]*(.5+NPC.rn()*.6))}}return b.stk},
+ stk(b){if(!b.stk||!b.tg){b.tg={};b.stk={}}/* also fills in goods added to a shop type after this shop was first stocked */const B=BIZ[b.biz];if(B)for(const id of B.s)if(b.tg[id]==null){b.tg[id]=this.tgt(id);b.stk[id]=Math.round(b.tg[id]*(.5+NPC.rn()*.6))}return b.stk},
  scar(b,id){if(b&&!b.stk&&BIZ[b.biz])this.stk(b);const tg=(b.tg&&b.tg[id])||this.tgt(id),r=(b.stk&&b.stk[id]||0)/tg;return r<=0?1.7:r<.25?1.4:r<.6?1.15:r>1.6?.88:1},
- evMul(b,id){let m=1;for(const e of this.ev){if(e.t==='fuel'&&(id==='fuelcan'||b.biz==='petrol'&&id==='fuelcan'))m*=e.m;else if(e.t==='short'&&e.ids.includes(id))m*=e.m;else if((e.t==='disc'||e.t==='new')&&e.b===b)m*=e.m;else if(e.t==='boom'&&e.site===b.site)m*=1.06}return m},
- base(b,id){return ITEMS[id].p*(ITEMS[id].type==='food'?this.ci():1)*this.siteCond(b.site).w*this.sup[id]*this.scar(b,id)*this.evMul(b,id)},
+ evMul(b,id){let m=1;for(const e of this.ev){if(e.t==='fuel'&&(id==='fuelcan'||id==='dieselcan'))m*=e.m;else if(e.t==='short'&&e.ids.includes(id))m*=e.m;else if((e.t==='disc'||e.t==='new')&&e.b===b)m*=e.m;else if(e.t==='boom'&&e.site===b.site)m*=1.06}return m},
+ base(b,id){return ITEMS[id].p*(ITEMS[id].type==='food'?this.ci():1)*this.siteCond(b.site).w*(this.sup[id]||1)*this.scar(b,id)*this.evMul(b,id)},
  price(b,id){const p=this.base(b,id);return b.own?Math.max(1,Math.round(p*(b.mk||1)*(b.im&&b.im[id]||1))):NPC.price(b,p)},
  sellPrice(b,id){const it=ITEMS[id],sc=b.biz&&BIZ[b.biz]&&BIZ[b.biz].s.includes(id)?Math.min(1.25,Math.max(.8,this.scar(b,id))):1;return Math.max(1,Math.round(it.p*.5*this.siteCond(b.site).w*sc))},
- wholesale(b,id){return Math.max(1,ITEMS[id].p*.55*this.sup[id]*(this.ev.some(e=>e.t==='fuel'&&id==='fuelcan')?1.25:1)*(b.up&&b.up.eq?1-.05*b.up.eq:1))},
+ wholesale(b,id){return Math.max(1,ITEMS[id].p*.55*(this.sup[id]||1)*(this.ev.some(e=>e.t==='fuel'&&id==='fuelcan')?1.25:1)*(b.up&&b.up.eq?1-.05*b.up.eq:1))},
  /* player transactions with a shop (used by the shop screen) */
  buy(b,id){const stk=this.stk(b),it=ITEMS[id],c=this.price(b,id);if(!(stk[id]>0))return toast('Out of stock');if(PD.money<c)return toast('Not enough money');if(!addItem(id,1))return toast('Inventory full');
   this.ctx='Shop: '+it.n;PD.money-=c;this.ctx=null;if(b.till!=null)b.till+=c;stk[id]--;this.sale(b,c);toast('Bought '+it.n+'  −$'+c);return true},
@@ -97,7 +97,7 @@ const Eco={on:false,hist:[],earned:0,spent:0,cat:{},ctx:null,dayIn:0,dayOut:0,lh
  wi(){return Math.pow(1.025,Math.floor(Ev.day/30))},ci(){return Math.pow(1.033,Math.floor(Ev.day/30))},
  jobMul(k){let m=1;for(const e of this.ev)if(e.t===k)m*=e.m;return m},
  q(n,l){this.ctx=l;PD.money+=n;this.ctx=null},
- fuelMul(site){return this.siteCond(site).w*this.sup.fuelcan*this.evMul({site},'fuelcan')},
+ fuelMul(site){return this.siteCond(site).w*(this.sup.fuelcan||1)*this.evMul({site},'fuelcan')},
  fuelMulHere(){const tx=Math.min(W-1,Pl.x/TS|0),ty=Math.min(H-1,Pl.y/TS|0);return this.fuelMul(World.region[ty*W+tx])},
  fuelCan(o){if(o.site==null)o.site=World.region[Math.min(H-1,o.y/TS|0)*W+Math.min(W-1,o.x/TS|0)];return Math.max(1,Math.round(25*this.fuelMul(o.site)))},
  update(dt){if(!this.on)return;let g=0;const h=Env.t|0;while(this.lh!==h&&g++<30){this.lh=(this.lh+1)%24;this.hourTick(this.lh);if(this.lh===0)Ev.dayRoll()}}};

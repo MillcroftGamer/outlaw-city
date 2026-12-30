@@ -1,0 +1,13 @@
+/* refuelling screen (its own file so both interface styles load it) */
+#fuelb{text-align:center;margin:8px 0}
+.fubar{position:relative;height:22px;background:#222;border:2px solid #555;margin:8px 0}
+.fubar i{display:block;height:100%}
+.fubar span{position:absolute;inset:0;line-height:18px;color:#fff;font-weight:700;text-shadow:0 1px 2px #000}
+.furow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.fuslide{width:90%}
+.futotal{min-height:1.4em}
+.fuanim{font-size:26px;letter-spacing:4px}
+.fuanim span{display:inline-block;width:10px;height:10px;background:#e8b030;opacity:.2;margin:0 3px}
+.fuanim.on span{animation:fuflow .8s infinite}
+.fuanim.on span:nth-child(2){animation-delay:.2s}.fuanim.on span:nth-child(3){animation-delay:.4s}.fuanim.on span:nth-child(4){animation-delay:.6s}
+@keyframes fuflow{40%{opacity:1}}

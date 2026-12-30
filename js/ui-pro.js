@@ -162,7 +162,7 @@ $('bBack').onclick=()=>show(from);
 UIP.KG=[['Movement',[['W A S D','Walk'],['Shift','Sprint'],['Space','Jump / brake in a car']]],
  ['Actions',[['E','Interact / talk / enter'],['R','Secondary action'],['F','Flashlight / use held item'],['Q','Drop / cycle'],['1 – 9','Select hotbar slot'],['Mouse wheel','Cycle hotbar'],['Left click','Attack / use held item']]],
  ['Menus',[['I / Tab','Inventory'],['C','Character'],['M','Map'],['L','Missions'],['J','Jobs & economy'],['G','Factions'],['H','Survival'],['X','Crafting'],['N','Events'],['Esc','Pause / close']]],
- ['Driving',[['W / S','Gas and brake'],['A / D','Steer'],['Space','Handbrake'],['E','Exit vehicle'],['R','Refuel']]]];
+ ['Driving',[['W / S','Gas and brake'],['A / D','Steer'],['Space','Handbrake'],['E','Exit vehicle'],['R','Refuel at a pump / use a fuel can']]]];
 UIP.controls=function(){const G=UIP.KG;
  $('ctlBody').innerHTML=G.map(([t,r])=>'<h3>'+t+'</h3>'+r.map(([k,d])=>'<div class="ck"><span>'+d+'</span><kbd>'+k+'</kbd></div>').join('')).join('')};
 UIP.credits=function(){$('credBody').innerHTML='<p><b>OUTLAW CITY</b><br>An open-world sandbox RPG</p><p class="sm" style="max-width:none">Design &amp; direction: MillcroftGamer (GitHub)<br>Built with Claude<br>Sounds made by Codex<br>Everything you see is drawn in code. No external assets.</p>'};

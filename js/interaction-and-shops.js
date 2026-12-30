@@ -13,7 +13,7 @@ Object.assign(ITEMS,{
  shotgun:{n:'Shotgun',i:'🔫',c:'#4a3a2a',type:'weapon',dmg:40,cd:.9,rng:1,max:1,p:260,d:'Powerful ranged weapon'},
  crowbar:{n:'Crowbar',i:'🪝',c:'#8a2a2a',type:'weapon',dmg:12,cd:.45,max:1,p:35,d:'Melee weapon. Also forces locked doors'},
  hammer:{n:'Hammer',i:'🔨',c:'#8a6a3a',type:'tool',dmg:9,cd:.5,max:1,p:25,d:'Tool. Also clears fallen trees'},
- fuelcan:{n:'Fuel Can',i:'⛽',c:'#c33',type:'misc',max:3,p:25,d:'Refuels a vehicle (press R next to it)'},
+ fuelcan:{n:'Petrol Can',i:'⛽',c:'#c33',type:'misc',max:3,p:25,d:'10 L of petrol (press R next to a petrol vehicle)'},
  repair:{n:'Repair Kit',i:'🧰',c:'#d49a20',type:'misc',max:3,p:45,d:'Repairs a vehicle (press R next to it)'},
  relic:{n:'Ancient Relic',i:'🗿',c:'#d4af37',type:'misc',max:20,p:400,d:'A rare collectible worth a fortune'}});
 ITEMS.pistol.rng=1;ITEMS.key.p=15;ITEMS.scrap.p=4;ITEMS.pistol.d='Ranged weapon (fast shots)';
@@ -67,11 +67,11 @@ function scanCand(){Pl.inDoor=false;cand=null;let best=26;
   {let nbs=1e9;for(const d of NPC.act){if(d.mode==='down')continue;const q=Math.hypot(Pl.x-d.x,Pl.y-(d.y-6));if(q>=26)continue;const sc=q*fac(d.x,d.y-6)*(d.qmark?.45:1);/* the person the current mission needs (the one with the ❗) wins in a crowd */if(sc<nbs&&sc<bs+(cand&&cand.k==='b'?(Pl.inDoor?-8:-2):8)){nbs=sc;cand=d}}}}
  Pl.key=Pl.y+(Pl.inDoor?400:0);
  const pr=$('pr');pr.style.marginBottom=Pl.veh?'46px':'';let h='';
- if(Pl.veh){h='<b>'+Veh.name(Pl.veh)+'</b> · [E] Exit vehicle'+(cand?cand.k==='jt'?'  [R] '+(cand.Rl||'Use'):'  [R] Refuel ($'+Veh.cost(Pl.veh)+')':'')}
+ if(Pl.veh){h='<b>'+Veh.name(Pl.veh)+'</b> · [E] Exit vehicle'+(cand?cand.k==='jt'?'  [R] '+(cand.Rl||'Use'):'  [R] '+(cand.ev?'Charge':'Refuel')+' · $'+Fuel.price(Fuel.stOf(cand),Fuel.ty(Pl.veh).ft).toFixed(2)+'/'+Fuel.type(Pl.veh).u:Fuel.frac(Pl.veh)<.25&&hasItem(Fuel.type(Pl.veh).can)?'  [R] Use '+ITEMS[Fuel.type(Pl.veh).can].n:'')}
  else if(cand){const a=acts(cand);if(a)h='<b>'+a.n+'</b> · '+a.a.map(q=>'['+q[0]+'] '+q[1]).join('  ')}
  if(h){pr.style.display='block';const k=kbd(h);if(pr._k!==k){pr._k=k;pr.innerHTML=k}}else pr.style.display='none'}
 function interact(alt){if(Pl.icd>0)return;Pl.icd=.25;
- if(Pl.veh){if(alt){if(cand&&cand.k==='pump')Veh.refuel(Pl.veh,cand);else if(cand&&cand.k==='jt'&&cand.R)cand.R();else toast('No fuel pump nearby')}else Veh.exit();return}
+ if(Pl.veh){if(alt){if(cand&&cand.k==='pump')Veh.refuel(Pl.veh,cand);else if(cand&&cand.k==='jt'&&cand.R)cand.R();else if(hasItem(Fuel.type(Pl.veh).can)){if(Math.abs(Pl.veh.spd)>8)toast('Stop the vehicle first.');else Fuel.pour(Pl.veh)}else toast('No fuel pump nearby')}else Veh.exit();return}
  if(Pl.sit&&!cand){Pl.sit=null;return}
  const o=cand;if(!o){if(!alt)toast('Nothing to interact with here');return}
  const a=acts(o);if(!a)return;const ac=a.a.find(q=>q[0]===(alt?'R':'E'));if(!ac){if(alt)toast('No alternate action here');return}Pl.act=.3;ac[2]()}
@@ -99,7 +99,6 @@ const AC={
  bench:o=>({n:'Park Bench',a:[E_('Sit',()=>sitAt(o.x,o.y-2,'d',o.x,o.y+9)),R_('Rest',()=>{if(PD.st>=PD.smax&&PD.hp>=PD.max){toast("You don't need a rest right now");return}PD.st=PD.smax;PD.hp=Math.min(PD.max,PD.hp+10);toast('You rest for a moment.')})]}),
  mailbox:o=>({n:'Mailbox',a:[E_('Open',()=>{if(o.dd===Ev.day){toast('The mailbox is empty.');return}o.dd=Ev.day;if(NPC.rn()<.4){const c=2+(NPC.rn()*18|0);Eco.q(c,'Found: mailbox');toast('Found $'+c+' in the mailbox')}else toast('Just junk mail.')})]}),
  sign:o=>({n:'Road Sign',a:[E_('Read',()=>Disc.sign(o))]}),
- pump:o=>{const fp=Eco.fuelCan(o);return{n:'Fuel Pump',a:[E_('Buy fuel can ($'+fp+')',()=>{if(PD.money<fp){toast('Not enough money');return}if(!addItem('fuelcan',1)){toast('Inventory full');return}Eco.spend(fp,'Fuel: fuel can');toast('Bought a Fuel Can  −$'+fp)})]}},
  vend:o=>({n:'Vending Machine',a:[E_('Use',()=>openShop(o))]}),
  oak:o=>o.fz?{n:'Fruit Tree',a:[E_('Shake tree',()=>Disc.shake(o))]}:null,
  small:o=>o.fz?{n:'Fruit Tree',a:[E_('Shake tree',()=>Disc.shake(o))]}:null};

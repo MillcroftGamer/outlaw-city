@@ -21,7 +21,7 @@ const Brk={
  /* a stopped truck or motorbike in traffic: pull the driver out and take it */
  stopped(c){if(!c||Math.abs(c.spd||0)>3||c.emg||c.sir)return false;const t=VT[c.vt!=null?c.vt:c.v%6];return !!t&&(t.cls==='moto'||t.cls==='truck'||t.cls==='van'||t.cls==='constr'||t.cls==='tractor'||t.n==='Pickup Truck')},
  jack(c){if(!this.stopped(c)){toast('It is moving. Wait until it stops.');return}const i=Traf.l.indexOf(c);if(i<0)return;const vt=c.vt!=null?c.vt:c.v%6;
-  Traf.l.splice(i,1);const o=World.addProp('car',c.x,c.y,c.v);o.vt=vt;o.col=c.col;o.ang=Math.atan2(DY[c.dir],DX[c.dir]);o.spd=0;o.lk=0;
+  Traf.l.splice(i,1);const o=World.addProp('car',c.x,c.y,c.v);o.vt=vt;o.col=c.col;o.fr=c.fr;o.ang=Math.atan2(DY[c.dir],DX[c.dir]);o.spd=0;o.lk=0;
   if(c.d){try{if(NPC.on(c.d,c.x+(DX[c.dir]?0:10),c.y+(DY[c.dir]?0:10)))NPC.runAway(c.d,6)}catch(e){}}
   PD.heat=Math.max(PD.heat,2);toast('You haul the driver out of the '+VT[vt].n+'!');Veh.enter(o)}};
 /* every way into a vehicle goes through Veh.enter, so locked ones always ask first */

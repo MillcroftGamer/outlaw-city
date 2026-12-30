@@ -31,12 +31,12 @@ const Veh={
  init(o){if(o.vt==null&&o.v!=null&&!o.own&&o.k==='car'&&typeof Veh.pickParked==='function'){const q=Veh.pickParked(o);if(q!=null)o.vt=q}if(o.hp==null){const t=this.t(o),a=hash(o.x|0,o.y|0,901),b=hash(o.x|0,o.y|0,902);o.hp=t.hp*(.5+a*.5);o.fuel=t.fuel*(.25+b*.75);o.ang=0;o.spd=0}},
  col(o){return o.col||CARC[o.v%CARC.length]},
  name(o){this.init(o);const t=this.t(o);return t.n+' ('+Math.round(o.hp/t.hp*100)+'% condition · fuel '+Math.round(o.fuel/t.fuel*100)+'%)'},
- cost(o){const t=this.t(o);return Math.max(1,Math.ceil((t.fuel-o.fuel)*.6*Eco.fuelMulHere()))},
- svcLabel(o){this.init(o);const t=this.t(o);return o.fuel<t.fuel*.6?'Refuel (Fuel Can)':o.hp<t.hp*.8?'Repair (Repair Kit)':'Service'},
+ svcLabel(o){this.init(o);const t=this.t(o);return o.fuel<t.fuel*.6?'Refuel ('+ITEMS[Fuel.type(o).can].n+')':o.hp<t.hp*.8?'Repair (Repair Kit)':'Service'},
  service(o){this.init(o);const t=this.t(o);
-  if(o.fuel<t.fuel*.7&&hasItem('fuelcan')){takeItem('fuelcan',1);o.fuel=Math.min(t.fuel,o.fuel+t.fuel*.5);toast('You pour in fuel from the can.');return}
+  const can=Fuel.type(o).can,mend=o.hp<t.hp*.95&&hasItem('repair');
+  if(hasItem(can)&&(o.fuel<t.fuel*.7||(o.fuel<t.fuel-.5&&!mend))){Fuel.pour(o);return}
   if(o.hp<t.hp*.95&&hasItem('repair')){takeItem('repair',1);o.hp=Math.min(t.hp,o.hp+t.hp*.45);toast('You patch up the '+t.n+'.');return}
-  toast(o.fuel<t.fuel*.7||o.hp<t.hp*.95?'You need a Fuel Can (for fuel) or a Repair Kit (for damage).':'The vehicle is in good shape.')},
+  toast(o.fuel<t.fuel*.7||o.hp<t.hp*.95?'You need a '+ITEMS[can].n+' (for fuel) or a Repair Kit (for damage).':'The vehicle is in good shape.')},
  enter(o){this.init(o);const t=this.t(o);if(o.hp<=0){toast('This vehicle is wrecked. Use a Repair Kit (R) to get it running.');return}
   if(o.k==='car'&&!o.own&&!o.co&&typeof Law!=='undefined')Law.theft(o);
   Pl.veh=o;o.drv=true;o.door=.35;o.stall=0;if(o.sol){o.sol.off=true;if(o.own)Dyn.sol=Dyn.sol.filter(q=>q!==o.sol)}Pl.x=o.x;Pl.y=o.y;Pl.vx=Pl.vy=0;Pl.sit=null;
@@ -50,15 +50,14 @@ const Veh={
   for(const[dx,dy]of cd){const x=o.x+dx,y=o.y+dy;if(!World.hit(x-5,y-5,10,5)&&!Dyn.hit(x-5,y-5,10,5)){px=x;py=y;break}}
   const r=hz?{x:o.x-L,y:o.y-8,w:2*L,h:8}:{x:o.x-6,y:o.y-Math.round(L*1.3),w:12,h:Math.round(L*1.3)};this.park(o,r);
   Pl.veh=null;this.skidding=false;o.drv=false;o.door=.35;Pl.x=px;Pl.y=py;Pl.vx=Pl.vy=0;Pl.face='d';if(typeof Aud!=='undefined')Aud.engineOff();toast('You step out.')},
- refuel(o,p){const t=this.t(o),c=this.cost(o);if(o.fuel>=t.fuel-.5){toast('The tank is already full.');return}
-  const fm=Eco.fuelMulHere();if(PD.money<c){const u=Math.floor(PD.money/(.6*fm));if(u<1){toast('Not enough money for fuel');return}Eco.spend(Math.ceil(u*.6*fm),'Fuel: '+t.n);o.fuel+=u;toast('You add '+u+' units of fuel with your last cash.');return}
-  Eco.spend(c,'Fuel: '+t.n);o.fuel=t.fuel;toast('Tank filled for $'+c)},
+ refuel(o,p){Fuel.open(p,o)},
  drive(dt){const o=Pl.veh,t=this.t(o),classic=Cfg.drv==='classic',up=K.KeyW||K.ArrowUp,dn=K.KeyS||K.ArrowDown,lf=K.KeyA||K.ArrowLeft,rt=K.KeyD||K.ArrowRight,U=o.up||{},eng=U.eng||0,hnd=U.hnd||0,bkU=U.brk||0,tyU=U.tyr||0,wet=1-Env.rain*.35*(1-.25*tyU),dmf=Math.min(1,o.hp/t.hp);
   if(o.stall>0)o.stall-=dt;if(o.door>0)o.door-=dt;
   const alive=o.hp>0&&o.fuel>0&&!(o.stall>0);
   for(const k of['hurt','atk','use','act','icd'])if(Pl[k]>0)Pl[k]=Math.max(0,Pl[k]-dt);
   const tt=World.tileAt(o.x/TS|0,(o.y-4)/TS|0),road=(tt===T.ROAD||tt===T.BRIDGE||tt===T.WALK||tt===T.CONC),tf=road?1:tt===T.DIRT?(o.wheel==='off'?1:.9):(o.wheel==='off'?.92:.8),mx=t.top*(1+.06*eng)*tf*(1-Env.rain*.1)*(.7+.3*dmf);
-  const ac0=t.acc*(1+.08*eng),tr0=t.turn*(1+.08*hnd)*(o.wheel==='sport'?1.05:1);
+  const res=t.fuel*.04,pw=o.fuel<res?.35+.65*Math.max(0,o.fuel)/res:1;
+  const ac0=t.acc*(1+.08*eng)*pw,tr0=t.turn*(1+.08*hnd)*(o.wheel==='sport'?1.05:1);
   let acc=0,brk=0,steer=0;const sf=Math.max(.5,Math.min(1,Math.abs(o.spd)/55)),tr=tr0*1.5*(.6+.4*wet)*sf;
   if(classic){
    if(alive&&up)acc=ac0;if(dn){if(o.spd>12)brk=1;else if(alive)acc=-ac0*.6}
@@ -68,13 +67,13 @@ const Veh={
    if(dn&&!up&&Math.abs(dfS)>1.9){/* S while the car points away from south: back up instead of doing a U-turn (A/D steer while reversing) */
     if(o.spd>12)brk=1;else if(alive)acc=-ac0*.6;
     steer=(rt?1:0)-(lf?1:0);if(steer)o.ang+=steer*tr*dt*(o.spd<-3?-1:1)*(Math.abs(o.spd)<4?Math.abs(o.spd)/4:1)}
-   else if(alive&&(ddx||ddy)){let df=Math.atan2(ddy,ddx)-o.ang;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)>1.9&&o.spd>45)brk=1;else acc=ac0*(Math.abs(df)>1.2?.5:1);steer=Math.sign(df);o.ang+=Math.sign(df)*Math.min(Math.abs(df),tr*dt)}
+   else if((alive||Math.abs(o.spd)>4)&&(ddx||ddy)){let df=Math.atan2(ddy,ddx)-o.ang;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)>1.9&&o.spd>45)brk=1;else if(alive)acc=ac0*(Math.abs(df)>1.2?.5:1);steer=Math.sign(df);o.ang+=Math.sign(df)*Math.min(Math.abs(df),tr*dt)}
   }
   /* damaged vehicles pull to one side and can stall */
   if(dmf<.35&&Math.abs(o.spd)>20){o.ang+=Math.sin(Env.t*900+o.x*.01)*.9*(.35-dmf)/.35*dt;if(Math.random()<(.35-dmf)*.25*dt&&!(o.stall>0)){o.stall=1.2+Math.random();toast('The engine stalls!')}}
   const hb=!!K.Space;o.brkl=brk||hb||(classic&&dn&&o.spd>12);o.ind=steer;o.acc=acc;
   o.spd+=acc*dt;const bf=260*(t.brk||1)*(1+.12*bkU)*wet;if(brk)o.spd-=Math.min(Math.max(0,o.spd),bf*dt);if(hb)o.spd-=Math.sign(o.spd)*Math.min(Math.abs(o.spd),bf*1.15*dt);else if(!acc&&!brk)o.spd-=Math.sign(o.spd)*Math.min(Math.abs(o.spd),55*dt);o.spd-=o.spd*.3*dt;
-  if(o.spd>mx)o.spd=Math.max(mx,o.spd-120*dt);if(o.spd<-mx/3)o.spd=-mx/3;/* reverse tops out at a third of the car's top speed in its current condition */
+  if(o.spd>mx*pw)o.spd=Math.max(mx*pw,o.spd-120*dt);if(o.spd<-mx/3)o.spd=-mx/3;/* reverse tops out at a third of the car's top speed in its current condition */
   const c=Math.cos(o.ang),s=Math.sin(o.ang),cw=t.cw||12,ch=t.ch||8;let hitf=false;
   const nx=o.x+c*o.spd*dt;if(World.hit(nx-cw/2,o.y-9,cw,ch))hitf=true;else o.x=nx;
   const ny=o.y+s*o.spd*dt;if(World.hit(o.x-cw/2,ny-9,cw,ch))hitf=true;else o.y=ny;
@@ -83,7 +82,8 @@ const Veh={
   if(typeof Traf!=='undefined')for(const q of Traf.l){const hz=q.dir%2===0,rx=hz?q.x-11:q.x-6,ry=hz?q.y-8:q.y-16,rw=hz?22:12,rh=hz?8:16;if(o.x-cw/2<rx+rw&&o.x+cw/2>rx&&o.y-9<ry+rh&&o.y-9+ch>ry){hitf=true;q.spd=0;q.bl=Math.max(q.bl,1);if(typeof Law!=='undefined')Law.crash(o,q);o.x-=c*Math.sign(o.spd||1)*1.5;o.y-=s*Math.sign(o.spd||1)*1.5}}
   if(hitf){const im=Math.abs(o.spd);if(im>45){const dmg=(im-35)*.3*(100/Math.max(60,t.hp))**.35;o.hp=Math.max(0,o.hp-dmg);if(im>110&&t.cls!=='bus'&&t.cls!=='truck')damage(4);toast(o.hp<=0?'The vehicle is wrecked!':'Crash!');Veh.spark(o.x+c*8,o.y-6,im>90?10:5);if(typeof Aud!=='undefined')Aud.crash(im)}o.spd=-o.spd*.25}
   if(Math.abs(o.spd)>(o.spd<0?14:35))for(const d of NPC.act){/* reversing tops out near 37, so backing over someone counts from a lower speed */if(d.mode==='down')continue;if(Math.hypot(d.x-o.x,d.y-(o.y-4))<11){const sg=o.spd<0?-1:1;NPC.hurt(d,Math.max(4,Math.abs(o.spd)/4|0));d.vx=c*90*sg;d.vy=s*90*sg;o.spd*=.7}}
-  o.fuel=Math.max(0,o.fuel-Math.abs(o.spd)*dt*.0018*(t.burn||1)*(1+.08*eng));if(o.fuel<=0&&!o.dry){o.dry=1;toast('Out of fuel! Find a pump or use a Fuel Can (R when you step out).')}if(o.fuel>0)o.dry=0;
+  o.fuel=Math.max(0,o.fuel-Math.abs(o.spd)*dt*Fuel.rate(o)*(acc>0?1.1:.85)*(Math.abs(o.spd)>t.top*.8?1.1:1));
+  if(pw<1&&o.fuel>0&&Math.random()<dt*3)this.puff(o.x-c*(t.len-2),o.y-5,'#888');
   /* tyre marks + exhaust */
   this.fxT=(this.fxT||0)-dt;if(this.fxT<=0){this.fxT=.07;const sk=Math.abs(o.spd)>55&&(brk||hb||(Math.abs(steer)&&Math.abs(o.spd)>t.top*.8&&!road));if(sk){this.skids.push({x:o.x-c*6,y:o.y-3-s*6,t:5});if(!this.skidding&&Sfx.level('skid'))Aud.skid()}
    this.skidding=!!sk;
