@@ -1,6 +1,6 @@
 /* collectables */
 #colTabs{display:flex;flex-wrap:wrap;gap:4px}
-#colb{max-height:56vh;overflow-y:auto;text-align:left;margin:8px 0}
+#colb,#achb{max-height:56vh;overflow-y:auto;text-align:left;margin:8px 0}
 .colrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:5px 2px;border-bottom:1px solid #ffffff1c}
 .colrow small{grid-column:1/-1;opacity:.75}
 .colrow.done b{color:#5fd18a}

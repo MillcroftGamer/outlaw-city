@@ -1,0 +1,22 @@
+/* achievements page and unlock banner (loaded for every look) */
+#achb .achbtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#achb .achbtns button{flex:1;width:auto;margin:0;padding:6px 8px;font-size:12px}
+#achb .achbtns button.on{outline:2px solid #ffd23f}
+#achb .achtiers{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
+#achb .achtitle{display:block;font-size:13px;margin:6px 0}
+#achb .achrow{border-left:4px solid var(--t);padding-left:8px}
+#achb .achrow:not(.done){opacity:.82}
+#achb .achrow.done{background:rgba(255,255,255,.07)}
+#achb .achrow em{color:var(--t);font-style:normal;font-weight:700}
+#achb .achrow small.rw{display:block;color:#ffe9a0}
+#achb .achstats>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px}
+#achpop{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;gap:12px;align-items:center;max-width:min(440px,92vw);padding:10px 16px;background:#141a24;color:#fff;border:3px solid var(--t);box-shadow:0 4px 0 rgba(0,0,0,.45);font-family:monospace;animation:achin .35s ease-out}
+#achpop.big{box-shadow:0 0 18px var(--t),0 4px 0 rgba(0,0,0,.45)}
+#achpop i{font-style:normal;font-size:30px}
+#achpop div{display:flex;flex-direction:column;gap:2px;text-align:left}
+#achpop small{color:var(--t);font-weight:700;letter-spacing:1px;font-size:10px}
+#achpop b{font-size:16px}
+#achpop span{font-size:12px;color:#c6d0e0}
+#achpop em{font-style:normal;font-size:12px;color:#ffe9a0}
+@keyframes achin{from{opacity:0;margin-top:-14px}to{opacity:1;margin-top:0}}
+#ach #achb{max-height:64vh}
