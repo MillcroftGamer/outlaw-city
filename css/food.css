@@ -1,0 +1,16 @@
+/* restaurant menu screen */
+#food .fbox{width:min(920px,94vw);max-height:92vh;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:14px 18px;background:rgba(16,20,30,.96);border:3px solid #4a566b;align-items:stretch}
+#food h2,#foodM{text-align:center;margin:0}
+#foodl .row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box}
+#food .fmain{display:flex;gap:12px;min-height:0;flex:1;text-align:left}
+#foodl{flex:1.6;overflow:auto;max-height:64vh}
+#foodc{flex:1;overflow:auto;max-height:64vh}
+#foodtabs,#food .fopts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}
+#food .fr{display:flex;gap:12px;align-items:center;min-width:0}
+#food .fq{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+#food .fn{min-width:1.4em;text-align:center}
+#food em{font-style:normal;font-size:11px;color:#ffd23f}
+#food .fline{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+#food .fline.tot{border-top:2px solid rgba(255,255,255,.3);margin-top:6px;padding-top:6px;font-size:18px}
+#food .fwarn{color:#ff8a8a}
+@media(max-width:640px){#food .fmain{flex-direction:column;overflow:auto}#foodl,#foodc{max-height:none;overflow:visible;flex:none}}
