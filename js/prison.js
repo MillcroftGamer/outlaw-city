@@ -35,11 +35,11 @@ function room(wall,x,y,w,h,side,pos,dw){const T=4;if(side==='t'){wall(x,y,pos,T)
  if(side==='r'){wall(x+w-T,y,T,pos);wall(x+w-T,y+pos+dw,T,h-pos-dw)}else wall(x+w-T,y,T,h)}
 const LAY={
  police(L){const{P,wall,W,H,b}=L;let n=0;const pp=(role,x,y,idx)=>L.pp(role,x,y,idx);
-  wall(8,108,128,4);wall(152,108,128,4);P('sdoor',136,106,16,6,{});
-  wall(52,36,4,66);wall(100,36,4,66);P('bars',8,96,44,4,{});P('bars',56,96,44,4,{});P('cbed',14,40,16,26,{});P('cbed',62,40,16,26,{});
-  wall(108,36,4,66);wall(172,36,4,66);wall(108,100,20,4);wall(152,100,20,4);P('evbox',116,40,16,14,{});P('evbox',138,40,16,14,{});P('evbox',152,40,16,14,{});P('shelf',116,58,50,12,{});
-  P('desk',184,46,28,12,{pc:1});P('desk',232,46,28,12,{pc:1});P('chair',194,60,8,8);P('chair',242,60,8,8);P('cab',262,36,14,20);pp('detective',210,76);P('plant',184,86,8,14);
-  room(wall,216,116,64,40,'l',12,16);room(wall,216,160,64,38,'l',10,16);P('table',236,130,24,12,{intv:1});P('chair',230,142,8,8);P('chair',254,142,8,8);P('table',236,172,24,12,{intv:1});
+  wall(8,108,124,4);wall(156,108,124,4);P('sdoor',132,106,24,6,{});
+  wall(52,36,4,52);wall(100,36,4,52);P('bars',8,82,44,4,{});P('bars',56,82,44,4,{});P('cbed',14,40,16,26,{});P('cbed',62,40,16,26,{});
+  wall(108,36,4,52);wall(172,36,4,52);wall(108,84,20,4);wall(152,84,20,4);P('evbox',116,40,16,14,{});P('evbox',138,40,16,14,{});P('evbox',152,40,16,14,{});P('shelf',116,58,34,12,{});
+  P('desk',184,46,28,12,{pc:1});P('desk',232,46,28,12,{pc:1});P('chair',194,60,8,8);P('chair',242,60,8,8);P('cab',262,36,14,20);pp('detective',210,76);P('plant',272,74,8,14);
+  room(wall,216,126,64,34,'l',8,18);room(wall,216,164,64,34,'l',8,18);P('table',236,136,24,10,{intv:1});P('chair',230,147,8,8);P('chair',254,147,8,8);P('table',236,175,24,10,{intv:1});
   P('pdesk',80,148,128,10,{});pp('officer',136,132);P('bkdesk',14,150,44,10,{});pp('booking',26,136);
   for(let i=0;i<4;i++)P('chair',20+i*14,H-30,8,8);for(let i=0;i<3;i++)P('chair',170+i*14,H-30,8,8);P('plant',W-30,H-34,8,14);P('lamp',64,H-34,6,12)},
  court(L){const{P,wall,W,H}=L,pp=(r,x,y,i)=>L.pp(r,x,y,i);

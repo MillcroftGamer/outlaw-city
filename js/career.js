@@ -214,7 +214,9 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
  const at=(name,n)=>{const L=Int.o.filter(o=>(SPOT[name]||[name]).includes(o.k));let p=null;if(L.length){const o=L[(n|0)%L.length],q=Int.out(o);p=[q[0]-7,q[1]-8]}if(!p){const f=Int.free(14,10);p=f?[f[0],f[1]]:[Int.W/2-7,Int.H-40]}return{x:p[0],y:p[1],w:14,h:10}};
  const score=(sh,q,cust)=>{const id=sh.id;Career.bump(id,'q',q*100);if(cust)Career.bump(id,'s',q*100)};
  const finish=(sh,q,cust)=>{const d=sh.data,u=d.u,C=CAR[sh.id],e=Career.S().ev;d.objs.forEach(o=>J.drop(sh,o));d.objs=[];d.u=null;J.carry=null;score(sh,q,cust);
-  let amt=C.task*.75*(.35+.65*q);if(e&&e.d===Ev.day&&e.id===sh.id&&e.mul)amt*=e.mul;J.pay(sh,amt,6+Math.round(q*6),u.n+(q<.5?' (poor)':''));d.wait=1.5};
+  let amt=C.task*.75*(.35+.65*q);if(e&&e.d===Ev.day&&e.id===sh.id&&e.mul)amt*=e.mul;J.pay(sh,amt,6+Math.round(q*6),u.n+(q<.5?' (poor)':''));d.wait=1.5;
+  /* the next task is handed out at work, so say so straight away */if(J.shift===sh&&!inside(sh))back(sh)};
+ const back=sh=>J.task(sh,{label:'Go back to '+bName(sh.b)+' for your next task',tx:sh.b.dx,ty:sh.b.dy});
  /* a question; a wrong answer costs quality but the task still counts */
  const ask=(sh,u,cust,done)=>{const list=u.k==='v'?u.then:u.q,[q,...a]=pk(list),opts=a.map((t,i)=>[t,i===0]).sort(()=>Math.random()-.5),cur=sh.data.u;
   panel(u.n,(cust?'Customer: "'+q+'"':q),opts.map(([t,ok])=>[t,()=>{if(J.shift!==sh||sh.data.u!==cur)return null;done(ok?1:.15);return N(ok?(cust?'"Thank you, that is just what I needed."':'Good call.'):(cust?'"That is not very helpful."':'That was not the best choice.'),['OK',()=>null])}]))};
@@ -226,8 +228,9 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
   else if(u.k==='f'){if(!d.got)add(u.at,d.n,{sub:'box',name:u.item,El:'Pick up '+u.item.toLowerCase(),E:()=>{if(J.carry)return toast('Your hands are full.');J.carry={l:u.item};d.got=1;d.objs.forEach(o=>J.drop(sh,o));place(sh)}});
    else add(u.to,d.n+1,{sub:'slot',name:u.n,El:u.n,E:()=>{d.got=0;finish(sh,.9)}})}};
  const PLACE={house:b=>['House','Cabin','Apartments','Farmhouse'].includes(b.n)&&!b.work&&!b.med,shop:b=>!!(b.biz&&b.kp),office:b=>b.work==='office'||b.biz==='bank',street:b=>true};
- const outdoor=sh=>{const d=sh.data,u=d.u,b=sh.b;
-  if(u.k==='v'){const t=J.pickB(x=>x!==b&&PLACE[u.to](x),b.dx,b.dy,6,45);if(!t){d.u=null;return}const sp=J.doorSpot(t),nm=bName(t),o=J.wobj(sh,{x:sp[0],y:sp[1],sub:'pkg',name:u.n,El:u.n,E:()=>{if(Pl.veh)return toast('Get out of the vehicle first.');ask(sh,u,false,q=>finish(sh,q))}});d.objs=[o];J.task(sh,{label:u.n+': '+nm,tx:sp[0],ty:sp[1]})}
+ const outdoor=(sh,keep)=>{const d=sh.data,u=d.u,b=sh.b;
+  if(u.k==='v'){/* keep is the target of a saved shift, so loading leaves you heading to the same place */let sp,label;if(keep&&keep.tx!=null){sp=[keep.tx,keep.ty];label=keep.label}else{const t=J.pickB(x=>x!==b&&PLACE[u.to](x),b.dx,b.dy,6,45);if(!t){d.u=null;return}sp=J.doorSpot(t);label=u.n+': '+bName(t)}
+   d.objs=[J.wobj(sh,{x:sp[0],y:sp[1],sub:'pkg',name:u.n,El:u.n,E:()=>{if(Pl.veh)return toast('Get out of the vehicle first.');ask(sh,u,false,q=>finish(sh,q))}})];J.task(sh,{label,tx:sp[0],ty:sp[1]})}
   else{d.stop=d.stop|0;const sp=J.spotNear(d.stop?d.last[0]:b.dx,d.stop?d.last[1]:b.dy,160,420,t=>t===T.WALK||t===T.CONC);if(!sp){d.wait=2;d.u=null;return}d.last=sp;
    const go=()=>{if(!Pl.veh)return toast('You need to be driving to serve the stop.');if(Math.abs(Pl.veh.spd)>30)return toast('Slow down to stop.');if(Math.hypot(Pl.x-sp[0],Pl.y-sp[1])>50)return toast('Pull up closer to the stop.');
     d.objs.forEach(o=>J.drop(sh,o));d.objs=[];if(++d.stop>=u.stops){d.stop=0;finish(sh,.9,true)}else{toast('🚏 Stop '+d.stop+' of '+u.stops+' served.');outdoor(sh)}};
@@ -240,12 +243,14 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
  const generic={begin(sh){sh.data={u:null,n:0,objs:[],wait:0};J.task(sh,{label:'Report for duty at '+bName(sh.b),tx:sh.b.dx,ty:sh.b.dy})},
   enter(sh,b){const d=sh.data;if(b!==sh.b||!d.u||d.u.k==='v'||d.u.k==='d')return;d.objs.forEach(o=>J.drop(sh,o));place(sh)},
   tick(sh,dt){const d=sh.data;if(d.wait>0){d.wait-=dt;return}const u=d.u;
-   if(!u){if(!inside(sh)){if(!sh.task||sh.task.tx==null)J.task(sh,{label:'Return to '+bName(sh.b),tx:sh.b.dx,ty:sh.b.dy});return}next(sh);return}
+   if(!u){if(!inside(sh)){if(!sh.task||sh.task.tx!==sh.b.dx||sh.task.ty!==sh.b.dy)back(sh);return}next(sh);return}
    if(u.k==='v'||u.k==='d')return;
    if(!inside(sh)){if(sh.task.tx==null)J.task(sh,{label:'Return to '+bName(sh.b)+' – '+u.n,tx:sh.b.dx,ty:sh.b.dy});return}
    if(sh.task.tx!=null)J.task(sh,{label:u.n});
    if(u.k==='c'&&state==='play'&&(d.patience-=dt)<=0){d.objs.forEach(o=>J.drop(sh,o));d.u=null;d.wait=4;Career.bump(sh.id,'s',0);toast('They got tired of waiting and left.')}}};
- for(const id in CAR)JT[id]=generic}
+ for(const id in CAR)JT[id]=generic;
+ /* street targets are not part of a save: put them back after loading */
+ Career.restore=()=>{const sh=Jobs.shift,d=sh&&CAR[sh.id]&&sh.data,u=d&&d.u;if(!u||(u.k!=='v'&&u.k!=='d'))return;for(const o of(sh.objs||[]))Dyn.remove(o);sh.objs=[];d.objs=[];outdoor(sh,sh.task)}}
 /* ================= wiring the existing job system ================= */
 {const J=Jobs;
  J.lvl=function(id){if(id==='owner')return Career.xpLevel(id);return(CRS.S&&CRS.S.rank[id])||1};
@@ -282,7 +287,7 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
 {const oe=Eco.earn;Eco.earn=function(n,label){if(typeof label==='string'&&/^(Salary|Wages|Tips):/.test(label)&&n>0)Career.record(label.replace(/ – .*/,''),Math.round(n));return oe.apply(this,arguments)}}
 {const og=genWorld;genWorld=function(){CRS.S=Career.fresh();Career.actors=[];Career.tab='now';const r=og.apply(this,arguments);try{Career.gen()}catch(e){console.warn('career gen',e)}return r}}
 Save.ROOTS.push(['Career',()=>CRS.S]);
-{const oa=Save.apply;Save.apply=function(){const r=oa.apply(this,arguments);try{Career.afterLoad()}catch(e){console.warn('career load',e)}return r}}
+{const oa=Save.apply;Save.apply=function(){const r=oa.apply(this,arguments);try{Career.afterLoad();Career.restore()}catch(e){console.warn('career load',e)}return r}}
 /* workplaces are not homes */
 {const oi=Prop.isHome;Prop.isHome=function(b){return!(b&&b.work)&&oi.apply(this,arguments)}}
 /* ================= interiors ================= */
