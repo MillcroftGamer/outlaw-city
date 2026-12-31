@@ -225,7 +225,7 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
   else if(u.k==='c'){add(u.at,d.n,{sub:'cust',name:u.n,El:u.n,E:()=>ask(sh,u,true,q=>finish(sh,q,true))});d.patience=55;toast('🛎️ '+u.n+': someone is waiting.')}
   else if(u.k==='f'){if(!d.got)add(u.at,d.n,{sub:'box',name:u.item,El:'Pick up '+u.item.toLowerCase(),E:()=>{if(J.carry)return toast('Your hands are full.');J.carry={l:u.item};d.got=1;d.objs.forEach(o=>J.drop(sh,o));place(sh)}});
    else add(u.to,d.n+1,{sub:'slot',name:u.n,El:u.n,E:()=>{d.got=0;finish(sh,.9)}})}};
- const PLACE={house:b=>['House','Cabin','Apartments','Farmhouse'].includes(b.n)&&!b.work,shop:b=>!!(b.biz&&b.kp),office:b=>b.work==='office'||b.biz==='bank',street:b=>true};
+ const PLACE={house:b=>['House','Cabin','Apartments','Farmhouse'].includes(b.n)&&!b.work&&!b.med,shop:b=>!!(b.biz&&b.kp),office:b=>b.work==='office'||b.biz==='bank',street:b=>true};
  const outdoor=sh=>{const d=sh.data,u=d.u,b=sh.b;
   if(u.k==='v'){const t=J.pickB(x=>x!==b&&PLACE[u.to](x),b.dx,b.dy,6,45);if(!t){d.u=null;return}const sp=J.doorSpot(t),nm=bName(t),o=J.wobj(sh,{x:sp[0],y:sp[1],sub:'pkg',name:u.n,El:u.n,E:()=>{if(Pl.veh)return toast('Get out of the vehicle first.');ask(sh,u,false,q=>finish(sh,q))}});d.objs=[o];J.task(sh,{label:u.n+': '+nm,tx:sp[0],ty:sp[1]})}
   else{d.stop=d.stop|0;const sp=J.spotNear(d.stop?d.last[0]:b.dx,d.stop?d.last[1]:b.dy,160,420,t=>t===T.WALK||t===T.CONC);if(!sp){d.wait=2;d.u=null;return}d.last=sp;
