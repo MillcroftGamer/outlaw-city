@@ -213,8 +213,10 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
  /* a free square beside a piece of furniture */
  const at=(name,n)=>{let L=Int.o.filter(o=>(SPOT[name]||[name]).includes(o.k));let p=null;
   /* mall stores have their own counters and displays, and the bins are the thing to empty there */
-  if(Int.b&&Int.b.mall&&(!L.length||name==='cab'))L=Int.o.filter(o=>({desk:['minfo','mcnt'],cnt:['mcnt','minfo'],shelf:['mdisp'],cab:['mbin'],table:['table','mbin','sofa']}[name]||[]).includes(o.k)).concat(name==='cab'?[]:L);/* in a mall, only use furniture you can actually stand beside */
-  if(Int.b&&Int.b.mall)L=L.filter(o=>{const q=Int.out(o);return!Int.hit(q[0]-5,q[1]-3,10,5)});
+  if(Int.b&&Int.b.mall&&(!L.length||name==='cab'))L=Int.o.filter(o=>({desk:['minfo','mcnt'],cnt:['mcnt','minfo'],shelf:['mdisp'],cab:['mbin'],table:['table','mbin','sofa']}[name]||[]).includes(o.k)).concat(name==='cab'?[]:L);
+  /* the airport has its own counters, gates and belts */
+  if(Int.b&&Int.b.air){const A=Int.o.filter(o=>({desk:['desk','ainfo','acheck','agdesk','ataxid'],cnt:['acheck','ainfo','agdesk','mcnt','ataxid'],shelf:['abelt','mdisp'],cab:['cab','mbin','abelt','mdisp'],table:['aseat','asec','table']}[name]||[]).includes(o.k));if(A.length)L=A}/* in a mall, only use furniture you can actually stand beside */
+  if(Int.b&&(Int.b.mall||Int.b.air))L=L.filter(o=>{const q=Int.out(o);return!Int.hit(q[0]-5,q[1]-3,10,5)});
   if(L.length){const o=L[(n|0)%L.length],q=Int.out(o);p=[q[0]-7,q[1]-8]}if(!p){const f=Int.free(14,10);p=f?[f[0],f[1]]:[Int.W/2-7,Int.H-40]}return{x:p[0],y:p[1],w:14,h:10}};
  const score=(sh,q,cust)=>{const id=sh.id;Career.bump(id,'q',q*100);if(cust)Career.bump(id,'s',q*100)};
  const finish=(sh,q,cust)=>{const d=sh.data,u=d.u,C=CAR[sh.id],e=Career.S().ev;d.objs.forEach(o=>J.drop(sh,o));d.objs=[];d.u=null;J.carry=null;score(sh,q,cust);

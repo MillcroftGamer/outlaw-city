@@ -43,9 +43,11 @@ Object.assign(Mall,{actors:[],t:0,next:0,annT:30,ann:null,alert:0,closing:0,nav:
  /* one saved person. The same key is the same face, name and memories every visit */
  person(b,key,role,look){const S=this.S(),P=S.ppl||(S.ppl={});let d=P[key];
   if(!d){const R=a=>a[Math.random()*a.length|0],n=S.nid=(S.nid|0)+1,hp=60+Math.random()*40|0,guard=role==='guard';
-   d=P[key]=Object.assign({k:'npc',id:600000+n,type:guard?'guard':['shopper','friend','family','child'].includes(role)?'civ':'work',site:b.site,home:null,work:null,pers:guard?'brave':R(PERS),name:R(FN)+' '+R(LNM),
+   d=P[key]=Object.assign({k:'npc',id:600000+n,site:b.site,home:null,work:null,pers:guard?'brave':R(PERS),name:R(FN)+' '+R(LNM),
     sk:R(SKN),hc:R(HCL),hs:Math.random()*5|0,sc:R(SCL),pc:R(PCL),tall:Math.random()*3|0,pat:Math.random()*3|0,sd:Math.random()<.5?-1:1,spd:46,hp,max:hp,cash:20+Math.random()*120|0,fam:[],col:[],fr:[],
     mem:{met:0,gift:0,hit:0,insult:0,help:-999,job:0},lik:0,seen:{},x:0,y:0,vx:0,vy:0,face:'d',anim:Math.random()*6,mode:'norm',on:false,r:Math.random(),roam:false,inU:0,wt:0,goal:null,path:null,pq:false,pr:0,blk:0,stk:0,sk2:.5,side:0,rt:Math.random(),lk:1,cc:0,cool:0,cd:0,rp:0,ft:0,ft2:0,eb:-1,pact:null,call:0,em:null,emt:0,key:0,lt:0,near:true,tx:0,ty:0,stop:12,arr:0,host:0,warn:0,mug:0,dt:0,sx:0,sy:0},look||{})}
+  /* only maintenance wears hi-vis and a hard hat; shop and desk staff wear their own uniform colours */
+  d.type=role==='guard'?'guard':role==='maint'?'work':'civ';
   if(d.mode==='down'&&absT()>=(d.up||0)){d.mode='norm';d.hp=d.max;d.ko=0;d.stn=0}
   if(d.mode!=='down'){d.mode='norm';d.host=0;d.call=0;d.em=null;d.path=null;d.goal=null}return d},
  /* a visitor from this mall's regulars who is not already on the floor */
@@ -341,7 +343,7 @@ UIP.LEG.push(['mall','Shopping malls','#00e0c0']);
 {const ob=bigMap;bigMap=function(t){ob.apply(this,arguments);const M=UIP.M;if(M.hid.mall)return;const s=640/W*M.z;bm.font='bold '+Math.round(9+M.z)+'px sans-serif';bm.textAlign='center';for(const b of Mall.list){const x=320+(b.x+b.w/2-M.cx)*s,y=320+(b.y+b.h/2-M.cy)*s-8;if(x<0||y<0||x>640||y>640)continue;const w=bm.measureText(b.hn).width+8;bm.fillStyle='#000c';bm.fillRect(x-w/2,y-11,w,14);bm.fillStyle='#00e0c0';bm.fillText(b.hn,x,y)}}}
 /* ---- parked cars ---- */
 DR.mallcar=(g,o,t)=>{const ty=VT[o.vt]||VT[1];Veh.spr(g,Math.round(o.x),Math.round(o.y),o.path.length?o.dir:1,0,ty,o.col,false,t)};
-AC.mallcar=o=>({n:'A shopper’s '+(VT[o.vt]||VT[1]).n,a:[E_('Look',()=>toast('Somebody’s car. They will be back for it.'))]});
+AC.mallcar=o=>({n:(o.lot&&o.lot.air?'A traveller’s ':'A shopper’s ')+(VT[o.vt]||VT[1]).n,a:[E_('Look',()=>toast('Somebody’s car. They will be back for it.'))]});
 /* ================= jobs: positions at the malls, run by the career system ================= */
 {const rk2=(a,b,c,d,e)=>[a,b,c,d,e],Q3=(q,a,b,c)=>[q,a,b,c];
  AJ('mallasst','retail','🛍️','Mall Shop Assistant','Mall store',8,7,[9,20],rk2('Shop Assistant','Senior Assistant','Key Holder','Floor Supervisor','Store Lead'),'Help shoppers on the floor of a mall store.',[Qd('c','Help a shopper','shelf',[Q3('Do you have this in a medium?','Check the stock room for them','Say it is what is on the rail','Carry on folding'),Q3('Which would you pick?','Ask what they need it for','The dearest one','No idea')]),W_('Restock the displays','shelf'),T_('Ring up a busy queue','cnt')]);
