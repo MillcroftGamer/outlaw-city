@@ -211,7 +211,11 @@ const Career={actors:[],tab:'now',cat:'off',quiz:null,day:-1,_t:0,
  SPOT={desk:['desk','cnt'],cab:['cab','locker','shelf','drawer'],cnt:['cnt','desk','teller'],table:['table','desk'],stove:['stove','kc'],kc:['kc','stove'],fridge:['fridge','crates'],crates:['crates','pallet','cab'],shelf:['shelf','rack','cab'],
   wbench:['wbench','desk'],pallet:['pallet','crates'],locker:['locker','cab'],bed:['bed','sofa'],sofa:['sofa','chair'],gymkit:['gymkit'],ftruck:['ftruck','wbench']};
  /* a free square beside a piece of furniture */
- const at=(name,n)=>{const L=Int.o.filter(o=>(SPOT[name]||[name]).includes(o.k));let p=null;if(L.length){const o=L[(n|0)%L.length],q=Int.out(o);p=[q[0]-7,q[1]-8]}if(!p){const f=Int.free(14,10);p=f?[f[0],f[1]]:[Int.W/2-7,Int.H-40]}return{x:p[0],y:p[1],w:14,h:10}};
+ const at=(name,n)=>{let L=Int.o.filter(o=>(SPOT[name]||[name]).includes(o.k));let p=null;
+  /* mall stores have their own counters and displays, and the bins are the thing to empty there */
+  if(Int.b&&Int.b.mall&&(!L.length||name==='cab'))L=Int.o.filter(o=>({desk:['minfo','mcnt'],cnt:['mcnt','minfo'],shelf:['mdisp'],cab:['mbin'],table:['table','mbin','sofa']}[name]||[]).includes(o.k)).concat(name==='cab'?[]:L);/* in a mall, only use furniture you can actually stand beside */
+  if(Int.b&&Int.b.mall)L=L.filter(o=>{const q=Int.out(o);return!Int.hit(q[0]-5,q[1]-3,10,5)});
+  if(L.length){const o=L[(n|0)%L.length],q=Int.out(o);p=[q[0]-7,q[1]-8]}if(!p){const f=Int.free(14,10);p=f?[f[0],f[1]]:[Int.W/2-7,Int.H-40]}return{x:p[0],y:p[1],w:14,h:10}};
  const score=(sh,q,cust)=>{const id=sh.id;Career.bump(id,'q',q*100);if(cust)Career.bump(id,'s',q*100)};
  const finish=(sh,q,cust)=>{const d=sh.data,u=d.u,C=CAR[sh.id],e=Career.S().ev;d.objs.forEach(o=>J.drop(sh,o));d.objs=[];d.u=null;J.carry=null;score(sh,q,cust);
   let amt=C.task*.75*(.35+.65*q);if(e&&e.d===Ev.day&&e.id===sh.id&&e.mul)amt*=e.mul;J.pay(sh,amt,6+Math.round(q*6),u.n+(q<.5?' (poor)':''));d.wait=1.5;
