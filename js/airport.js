@@ -146,7 +146,7 @@ const Airport={b:null,zone:0,stores:[],blocked:[],
   S(0,'conv','Aurelia Express',48,192);S(0,'travel','Carry On Travel',200,344);S(0,'cafe','Jetway Coffee',560,704);S(0,'fast','Runway Burgers',712,856);
   S(1,'dutyfree','Aurelia Duty Free',40,216);S(1,'electro','Terminal Tech',224,376);S(1,'casual','Layover Apparel',384,536);S(1,'pizza','Gate Six Trattoria',590,742);S(1,'cafe','Skyline Lounge Café',750,902);
   S(2,'conv','Arrivals Kiosk',40,184);S(2,'cafe','Welcome Home Café',520,664);
-  for(const d in AP_DEST){const D=AP_DEST[d];S('d:'+d,D.shop[0],D.shop[1],40,200);S('d:'+d,D.eat[0],D.eat[1],440,600)}}};
+  for(const d in AP_DEST){const D=AP_DEST[d],X=AP_TOWN[d],at=(t,x)=>{S('d:'+d,t[0],t[1],x,x+160);const q=this.stores[this.stores.length-1];q.top=410;q.bot=508};at(D.shop,48);at(D.eat,272);at(X.shop,592);at(X.eat,816)}}};
 /* ================= the grounds ================= */
 /* a side-on airliner. x,y is the ground point under it; alt lifts it off the ground */
 const AP_PLANE={small:{L:58,h:11,tail:16,prop:1},medium:{L:84,h:14,tail:22},large:{L:118,h:18,tail:30}};
@@ -240,11 +240,11 @@ AC.aparrive=o=>({n:'Arrivals entrance',a:[['E','Enter arrivals',()=>{Int.enter(o
 /* ================= inside ================= */
 Object.assign(FLR,{sand:['#e4cc94','#dcc288'],snow:['#eef4fa','#e0e8f2'],grass:['#6aa64a','#609c42']});
 /* a store unit on the front row, built from the same pieces as a mall store */
-const apStore=(L,s)=>{const{P,wall,H:ht}=L,x0=s.x0,x1=s.x1,w=x1-x0,cx=(x0+x1)/2,top=222,food=s.t.kind==='food',plain=!String(s.zone).startsWith('d:');
- P('mfloor',x0+4,top+4,w-8,ht-12-top,{ns:1,s:s.sid,col:s.t.col});P('mhead',x0+4,top,w-8,10,{ns:1,st:s});
- if(plain){wall(x0,top,4,ht-8-top);wall(x1-4,top,4,ht-8-top)}
- if(food){P('mcnt',x0+10,252,w-20,10,{st:s,food:1});P('mstaff',cx-6,264,12,10,{ns:1,st:s});P('mkitchen',x0+10,ht-24,w-20,14,{st:s})}
- else{P('mcnt',x1-44,246,36,10,{st:s});P('mstaff',x1-32,234,12,10,{ns:1,st:s});P('mdisp',x0+10,262,36,12,{st:s,art:s.t.art});P('mdisp',x0+8,ht-30,36,12,{st:s,art:s.t.art});if(w>=140)P('mdisp',cx-18,ht-30,36,12,{st:s,art:s.t.art})}};
+const apStore=(L,s)=>{const{P,wall,H:ht}=L,x0=s.x0,x1=s.x1,w=x1-x0,cx=(x0+x1)/2,top=s.top||222,bot=s.bot||ht,food=s.t.kind==='food',plain=!String(s.zone).startsWith('d:');
+ P('mfloor',x0+4,top+4,w-8,bot-12-top,{ns:1,s:s.sid,col:s.t.col});P('mhead',x0+4,top,w-8,10,{ns:1,st:s});
+ if(plain){wall(x0,top,4,bot-8-top);wall(x1-4,top,4,bot-8-top)}
+ if(food){P('mcnt',x0+10,top+30,w-20,10,{st:s,food:1});P('mstaff',cx-6,top+42,12,10,{ns:1,st:s});P('mkitchen',x0+10,bot-24,w-20,14,{st:s})}
+ else{P('mcnt',x1-44,top+24,36,10,{st:s});P('mstaff',x1-32,top+12,12,10,{ns:1,st:s});P('mdisp',x0+10,top+40,36,12,{st:s,art:s.t.art});P('mdisp',x0+8,bot-30,36,12,{st:s,art:s.t.art});if(w>=140)P('mdisp',cx-18,bot-30,36,12,{st:s,art:s.t.art})}};
 const apSeats=(P,x,y,n)=>{for(let i=0;i<n;i++)P('aseat',x+i*14,y,12,10)};
 const AP_ZONE={0:{n:'Departures hall',W:960,floor:'stone'},1:{n:'Airside departures',W:960,floor:'carpet'},2:{n:'Arrivals hall',W:704,floor:'tile'}};
 const apZoneName=z=>typeof z==='string'?AP_DEST[z.slice(2)].n:AP_ZONE[z].n;
@@ -275,18 +275,91 @@ function lAir(L){const{P,wall,W:wid,H:ht,b}=L,z=Airport.zone;
   apSeats(P,300,170,6);P('plant',12,168,8,14);P('plant',684,168,8,14);
   P('mwc',668,34,20,16);P('msink',650,48,10,14);P('mlsign',650,104,44,9,{ns:1,txt:'TOILETS'});
   P('adoor',680,120,14,34,{to:0,txt:'DEPARTURES'})}
- else{const d=z.slice(2),D=AP_DEST[d];
-  P('abackdrop',8,0,wid-16,112,{d});
-  P('asight',96,116,44,16,{d});P('ahotel',236,96,60,18,{d});P('aact',356,120,40,14,{d});
-  P('aret',512,116,64,14,{d});P('mstaff',538,102,12,10,{ns:1,info:1});P('abelt',474,158,90,26,{g:0,small:1});
-  apSeats(P,60,168,4);P('plant',200,160,8,14);P('plant',430,160,8,14);P('aprop',250,160,40,16,{d})}}
+ else lTown(L,z.slice(2))}
 LAY.air=lAir;
-{const og=Int.gen;Int.gen=function(b){if(b.air){const z=Airport.zone,Zn=typeof z==='string'?{W:640,floor:AP_DEST[z.slice(2)].floor}:AP_ZONE[z];LSZ.air=[Zn.W/16,20];LFL.air=Zn.floor}
+{const og=Int.gen;Int.gen=function(b){if(b.air){const z=Airport.zone,Zn=typeof z==='string'?{W:AP_SIZE*TS,floor:AP_DEST[z.slice(2)].floor}:AP_ZONE[z];LSZ.air=[Zn.W/16,typeof z==='string'?AP_SIZE:20];LFL.air=Zn.floor}
  const r=og.apply(this,arguments);if(b.air){this.lit=true;
   /* only the front doors lead outside */
   if(Airport.zone===1||typeof Airport.zone==='string')this.o=this.o.filter(o=>o.k!=='mat');
   if(Air.populate)Air.populate(b)}return r}}
 {const oe=Int.enter;Int.enter=function(b){if(b.air)Airport.zone=0;const r=oe.apply(this,arguments);if(b.air&&Air.arrive)Air.arrive(b);return r}}
+/* ---------- the destinations: a 64×64 town each, with streets, buildings and one or two features of its own ---------- */
+const AP_SIZE=64,AP_ARRIVE=[512,940],AP_STREETS=[320,560,780],AP_AVE=512;
+const AP_TOWN={
+ sol:{road:'#b8a888',edge:'#1f7ab0',tree:'palm',style:'harbour',a:'water',b:'market',shop:['casual','Quayside Clothing'],eat:['fast','The Chip Boat'],
+  sights:[['Fishing harbour','Nets, gulls and boats with names painted by hand.'],['The old sea wall','Somebody carved a date into it. It is older than your city.']],act:['Boat trip round the bay','You see the lighthouse from the water. Worth every minute.']},
+ vel:{road:'#3a3e48',edge:'#222a42',tree:'planter',style:'tower',a:'plaza',b:'towers',shop:['electro','Neon Electronics'],eat:['pizza','Midnight Slice'],
+  sights:[['Founders Fountain','Coins from a hundred countries glitter at the bottom.'],['The neon quarter','Signs in every colour. You forget what time it is.']],act:['Catch a street show','A juggler, a drummer and a crowd that actually stops.']},
+ fro:{road:'#b8c4d0',edge:'#5a6a88',tree:'pine',style:'chalet',a:'ice',b:'slope',shop:['sports','Ridge Sports'],eat:['burger','Chalet Grill'],
+  sights:[['The frozen lake','You can hear it creak. Nobody else seems worried.'],['Old cable station','The first lift up the mountain. It looks terrifying.']],act:['Sledge down the slope','Too fast, not enough steering, completely brilliant.']},
+ edd:{road:'#b89a6a',edge:'#3a6a2a',tree:'oak',style:'cottage',a:'pond',b:'market',shop:['books','The Crooked Bookshop'],eat:['cafe','Churchside Tea Room'],
+  sights:[['The duck pond','The ducks have clearly been fed today. Several times.'],['St Alder’s tower','The clock is five minutes slow, on principle.']],act:['Browse the village fair','You nearly win a marrow.']},
+ kin:{road:'#5a6270',edge:'#3a566e',tree:'planter',style:'glass',a:'plaza',b:'towers',shop:['formal','Kingsgate Tailors'],eat:['cafe','Bull Market Coffee'],
+  sights:[['The Founder’s statue','He is pointing at something. Probably profit.'],['Exchange fountain','Suited people eat lunch here very quickly.']],act:['Take the skyline tour','Thirty floors up, every office light tells a story.']},
+ mar:{road:'#c8a870',edge:'#14a8b0',tree:'palm',style:'hut',a:'water',b:'beach',shop:['access','Reef Trinkets'],eat:['juice','Lagoon Juice Bar'],
+  sights:[['The lagoon','So clear you can count the fish.'],['Volcano trail marker','The sign says turn back if it rumbles. Helpful.']],act:['Nap in a hammock','An hour vanishes. You regret nothing.']}};
+function lTown(L,d){const{P,W:wid,H:ht}=L,X=AP_TOWN[d];
+ P('aground',0,0,wid,ht,{ns:1,d});
+ P('abackdrop',8,0,wid-16,176,{d,ns:1});Int.sol.push({x:0,y:0,w:wid,h:180});
+ const block=(x,y,w,h)=>Int.sol.push({x,y,w,h}),bld=(x,y,w,h,i)=>P('abld',x,y,w,h,{style:X.style,i}),tree=(x,y)=>P('atree',x,y,10,8,{kind:X.tree});
+ /* top street: the famous view on the left, the hotel on the right */
+ P('asight',56,246,48,16,{d,i:0});P('ahotel',584,240,64,26,{d});
+ [[144,204,88,72],[248,216,72,60],[338,200,104,76],[668,212,80,64],[764,200,100,76],[880,216,104,60]].forEach((r,i)=>bld(...r,i));
+ /* shops and places to eat sit on the second street; trees between them */
+ for(const x of[24,240,456,560,776,984])tree(x,360),tree(x,520);
+ for(const[x,i]of[[64,6],[192,7],[320,8],[600,9],[728,10],[856,11]])bld(x,350,104,40,i);
+ /* the two features further down */
+ const feature=(kind,x,i)=>{
+  if(kind==='water'||kind==='pond'||kind==='ice'){P('awater',x+44,650,340,88,{ns:1,ice:kind==='ice',pond:kind==='pond',d});block(x+44,650,340,88);for(const[a,b]of[[8,640],[410,640],[8,732],[410,732]])tree(x+a,b)}
+  else if(kind==='plaza'){P('afount',x+172,660,80,44,{d});for(const a of[60,130,270,340])P('abench',x+a,716,28,8);for(const a of[20,390])tree(x+a,612),tree(x+a,732)}
+  else if(kind==='market'){for(let k=0;k<4;k++)P('astall',x+36+k*100,640+(k%2)*54,56,22,{i:k});tree(x+12,740);tree(x+420,740)}
+  else if(kind==='towers'){[[24,600,120,130],[164,628,90,102],[274,596,140,134]].forEach((r,k)=>bld(x+r[0],r[1],r[2],r[3],12+i*3+k))}
+  else if(kind==='slope'){for(const[a,b]of[[30,600],[90,640],[60,710],[170,600],[250,700],[330,620],[390,690],[400,600]])tree(x+a,b);P('alift',x+150,650,110,50);bld(x+30,724,80,26,14)}
+  else{for(const[a,b]of[[30,610],[120,700],[300,616],[400,700],[220,736]])tree(x+a,b);bld(x+60,628,76,50,15);bld(x+300,660,76,50,16);for(let k=0;k<3;k++)P('abench',x+150+k*56,690+(k%2)*22,30,8)}};
+ feature(X.a,24,0);feature(X.b,544,1);
+ /* things to see and do along the third street */
+ P('aact',80,598,52,18,{d,i:0});P('asight',300,598,48,16,{d,i:1});P('asight',660,752,48,14,{d,i:2});P('aact',880,752,52,14,{d,i:1});
+ /* the little airport at the bottom of town */
+ P('aret',600,852,64,14,{d});P('mstaff',626,838,12,10,{ns:1,info:1});apSeats(P,700,860,8);apSeats(P,700,884,8);
+ P('abelt',300,880,140,40,{g:0,small:1});P('aplane',60,900,200,40,{d});P('aprop',440,852,40,16,{d});
+ for(const x of[360,660])for(const y of[290,350,530,590,750,810])P('alamp',x,y,6,4,{ns:1});
+ for(const[y,a,b]of[[300,'HOTEL ►','◄ VIEWPOINT'],[540,'SHOPS ►','◄ SHOPS'],[760,'AIRPORT ▼','SIGHTS ▲']])P('apost',556,y-2,8,4,{ns:1,a,b})}
+/* walk by the streets: along to the avenue, up or down it, then along to where you are going */
+const apStreetPath=(a,x,y)=>{const near=v=>AP_STREETS.reduce((b,s)=>Math.abs(s-v)<Math.abs(b-v)?s:b),from=near(a.y),to=near(y),p=[];
+ if(Math.abs(a.x-AP_AVE)<30){p.push({x:AP_AVE,y:to})}else{p.push({x:a.x,y:from});if(from!==to){p.push({x:AP_AVE,y:from});p.push({x:AP_AVE,y:to})}}
+ p.push({x,y:to});if(Math.abs(x-AP_AVE)<30&&y>800)p.push({x:AP_AVE,y});return p};
+const apStreetPoint=()=>({x:40+Math.random()*(AP_SIZE*TS-80),y:AP_STREETS[Math.random()*3|0]+(Math.random()*16-8)});
+const AP_BLD={harbour:{wall:['#f4f0e4','#e8dcc8','#d8e4ec'],roof:['#2a6aa8','#c0503a']},tower:{wall:['#2a3450','#3a4464','#222a42'],roof:['#14182a']},chalet:{wall:['#7a5232','#8a603a'],roof:['#f4f8fc']},
+ cottage:{wall:['#e8d8b8','#d8b090','#c8d0b8'],roof:['#8a4a3a','#6a5a4a']},glass:{wall:['#4a6a8a','#5a7a9a','#3a5a7a'],roof:['#2a3a4a']},hut:{wall:['#a87a4a','#b88a54'],roof:['#c8a040','#b08a30']}};
+Object.assign(IO,{
+ aground:(g,o)=>{const X=AP_TOWN[o.d],w=o.w,h=o.h;
+  for(const y of AP_STREETS){Q(g,X.road,8,y-24,w-16,48);Q(g,'rgba(0,0,0,.25)',8,y-25,w-16,2);Q(g,'rgba(0,0,0,.25)',8,y+23,w-16,2);for(let x=20;x<w-20;x+=32)Q(g,'rgba(255,255,255,.35)',x,y-1,14,2)}
+  Q(g,X.road,AP_AVE-30,180,60,h-188);for(let y=200;y<h-20;y+=32)Q(g,'rgba(255,255,255,.35)',AP_AVE-1,y,2,14);
+  /* apron by the airport, and the edges of town in place of room walls */
+  Q(g,'#767c84',16,852,268,148);for(let x=24;x<270;x+=28)Q(g,'#e8c84a',x,972,16,2);
+  Q(g,X.edge,0,176,8,h-176);Q(g,X.edge,w-8,176,8,h-176);Q(g,X.edge,0,h-8,w,8)},
+ abld:(g,o)=>{const S=AP_BLD[o.style],night=Env.night>.35,wallC=S.wall[o.i%S.wall.length],roof=S.roof[o.i%S.roof.length],x=o.x,y=o.y,w=o.w,h=o.h,tall=o.style==='tower'||o.style==='glass',up=tall?Math.min(70,26+(o.i*17)%50):14,top=y-up;
+  Q(g,'rgba(0,0,0,.22)',x+4,y+h-2,w,5);Q(g,wallC,x,top+12,w,h+up-12);
+  if(o.style==='chalet'||o.style==='cottage'||o.style==='hut'){g.fillStyle=roof;g.beginPath();g.moveTo(x-5,top+18);g.lineTo(x+w/2,top-6);g.lineTo(x+w+5,top+18);g.fill()}else{Q(g,roof,x-2,top+6,w+4,8)}
+  for(let j=top+22;j<y+h-20;j+=tall?11:18)for(let i=x+6;i<x+w-10;i+=tall?11:20){const lit=night&&hash(i|0,j|0,3600)<.55;Q(g,lit?'#ffe27a':o.style==='glass'?'#a8d0e8':'#6a8aa0',i,j,tall?7:10,tall?6:9)}
+  Q(g,'#3a2418',x+w/2-6,y+h-18,12,18);if(o.style==='tower'&&o.i%2)Q(g,['#ff4aa0','#4af0ff','#ffd23f'][o.i%3],x+8,y+h-30,w-16,6);if(o.style==='harbour')for(let i=0;i<w;i+=10)Q(g,i%20?'#fff':roof,x+i,y+h-26,10,5)},
+ atree:(g,o,t)=>{const x=o.x+5,y=o.y+6;Q(g,'rgba(0,0,0,.2)',x-9,y,18,4);
+  if(o.kind==='palm'){Q(g,'#8a6a3a',x-2,y-30,4,32);g.fillStyle='#2a9a4a';for(const[a,b]of[[-15,2],[-10,-10],[2,-12],[14,-4],[15,6]]){g.beginPath();g.ellipse(x+a*.6,y-30+b*.6,10,3,Math.atan2(b,a),0,7);g.fill()}}
+  else if(o.kind==='pine'){Q(g,'#5a3a22',x-2,y-8,4,10);for(let i=0;i<3;i++){g.fillStyle='#2a5a46';g.beginPath();g.moveTo(x-13+i*3,y-6-i*10);g.lineTo(x,y-22-i*10);g.lineTo(x+13-i*3,y-6-i*10);g.fill()}Q(g,'#f4f8fc',x-3,y-40,6,3)}
+  else if(o.kind==='oak'){Q(g,'#5a3a22',x-3,y-14,6,16);g.fillStyle='#3a7a34';g.beginPath();g.arc(x,y-22,14,0,7);g.fill();g.fillStyle='#4a9a44';g.beginPath();g.arc(x-4,y-26,8,0,7);g.fill()}
+  else{Q(g,'#8a8f98',x-7,y-6,14,9);g.fillStyle='#3a8a44';g.beginPath();g.arc(x,y-10,8,0,7);g.fill()}},
+ awater:(g,o,t)=>{const E=(c,pad)=>{g.fillStyle=c;if(o.pond){g.beginPath();g.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2+pad,o.h/2+pad,0,0,7);g.fill()}else Q(g,c,o.x-pad,o.y-pad,o.w+pad*2,o.h+pad*2)};
+  E(o.ice?'#e8f0f8':o.pond?'#8a7a5a':'#d8c89a',6);E(o.ice?'#a8d0e8':o.pond?'#3a8aa0':o.d==='mar'?'#14a8b0':'#1f7ab0',0);
+  for(let i=0;i<22;i++){const x=o.x+40+(i*71+(o.ice?0:t*8))%(o.w-80),y=o.y+12+(i*23)%(o.h-24);Q(g,'rgba(255,255,255,'+(o.ice?.8:.45)+')',x,y,o.ice?2:9,1)}
+  if(o.pond)for(let i=0;i<4;i++){const x=o.x+70+i*64+Math.sin(t*.6+i*2)*18,y=o.y+24+(i*19)%40;Q(g,'#fff',x,y,8,5);Q(g,'#fff',x+6,y-3,4,4);Q(g,'#e0a020',x+10,y-2,2,2)}
+  else if(!o.ice)for(let i=0;i<3;i++){const x=o.x+30+i*110+Math.sin(t+i)*4,y=o.y+24+i*18;Q(g,'#7a4a2a',x,y,34,9);Q(g,'#fff',x+15,y-22,2,22);g.fillStyle=['#fff','#ffd23f','#e0482a'][i];g.beginPath();g.moveTo(x+17,y-20);g.lineTo(x+30,y-3);g.lineTo(x+17,y-3);g.fill()}},
+ afount:(g,o,t)=>{const x=o.x+o.w/2,y=o.y+o.h/2;g.fillStyle='#9aa0a8';g.beginPath();g.ellipse(x,y+6,46,22,0,0,7);g.fill();g.fillStyle='#3a9ac8';g.beginPath();g.ellipse(x,y+4,38,16,0,0,7);g.fill();Q(g,'#b8bec8',x-4,y-24,8,28);Q(g,'#b8bec8',x-12,y-26,24,5);for(let i=0;i<10;i++){const u=(t*1.6+i/10)%1,s=i%2?1:-1;Q(g,'#dff4ff',x+s*u*(14+i),y-28+u*u*34-u*12,2,2)}},
+ abench:(g,o)=>{Q(g,'#8a5a32',o.x,o.y-4,o.w,4);Q(g,'#6a4222',o.x,o.y+1,o.w,4);Q(g,'#333',o.x+2,o.y+5,3,4);Q(g,'#333',o.x+o.w-5,o.y+5,3,4)},
+ astall:(g,o)=>{const c=['#e0482a','#2a7ac8','#3a9a4a','#d89a20'][o.i];Q(g,'#6a4a2a',o.x+3,o.y-16,3,32);Q(g,'#6a4a2a',o.x+o.w-6,o.y-16,3,32);Q(g,'#8a6a3a',o.x,o.y+6,o.w,14);for(let i=0;i<o.w;i+=8)Q(g,i%16?'#fff':c,o.x+i,o.y-22,8,10);for(let i=6;i<o.w-8;i+=10)Q(g,['#e8482a','#f0c020','#5aa83a','#a84ac0'][(i+o.i)%4],o.x+i,o.y+2,6,5)},
+ alift:(g,o,t)=>{Q(g,'#555a66',o.x+6,o.y-40,5,90);Q(g,'#555a66',o.x+o.w-11,o.y-10,5,60);g.strokeStyle='#222';g.lineWidth=1;g.beginPath();g.moveTo(o.x+8,o.y-38);g.lineTo(o.x+o.w-9,o.y-8);g.stroke();for(let i=0;i<3;i++){const u=(t*.07+i/3)%1,x=o.x+8+(o.w-17)*u,y=o.y-38+30*u;Q(g,'#222',x,y,1,8);Q(g,'#c0392b',x-6,y+8,13,9)}},
+ alamp:(g,o)=>{const x=o.x+3,y=o.y+2;Q(g,'#333a44',x-1,y-24,2,26);Q(g,Env.night>.35?'#ffe27a':'#c8d0d8',x-4,y-28,8,5);if(Env.night>.35){g.fillStyle='rgba(255,220,130,.14)';g.beginPath();g.ellipse(x,y+2,22,9,0,0,7);g.fill()}},
+ apost:(g,o)=>{const x=o.x+4,y=o.y;Q(g,'#555',x-1,y-30,2,34);for(const[s,j]of[[o.a,0],[o.b,11]]){g.font='bold 6px monospace';const w=g.measureText(s).width+8;Q(g,'#14306a',x-w/2,y-34+j,w,9);apT(g,s,x,y-27+j,'#fff',6)}},
+ aplane:(g,o,t)=>apPlane(g,o.x+o.w/2,o.y+o.h,AP_LINES.find(a=>a.to.includes(o.d)),1,0,t)});
 /* move between parts of the airport (or a destination) without going outside */
 Airport.go=function(z,x,y){const b=Int.b;if(!b||!b.air)return;if(Food.S().meal)Food.packUp('You take the rest of your food with you.');
  this.zone=z;Int.gen(b);Pl.x=x;Pl.y=y;Pl.vx=Pl.vy=0;Pl.sit=null;cand=null;Cam.snap=true;Air.section(z);try{Jobs.onEnter(b)}catch(e){}toast(apZoneName(z))};
@@ -324,7 +397,7 @@ Object.assign(IO,{
  abelt:(g,o,t)=>{const h=o.h;Q(g,'rgba(0,0,0,.2)',o.x+3,o.y+h-2,o.w,4);Q(g,'#8a96a4',o.x,o.y,o.w,h);Q(g,'#333a44',o.x+4,o.y+4,o.w-8,h-8);Q(g,'#b8c2ce',o.x+14,o.y+13,o.w-28,h-26);const C=['#a83a2a','#2a5a8a','#3a7a3a','#8a4a8a','#d8a030'],per=(o.w-18)*2+(h-14)*2;
   for(let i=0;i<(o.small?3:7);i++){let d=(t*16+i*per/(o.small?3:7))%per,x,y;const a=o.w-18,c=h-14;if(d<a){x=o.x+5+d;y=o.y+3}else if(d<a+c){x=o.x+5+a;y=o.y+3+d-a}else if(d<2*a+c){x=o.x+5+a-(d-a-c);y=o.y+3+c}else{x=o.x+5;y=o.y+3+c-(d-2*a-c)}Q(g,C[i%5],x,y,9,7);Q(g,'#222',x+3,y-2,3,2)}
   if(o.g)apT(g,'BELT '+o.g,o.x+o.w/2,o.y+h/2+3,'#14181f',7)},
- abackdrop:(g,o,t)=>{g.save();g.beginPath();g.rect(o.x,o.y,o.w,o.h);g.clip();apSky[o.d](g,o,t,Env.night>.4);g.restore();Q(g,'rgba(0,0,0,.3)',o.x,o.y+o.h-4,o.w,4)},
+ abackdrop:(g,o,t)=>{g.save();g.beginPath();g.rect(o.x,o.y,o.w,o.h);g.clip();const k=o.w/624;g.translate(o.x,o.y);g.scale(k,o.h/112);apSky[o.d](g,{x:0,y:0,w:624,h:112},t,Env.night>.4);g.restore();Q(g,'rgba(0,0,0,.3)',o.x,o.y+o.h-4,o.w,4)},
  asight:(g,o)=>{BX(g,o,'#d8ccb0','#8a7a5a');Q(g,'#555',o.x+o.w/2-1,o.y-14,2,14);Q(g,'#888',o.x+o.w/2-6,o.y-20,12,7);apT(g,'VIEWPOINT',o.x+o.w/2,o.y+10,'#14181f',6)},
  ahotel:(g,o)=>{BX(g,o,'#c8885a','#7a4a2a');Q(g,'#3a2418',o.x+22,o.y+3,16,o.h-3);Q(g,'#ffd878',o.x+6,o.y+4,10,8);Q(g,'#ffd878',o.x+44,o.y+4,10,8);Q(g,'#14306a',o.x+12,o.y-12,36,11);apT(g,'HOTEL',o.x+30,o.y-4,'#fff',7)},
  aact:(g,o)=>{BX(g,o,'#3aa7a0','#1f6a64');apT(g,'ACTIVITY',o.x+o.w/2,o.y+9,'#fff',6)},
